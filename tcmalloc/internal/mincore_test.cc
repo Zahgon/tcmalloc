@@ -36,28 +36,13 @@ using ::testing::Eq;
 // an array provided at construction.
 class MInCoreMock : public MInCoreInterface {
  public:
-  MInCoreMock() : mapped_() {}
+  MInCoreMock() : mapped_() { __builtin_trap() /* STUB: not implemented */; }
   ~MInCoreMock() override = default;
 
   // Implementation of minCore that reports presence based on provided array.
-  int mincore(void* addr, size_t length, unsigned char* result) override {
-    const size_t kHardwarePageSize = GetPageSize();
-    uintptr_t uAddress = reinterpret_cast<uintptr_t>(addr);
-    // Check that we only pass page aligned addresses into mincore().
-    EXPECT_THAT(uAddress & (kHardwarePageSize - 1), Eq(0));
+  int mincore(void* addr, size_t length, unsigned char* result) override { __builtin_trap() /* STUB: not implemented */; }
 
-    uintptr_t uEndAddress = uAddress + length;
-    int index = 0;
-    // Check for presence of the target pages in the map.
-    while (uAddress < uEndAddress) {
-      result[index] = (mapped_.find(uAddress) != mapped_.end() ? 1 : 0);
-      uAddress += kHardwarePageSize;
-      index++;
-    }
-    return 0;
-  }
-
-  void addPage(uintptr_t uAddress) { mapped_.insert(uAddress); }
+  void addPage(uintptr_t uAddress) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::set<uintptr_t> mapped_;
@@ -66,18 +51,16 @@ class MInCoreMock : public MInCoreInterface {
 // Friend class of MInCore which calls the mincore mock.
 class MInCoreTest {
  public:
-  MInCoreTest() : mcm_() {}
+  MInCoreTest() : mcm_() { __builtin_trap() /* STUB: not implemented */; }
   ~MInCoreTest() = default;
 
-  size_t residence(uintptr_t addr, size_t size) {
-    return MInCore::residence_impl(reinterpret_cast<void*>(addr), size, &mcm_);
-  }
+  size_t residence(uintptr_t addr, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  void addPage(uintptr_t page) { mcm_.addPage(page); }
+  void addPage(uintptr_t page) { __builtin_trap() /* STUB: not implemented */; }
 
   // Expose the internal size of array that we use to call mincore() so
   // that we can be sure to need multiple calls to cover large memory regions.
-  size_t chunkSize() { return MInCore::kArrayLength; }
+  size_t chunkSize() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   MInCoreMock mcm_;

@@ -37,13 +37,7 @@ namespace tcmalloc_internal {
 class CpuCachePeer {
  public:
   template <typename CpuCache>
-  static void ResizeSlab(CpuCache& cpu_cache, bool should_grow) {
-    for (int i = 0; i < 100000; ++i)
-      cpu_cache.RecordCacheMissStat(/*cpu=*/0, /*is_alloc=*/!should_grow);
-    // We need at least one of each type of miss for the ratios to be sensical.
-    cpu_cache.RecordCacheMissStat(/*cpu=*/0, /*is_alloc=*/should_grow);
-    cpu_cache.ResizeSlabIfNeeded();
-  }
+  static void ResizeSlab(CpuCache& cpu_cache, bool should_grow) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace {

@@ -32,50 +32,13 @@
 #include "tcmalloc/thread_cache.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 
-static void ActivatePerCpuCaches() {
-  if (tcmalloc::tcmalloc_internal::tc_globals.CpuCacheActive()) {
-    // Already active.
-    return;
-  }
+extern "C" void TCMalloc_Internal_ForceCpuCacheActivation() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (Parameters::per_cpu_caches() && subtle::percpu::IsFast()) {
-    tc_globals.InitIfNecessary();
-    tc_globals.cpu_cache().Activate();
-    tc_globals.ActivateCpuCache();
-    // no need for this thread cache anymore, I guess.
-    ThreadCache::BecomeIdle();
-    // If there's a problem with this code, let's notice it right away:
-    ::operator delete(::operator new(1));
-  }
-}
+extern "C" bool MallocExtension_Internal_GetPerCpuCachesActive() { __builtin_trap() /* STUB: not implemented */; }
 
-class PerCPUInitializer {
- public:
-  PerCPUInitializer() {
-   ActivatePerCpuCaches();
-  }
-};
-static PerCPUInitializer module_enter_exit;
+extern "C" int32_t MallocExtension_Internal_GetMaxPerCpuCacheSize() { __builtin_trap() /* STUB: not implemented */; }
 
-}  // namespace tcmalloc_internal
-}  // namespace tcmalloc
-
-extern "C" void TCMalloc_Internal_ForceCpuCacheActivation() {
-  tcmalloc::tcmalloc_internal::ActivatePerCpuCaches();
-}
-
-extern "C" bool MallocExtension_Internal_GetPerCpuCachesActive() {
-  return tcmalloc::tcmalloc_internal::tc_globals.CpuCacheActive();
-}
-
-extern "C" int32_t MallocExtension_Internal_GetMaxPerCpuCacheSize() {
-  return tcmalloc::tcmalloc_internal::Parameters::max_per_cpu_cache_size();
-}
-
-extern "C" void MallocExtension_Internal_SetMaxPerCpuCacheSize(int32_t value) {
-  tcmalloc::tcmalloc_internal::Parameters::set_max_per_cpu_cache_size(value);
-}
+extern "C" void MallocExtension_Internal_SetMaxPerCpuCacheSize(int32_t value) { __builtin_trap() /* STUB: not implemented */; }
 GOOGLE_MALLOC_SECTION_END

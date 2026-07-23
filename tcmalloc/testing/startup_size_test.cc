@@ -39,11 +39,7 @@ namespace tcmalloc {
 namespace {
 
 static size_t Property(const MallocExtension::PropertyMap& map,
-                       const char* name) {
-  const auto iter = map.find(name);
-  TC_CHECK(iter != map.end(), "name=%s", name);
-  return iter->second.value;
-}
+                       const char* name) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(StartupSizeTest, Basic) {
 

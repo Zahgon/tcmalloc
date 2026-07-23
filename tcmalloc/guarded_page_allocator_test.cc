@@ -42,35 +42,17 @@ namespace {
 static constexpr size_t kMaxGpaPages = GuardedPageAllocator::kGpaMaxPages;
 
 // Size of pages used by GuardedPageAllocator.
-static size_t PageSize() {
-  static const size_t page_size =
-      std::max(kPageSize, static_cast<size_t>(GetPageSize()));
-  return page_size;
-}
+static size_t PageSize() { __builtin_trap() /* STUB: not implemented */; }
 
-inline auto GetStackTrace() {
-self:
-  StackTrace s;
-  s.stack[0] = reinterpret_cast<void*>(&&self);
-  s.depth = 1;
-  return s;
-}
+inline auto GetStackTrace() { __builtin_trap() /* STUB: not implemented */; }
 
 class GuardedPageAllocatorTest : public testing::Test {
  protected:
-  GuardedPageAllocatorTest() {
-    PageHeapSpinLockHolder l;
-    gpa_.Init(kMaxGpaPages, kMaxGpaPages);
-    gpa_.AllowAllocations();
-  }
+  GuardedPageAllocatorTest() { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit GuardedPageAllocatorTest(size_t num_pages) {
-    PageHeapSpinLockHolder l;
-    gpa_.Init(num_pages, kMaxGpaPages);
-    gpa_.AllowAllocations();
-  }
+  explicit GuardedPageAllocatorTest(size_t num_pages) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~GuardedPageAllocatorTest() override { gpa_.Destroy(); }
+  ~GuardedPageAllocatorTest() override { __builtin_trap() /* STUB: not implemented */; }
 
   GuardedPageAllocator gpa_;
 };
@@ -79,7 +61,7 @@ class GuardedPageAllocatorParamTest
     : public GuardedPageAllocatorTest,
       public testing::WithParamInterface<size_t> {
  protected:
-  GuardedPageAllocatorParamTest() : GuardedPageAllocatorTest(GetParam()) {}
+  GuardedPageAllocatorParamTest() : GuardedPageAllocatorTest(GetParam()) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST_F(GuardedPageAllocatorTest, SingleAllocDealloc) {
@@ -362,18 +344,7 @@ class SampledAllocationWithFilterTest
     : public GuardedPageAllocatorTest,
       public testing::WithParamInterface<std::function<bool(void*)>> {
  protected:
-  void SetUp() override {
-#ifndef __cpp_sized_deallocation
-    GTEST_SKIP() << "requires sized delete support";
-#endif
-    // Sanitizers override malloc/free with their own.
-#if defined(ABSL_HAVE_ADDRESS_SANITIZER) || \
-    defined(ABSL_HAVE_MEMORY_SANITIZER) ||  \
-    defined(ABSL_HAVE_THREAD_SANITIZER) ||  \
-    defined(ABSL_HAVE_HWADDRESS_SANITIZER)
-    GTEST_SKIP() << "skipping tests on sanitizers";
-#endif
-  }
+  void SetUp() override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST_P(SampledAllocationWithFilterTest, MismatchedSizeDelete) {

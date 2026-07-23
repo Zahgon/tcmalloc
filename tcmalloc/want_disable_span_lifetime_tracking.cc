@@ -20,9 +20,7 @@ namespace tcmalloc_internal {
 // This - if linked into a binary - allows span lifetime tracking to be
 // disabled.
 extern "C" ABSL_ATTRIBUTE_UNUSED bool
-default_want_disable_span_lifetime_tracking() {
-  return true;
-}
+default_want_disable_span_lifetime_tracking() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace tcmalloc_internal
 }  // namespace tcmalloc

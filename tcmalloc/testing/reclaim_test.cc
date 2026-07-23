@@ -39,47 +39,9 @@ namespace {
 // Parse out a line like:
 // cpu   3:         1234 bytes (    0.0 MiB) with     3145728 bytes unallocated
 // for the bytes value.  Only trick is not mallocing in the process.
-int64_t ParseCpuCacheSize(absl::string_view buf, int cpu) {
-  char needlebuf[32];
-  int len = absl::SNPrintF(needlebuf, sizeof(needlebuf), "\ncpu %3d: ", cpu);
-  TC_CHECK(0 < len && len < sizeof(needlebuf));
+int64_t ParseCpuCacheSize(absl::string_view buf, int cpu) { __builtin_trap() /* STUB: not implemented */; }
 
-  const absl::string_view needle = needlebuf;
-
-  auto pos = buf.find(needle);
-  if (pos == absl::string_view::npos) {
-    return -1;
-  }
-  // skip over the prefix.  Should now look like "    <number> bytes".
-  pos += needle.size();
-  buf.remove_prefix(pos);
-
-  pos = buf.find_first_not_of(' ');
-  if (pos != absl::string_view::npos) {
-    buf.remove_prefix(pos);
-  }
-
-  pos = buf.find(' ');
-  if (pos != absl::string_view::npos) {
-    buf.remove_suffix(buf.size() - pos);
-  }
-
-  int64_t result;
-  if (!absl::SimpleAtoi(buf, &result)) {
-    return -1;
-  }
-  return result;
-}
-
-void GetMallocStats(std::string* buffer) {
-  buffer->resize(buffer->capacity());
-
-  TC_CHECK(&TCMalloc_Internal_GetStats != nullptr);
-  size_t required = TCMalloc_Internal_GetStats(buffer->data(), buffer->size());
-  EXPECT_LE(required, buffer->size());
-
-  buffer->resize(std::min(required, buffer->size()));
-}
+void GetMallocStats(std::string* buffer) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(ReclaimTest, ReclaimWorks) {
   if (!MallocExtension::PerCpuCachesActive()) {
@@ -179,7 +141,4 @@ TEST(ReclaimTest, ReclaimStable) {
 }  // namespace
 }  // namespace tcmalloc
 
-int main(int argc, char** argv) {
-  testing::InitGoogleTest(&argc, argv);
-  return RUN_ALL_TESTS();
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

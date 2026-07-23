@@ -22,96 +22,12 @@
 
 extern "C" {
 
-ABSL_ATTRIBUTE_WEAK void MallocHook_InitAtFirstAllocation_HeapLeakChecker() {
-  // Do nothing
-}
-ABSL_ATTRIBUTE_WEAK void MallocHook_InitAtFirstAllocation_ForTesting() {
-  // Do nothing
-}
-ABSL_ATTRIBUTE_WEAK void MallocHook_HooksChanged() {
-  // Do Nothing
-}
+ABSL_ATTRIBUTE_WEAK void MallocHook_InitAtFirstAllocation_HeapLeakChecker() { __builtin_trap() /* STUB: not implemented */; }
+ABSL_ATTRIBUTE_WEAK void MallocHook_InitAtFirstAllocation_ForTesting() { __builtin_trap() /* STUB: not implemented */; }
+ABSL_ATTRIBUTE_WEAK void MallocHook_HooksChanged() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // extern "C"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
-
-static void RemoveInitialHooksAndCallInitializers();
-
-static void InitialNewHook(const MallocHook::NewInfo& info) {
-  ABSL_CONST_INIT static absl::once_flag once;
-  absl::base_internal::LowLevelCallOnce(&once,
-                                        RemoveInitialHooksAndCallInitializers);
-  MallocHook::InvokeNewHook(info);
-}
-
-ABSL_CONST_INIT HookList<MallocHook::NewHook> new_hooks_{&InitialNewHook};
-ABSL_CONST_INIT HookList<MallocHook::DeleteHook> delete_hooks_;
-
-ABSL_CONST_INIT HookList<MallocHook::SampledNewHook> sampled_new_hooks_;
-ABSL_CONST_INIT HookList<MallocHook::SampledDeleteHook> sampled_delete_hooks_;
-
-void RemoveInitialHooksAndCallInitializers() {
-  ABSL_RAW_CHECK(MallocHook::RemoveNewHook(&InitialNewHook), "");
-  // HeapLeakChecker need to get control on the first memory allocation. One can
-  // add other modules by following the same weak/strong function pattern.
-  MallocHook_InitAtFirstAllocation_HeapLeakChecker();
-  MallocHook_InitAtFirstAllocation_ForTesting();
-}
-
-}  // namespace tcmalloc_internal
-
-bool MallocHook::AddNewHook(NewHook hook) {
-  bool ok = tcmalloc_internal::new_hooks_.Add(hook);
-  if (ok) {
-    MallocHook_HooksChanged();
-  }
-  return ok;
-}
-
-bool MallocHook::RemoveNewHook(NewHook hook) {
-  bool ok = tcmalloc_internal::new_hooks_.Remove(hook);
-  if (ok) {
-    MallocHook_HooksChanged();
-  }
-  return ok;
-}
-
-bool MallocHook::AddDeleteHook(DeleteHook hook) {
-  bool ok = tcmalloc_internal::delete_hooks_.Add(hook);
-  if (ok) {
-    MallocHook_HooksChanged();
-  }
-  return ok;
-}
-
-bool MallocHook::RemoveDeleteHook(DeleteHook hook) {
-  bool ok = tcmalloc_internal::delete_hooks_.Remove(hook);
-  if (ok) {
-    MallocHook_HooksChanged();
-  }
-  return ok;
-}
-
-bool MallocHook::AddSampledNewHook(SampledNewHook hook) {
-  return tcmalloc_internal::sampled_new_hooks_.Add(hook);
-}
-
-bool MallocHook::RemoveSampledNewHook(SampledNewHook hook) {
-  return tcmalloc_internal::sampled_new_hooks_.Remove(hook);
-}
-
-bool MallocHook::AddSampledDeleteHook(SampledDeleteHook hook) {
-  return tcmalloc_internal::sampled_delete_hooks_.Add(hook);
-}
-
-bool MallocHook::RemoveSampledDeleteHook(SampledDeleteHook hook) {
-  return tcmalloc_internal::sampled_delete_hooks_.Remove(hook);
-}
-
-
-
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 GOOGLE_MALLOC_SECTION_END

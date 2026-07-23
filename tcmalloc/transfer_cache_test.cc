@@ -326,16 +326,7 @@ TYPED_TEST_P(TransferCacheTest, Plunder) {
 // PickCoprimeBatchSize picks a batch size in [2, max_batch_size) that is
 // coprime with 2^32.  We choose the largest possible batch size within that
 // constraint to minimize the number of iterations of insert/remove required.
-static size_t PickCoprimeBatchSize(size_t max_batch_size) {
-  while (max_batch_size > 1) {
-    if ((size_t{1} << 32) % max_batch_size != 0) {
-      return max_batch_size;
-    }
-    max_batch_size--;
-  }
-
-  return max_batch_size;
-}
+static size_t PickCoprimeBatchSize(size_t max_batch_size) { __builtin_trap() /* STUB: not implemented */; }
 
 TYPED_TEST_P(TransferCacheTest, b172283201) {
   // This test is designed to exercise the wraparound behavior for the transfer

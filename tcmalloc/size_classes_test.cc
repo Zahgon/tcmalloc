@@ -38,39 +38,14 @@ namespace tcmalloc_internal {
 // an offset within a span.
 class SpanTestPeer {
  public:
-  static bool UseBitmapForSize(size_t size) {
-    return Span::UseBitmapForSize(size);
-  }
-  static uint32_t CalcReciprocal(size_t size) {
-    return Span::CalcReciprocal(size);
-  }
-  static Span::ObjIdx TestOffsetToIdx(uintptr_t offset, uint32_t reciprocal) {
-    return Span::OffsetToIdx(offset, reciprocal);
-  }
+  static bool UseBitmapForSize(size_t size) { __builtin_trap() /* STUB: not implemented */; }
+  static uint32_t CalcReciprocal(size_t size) { __builtin_trap() /* STUB: not implemented */; }
+  static Span::ObjIdx TestOffsetToIdx(uintptr_t offset, uint32_t reciprocal) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace {
 
-size_t Alignment(size_t size) {
-  size_t ret = static_cast<size_t>(kAlignment);
-  if (size >= 1024) {
-    // SizeMap::ClassIndexMaybe requires 128-byte alignment for sizes >=1024.
-    ret = 128;
-  } else if (size >= 512) {
-    // This alignment is not required for tcmalloc operation anymore,
-    // but we keep it for classes were created when this requirement was active
-    // to prevent unintentional performance regressions.
-    ret = 64;
-#if defined(__cpp_aligned_new) && __STDCPP_DEFAULT_NEW_ALIGNMENT__ > 8
-  } else if (size >= __STDCPP_DEFAULT_NEW_ALIGNMENT__) {
-    ret = __STDCPP_DEFAULT_NEW_ALIGNMENT__;
-#endif
-  } else if (size >= 8) {
-    ret = 8;
-  }
-
-  return ret;
-}
+size_t Alignment(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 class RunTimeSizeClassesTest : public ::testing::Test {
  protected:

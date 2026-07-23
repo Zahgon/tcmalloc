@@ -28,92 +28,11 @@ class StackTraceFilterTest : public testing::Test {
  protected:
   using DefaultFilter = StackTraceFilter<256, 1>;
 
-  void SetUp() override {
-    absl::flat_hash_set<size_t> hashes;
-    absl::flat_hash_set<size_t> hash_bases;
+  void SetUp() override { __builtin_trap() /* STUB: not implemented */; }
 
-    auto initialize_unique_stack_trace = [&](void*& val) {
-      uint64_t pc = 0;
-      while (true) {
-        ++pc;
-        // Checking for wrap around (unique stack trace never found)
-        ASSERT_NE(pc, 0);
-        val = reinterpret_cast<void*>(pc);
-        size_t hash = DefaultFilter::GetFirstHash({&val, 1});
-        size_t hash_base = GetFirstIndex({&val, 1});
-        if (!hash_bases.contains(hash_base) && !hashes.contains(hash)) {
-          hashes.insert(hash);
-          hash_bases.insert(hash_base);
-          break;
-        }
-      }
-    };
+  void InitializeColliderStackTrace() { __builtin_trap() /* STUB: not implemented */; }
 
-    initialize_unique_stack_trace(stack_trace1_val_);
-    initialize_unique_stack_trace(stack_trace2_val_);
-    initialize_unique_stack_trace(stack_trace3_val_);
-
-    // Ensure no collisions among test set (the initializer above should ensure
-    // this already).
-    ASSERT_NE(DefaultFilter::GetFirstHash(stack_trace1_),
-              DefaultFilter::GetFirstHash(stack_trace2_));
-    ASSERT_NE(GetFirstIndex(stack_trace1_), GetFirstIndex(stack_trace2_));
-    ASSERT_NE(DefaultFilter::GetFirstHash(stack_trace1_),
-              DefaultFilter::GetFirstHash(stack_trace3_));
-    ASSERT_NE(GetFirstIndex(stack_trace1_), GetFirstIndex(stack_trace3_));
-    ASSERT_NE(DefaultFilter::GetFirstHash(stack_trace2_),
-              DefaultFilter::GetFirstHash(stack_trace3_));
-    ASSERT_NE(GetFirstIndex(stack_trace2_), GetFirstIndex(stack_trace3_));
-  }
-
-  void InitializeColliderStackTrace() {
-    absl::flat_hash_set<size_t> hashes;
-    absl::flat_hash_set<size_t> hash_bases;
-
-    // Do not add base of stack_trace1_, because that is the match that is being
-    // created.
-    hashes.insert(DefaultFilter::GetFirstHash(stack_trace1_));
-    hashes.insert(DefaultFilter::GetFirstHash(stack_trace2_));
-    hash_bases.insert(GetFirstIndex(stack_trace2_));
-    hashes.insert(DefaultFilter::GetFirstHash(stack_trace3_));
-    hash_bases.insert(GetFirstIndex(stack_trace3_));
-
-    size_t hash1_base = GetFirstIndex(stack_trace1_);
-    uint64_t pc = reinterpret_cast<uint64_t>(stack_trace1_[0]);
-    size_t collider_hash;
-    size_t collider_hash_base;
-    while (true) {
-      ++pc;
-      // Checking for wrap around
-      ASSERT_NE(pc, 0);
-      collider_stack_trace_val_ = reinterpret_cast<void*>(pc);
-      collider_hash = DefaultFilter::GetFirstHash(collider_stack_trace_);
-      collider_hash_base = GetFirstIndex(collider_stack_trace_);
-      // if a possible match, check to avoid collisions with others
-      if (hash1_base == collider_hash_base && !hashes.contains(collider_hash) &&
-          !hash_bases.contains(collider_hash_base)) {
-        break;
-      }
-    }
-
-    // Double check the work above
-    ASSERT_NE(DefaultFilter::GetFirstHash(stack_trace1_),
-              DefaultFilter::GetFirstHash(collider_stack_trace_));
-    ASSERT_EQ(GetFirstIndex(stack_trace1_),
-              GetFirstIndex(collider_stack_trace_));
-    ASSERT_NE(DefaultFilter::GetFirstHash(stack_trace2_),
-              DefaultFilter::GetFirstHash(collider_stack_trace_));
-    ASSERT_NE(GetFirstIndex(stack_trace2_),
-              GetFirstIndex(collider_stack_trace_));
-    ASSERT_NE(DefaultFilter::GetFirstHash(stack_trace3_),
-              DefaultFilter::GetFirstHash(collider_stack_trace_));
-    ASSERT_NE(GetFirstIndex(stack_trace3_),
-              GetFirstIndex(collider_stack_trace_));
-  }
-
-  static size_t GetFirstIndex(absl::Span<void* const> stack_trace) {
-    return DefaultFilter::GetFirstHash(stack_trace) % DefaultFilter::kSize;
-  }
+  static size_t GetFirstIndex(absl::Span<void* const> stack_trace) { __builtin_trap() /* STUB: not implemented */; }
 
   void* stack_trace1_val_ = nullptr;
   absl::Span<void* const> stack_trace1_{&stack_trace1_val_, 1};

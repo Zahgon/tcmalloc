@@ -28,10 +28,7 @@
 namespace tcmalloc {
 namespace {
 
-int64_t PhysicalMemoryUsed() {
-  return MallocExtension::GetNumericProperty("generic.physical_memory_used")
-      .value_or(0);
-}
+int64_t PhysicalMemoryUsed() { __builtin_trap() /* STUB: not implemented */; }
 
 // This exercises memory fragmentation in the presence of calls to
 // ReleaseMemoryToSystem().

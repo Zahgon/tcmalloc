@@ -38,18 +38,7 @@ namespace tcmalloc {
 namespace {
 
 // Return number of bytes of live data of size s according to the heap profile.
-double HeapProfileReport(size_t s) {
-  double result = 0;
-
-  auto profile = MallocExtension::SnapshotCurrent(ProfileType::kHeap);
-  profile.Iterate([&](const Profile::Sample& e) {
-    if (e.allocated_size == s) {
-      result += e.sum;
-    }
-  });
-
-  return result;
-}
+double HeapProfileReport(size_t s) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(SampleSizeClassTest, Main) {
 

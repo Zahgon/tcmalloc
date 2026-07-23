@@ -25,35 +25,5 @@
 #include "tcmalloc/stack_trace_table.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc::tcmalloc_internal {
-
-AllocationSample::AllocationSample(AllocationSampleList* list, absl::Time start)
-    : list_(list), start_(start) {
-  mallocs_ = std::make_unique<StackTraceTable>(ProfileType::kAllocations);
-  mallocs_->SetStartTime(start_);
-  list->Add(this);
-}
-
-AllocationSample::~AllocationSample() {
-  if (mallocs_ == nullptr) {
-    return;
-  }
-
-  // deleted before ending profile, do it for them
-  list_->Remove(this);
-}
-
-Profile AllocationSample::Stop() && {
-  // We need to remove ourselves from list_ before we mutate mallocs_;
-  //
-  // A concurrent call to AllocationSampleList::ReportMalloc can access mallocs_
-  // until we remove it from list_.
-  if (mallocs_) {
-    list_->Remove(this);
-    mallocs_->SetDuration(absl::Now() - start_);
-  }
-  return ProfileAccessor::MakeProfile(std::move(mallocs_));
-}
-
-}  // namespace tcmalloc::tcmalloc_internal
+namespace tcmalloc::tcmalloc_internal { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc::tcmalloc_internal
 GOOGLE_MALLOC_SECTION_END

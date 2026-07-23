@@ -16,13 +16,5 @@
 #include "tcmalloc/internal/config.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
-
-// When linked into a binary this overrides the weak implementation in numa.cc
-// and causes TCMalloc to enable NUMA awareness by default.
-ABSL_ATTRIBUTE_UNUSED bool default_want_numa_aware() { return true; }
-
-}  // namespace tcmalloc_internal
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 GOOGLE_MALLOC_SECTION_END

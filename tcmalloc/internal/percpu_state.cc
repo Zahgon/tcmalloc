@@ -18,9 +18,5 @@
 #include "tcmalloc/internal/config.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc::tcmalloc_internal {
-
-ABSL_CONST_INIT PerCpuState PerCpuState::g;
-
-}  // namespace tcmalloc::tcmalloc_internal
+namespace tcmalloc::tcmalloc_internal { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc::tcmalloc_internal
 GOOGLE_MALLOC_SECTION_END

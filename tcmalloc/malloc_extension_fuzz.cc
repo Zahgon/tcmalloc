@@ -29,21 +29,7 @@
 namespace tcmalloc {
 namespace {
 
-void FuzzGetProperty(absl::string_view property) {
-  std::optional<size_t> val = MallocExtension::GetNumericProperty(property);
-  if (!val.has_value()) {
-    // Rather than inspect the result of MallocExtension::GetProperties, we
-    // defer to the test in
-    // //tcmalloc/testing/malloc_extension_test.cc to ensure that
-    // every key in GetProperties has a value returned by GetNumericProperty.
-    return;
-  }
-
-  MallocExtension::PropertyMap properties = MallocExtension::GetProperties();
-  if (properties.find(std::string(property)) == properties.end()) {
-    __builtin_trap();
-  }
-}
+void FuzzGetProperty(absl::string_view property) { __builtin_trap() /* STUB: not implemented */; }
 
 FUZZ_TEST(MallocExtensionTest, FuzzGetProperty)
     .WithDomains(fuzztest::String())

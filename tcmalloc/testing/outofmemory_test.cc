@@ -33,11 +33,7 @@ namespace {
 class OutOfMemoryTest : public ::testing::Test {
  public:
   static const size_t kGiB = 1024 * 1024 * 1024;
-  OutOfMemoryTest() {
-    MallocExtension::SetBackgroundProcessActionsEnabled(false);
-    // If memory releaser thread is doing anything at the moment, let it finish.
-    absl::SleepFor(absl::Milliseconds(100));
-  }
+  OutOfMemoryTest() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST_F(OutOfMemoryTest, TestUntilFailure) {

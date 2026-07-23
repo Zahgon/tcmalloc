@@ -55,98 +55,27 @@ namespace {
 #endif
 
 // Returns the NUMA node whose memory is used to back the allocation at ptr.
-size_t BackingNode(void* const ptr) {
-  // Ensure that at least the page containing the first byte of our
-  // allocation is actually backed by physical memory by writing to it.
-  memset(ptr, 42, 1);
-
-  // The move_pages syscall expects page aligned addresses; we'll check the
-  // page containing the first byte of the allocation at ptr.
-  static const size_t page_size = GetPageSize();
-  uintptr_t page_addr = reinterpret_cast<uintptr_t>(ptr) & ~(page_size - 1);
-
-  // Retrieve the number of the NUMA node whose memory ptr is backed by. The
-  // move_pages syscall will write this into status, which we initialize to an
-  // invalid value to sanity check that we see it updated.
-  int status = -1;
-  TC_CHECK_EQ(0, syscall(__NR_move_pages, /*pid=*/0, /*count=*/1, &page_addr,
-                         /*nodes=*/nullptr, &status, /*flags=*/0));
-  TC_CHECK_GE(status, 0);
-  return status;
-}
+size_t BackingNode(void* const ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 class FakeNumaAwareRegionFactory final : public tcmalloc::AddressRegionFactory {
  public:
   static constexpr size_t kAddrsAndHintsSize = 8;
 
   explicit FakeNumaAwareRegionFactory(AddressRegionFactory* under)
-      : under_(under) {}
+      : under_(under) { __builtin_trap() /* STUB: not implemented */; }
 
   AddressRegion* Create(void* start_addr, size_t size,
-                        UsageHint hint) override {
-    // We should never see kNormal under numa_aware.
-    TC_CHECK(hint != UsageHint::kNormal ||
-             !tc_globals.numa_topology().numa_aware());
+                        UsageHint hint) override { __builtin_trap() /* STUB: not implemented */; }
 
-    static std::atomic<uint32_t> log_idx = 0;
-    addrs_and_hints_[log_idx % kAddrsAndHintsSize] =
-        std::make_tuple(start_addr, size, hint);
-    CHECK_LE(log_idx++, kAddrsAndHintsSize)
-        << "Created more than kAddrsAndHintSize regions. If this is expected, "
-           "please increase kAddrsAndHintSize.";
+  size_t GetStats(absl::Span<char> buffer) override { __builtin_trap() /* STUB: not implemented */; }
 
-    return under_->Create(start_addr, size, hint);
-  }
+  size_t GetStatsInPbtxt(absl::Span<char> buffer) override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t GetStats(absl::Span<char> buffer) override {
-    CHECK(false) << "Not implemented.";
-  }
+  std::string AddrsAndHintsDebug() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t GetStatsInPbtxt(absl::Span<char> buffer) override {
-    CHECK(false) << "Not implemented.";
-  }
+  int NotFoundCount() { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string AddrsAndHintsDebug() {
-    std::string tracked_regions;
-    bool first = true;
-    for (const auto& [start, size, hint] : addrs_and_hints_) {
-      if (!first) absl::StrAppend(&tracked_regions, "\n");
-      if (start == nullptr) break;
-      absl::StrAppend(&tracked_regions, "{start=", (uintptr_t)start,
-                      ", end=", (uintptr_t)start + size, ", hint=", (int)hint,
-                      "}");
-      first = false;
-    }
-    return tracked_regions;
-  }
-
-  int NotFoundCount() { return not_found_.load(std::memory_order_relaxed); }
-
-  void VerifyHint(void* const ptr, int expected_partition) {
-    for (const auto& [start, size, hint] : addrs_and_hints_) {
-      if (start == nullptr) break;
-      if (ptr >= start && ptr < static_cast<const char*>(start) + size) {
-        ++found_;
-        // Ignore "special" hints, e.x. kInfrequentAllocation and
-        // kInfrequentAccess.
-        if (hint != UsageHint::kNormalNumaAwareS0 &&
-            hint != UsageHint::kNormalNumaAwareS1) {
-          return;
-        }
-        const int hinted_partition =
-            hint == UsageHint::kNormalNumaAwareS1 ? 1 : 0;
-        EXPECT_EQ(expected_partition, hinted_partition);
-        return;
-      }
-    }
-
-    ++not_found_;
-    LOG(WARNING) << "Region not found for {ptr=" << (uintptr_t)ptr
-                 << ", expected_partition=" << expected_partition << "} ("
-                 << not_found_ << " not found so far, of "
-                 << not_found_ + found_ << ").\n=== TRACKED REGIONS ===\n"
-                 << AddrsAndHintsDebug();
-  }
+  void VerifyHint(void* const ptr, int expected_partition) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::array<std::tuple<void*, size_t, UsageHint>, kAddrsAndHintsSize>
@@ -156,12 +85,7 @@ class FakeNumaAwareRegionFactory final : public tcmalloc::AddressRegionFactory {
   std::atomic<int> not_found_ = 0;
 };
 
-FakeNumaAwareRegionFactory* GetFakeNumaAwareRegionFactory() {
-  AddressRegionFactory* existing_factory = MallocExtension::GetRegionFactory();
-  TC_CHECK_NE(existing_factory, nullptr);
-  static absl::NoDestructor<FakeNumaAwareRegionFactory> f(existing_factory);
-  return f.get();
-}
+FakeNumaAwareRegionFactory* GetFakeNumaAwareRegionFactory() { __builtin_trap() /* STUB: not implemented */; }
 
 // Test that allocations are performed using memory within the appropriate NUMA
 // partition.
@@ -231,10 +155,7 @@ TEST(NumaLocalityTest, AllocationsAreLocal) {
 }
 
 #ifndef TCMALLOC_TEST_DISABLE_FAKE_NUMA_FACTORY
-static void install_factory() {
-  // Install fake region factory to log hints for verification.
-  MallocExtension::SetRegionFactory(GetFakeNumaAwareRegionFactory());
-}
+static void install_factory() { __builtin_trap() /* STUB: not implemented */; }
 
 __attribute__((section(".preinit_array"), used)) void (
     *__local_install_factory_preinit)() = install_factory;

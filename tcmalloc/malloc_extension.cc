@@ -50,69 +50,57 @@ static constexpr size_t kTerabyte = (size_t)(1ULL << 40);
 #include <sanitizer/allocator_interface.h>
 
 #if defined(ABSL_HAVE_ADDRESS_SANITIZER)
-static size_t SanitizerVirtualMemoryOverhead() { return 20 * kTerabyte; }
+static size_t SanitizerVirtualMemoryOverhead() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerMemoryUsageMultiplier() { return 2; }
+static size_t SanitizerMemoryUsageMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerStackSizeMultiplier() { return 4; }
+static size_t SanitizerStackSizeMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 #if defined(ABSL_HAVE_THREAD_SANITIZER)
-static size_t SanitizerVirtualMemoryOverhead() { return 98 * kTerabyte; }
+static size_t SanitizerVirtualMemoryOverhead() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerMemoryUsageMultiplier() { return 5; }
+static size_t SanitizerMemoryUsageMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerStackSizeMultiplier() { return 5; }
+static size_t SanitizerStackSizeMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 #if defined(ABSL_HAVE_MEMORY_SANITIZER)
 #include <sanitizer/msan_interface.h>
 
-static size_t SanitizerVirtualMemoryOverhead() {
-  return (__msan_get_track_origins() ? 40 : 20) * kTerabyte;
-}
+static size_t SanitizerVirtualMemoryOverhead() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerMemoryUsageMultiplier() {
-  return __msan_get_track_origins() ? 3 : 2;
-}
+static size_t SanitizerMemoryUsageMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerStackSizeMultiplier() {
-  // Very rough estimate based on analysing "sub $.*, %rsp" instructions.
-  return 2;
-}
+static size_t SanitizerStackSizeMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 #if defined(ABSL_HAVE_HWADDRESS_SANITIZER)
-static size_t SanitizerVirtualMemoryOverhead() { return 20 * kTerabyte; }
+static size_t SanitizerVirtualMemoryOverhead() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerMemoryUsageMultiplier() { return 1; }
+static size_t SanitizerMemoryUsageMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerStackSizeMultiplier() { return 3; }
+static size_t SanitizerStackSizeMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 #if defined(ABSL_HAVE_DATAFLOW_SANITIZER)
 #include <sanitizer/dfsan_interface.h>
 
-static size_t SanitizerVirtualMemoryOverhead() { return 40 * kTerabyte; }
+static size_t SanitizerVirtualMemoryOverhead() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerMemoryUsageMultiplier() {
-  return dfsan_get_track_origins() ? 3 : 2;
-}
+static size_t SanitizerMemoryUsageMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerStackSizeMultiplier() {
-  // Very rough estimate based on analysing "sub $.*, %rsp" instructions.
-  return dfsan_get_track_origins() ? 3 : 2;
-}
+static size_t SanitizerStackSizeMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 #if defined(ABSL_HAVE_LEAK_SANITIZER) &&     \
     !defined(ABSL_HAVE_ADDRESS_SANITIZER) && \
     !defined(ABSL_HAVE_HWADDRESS_SANITIZER)
-static size_t SanitizerVirtualMemoryOverhead() { return 0; }
+static size_t SanitizerVirtualMemoryOverhead() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerMemoryUsageMultiplier() { return 1; }
+static size_t SanitizerMemoryUsageMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 
-static size_t SanitizerStackSizeMultiplier() { return 1; }
+static size_t SanitizerStackSizeMultiplier() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 #else
@@ -123,92 +111,37 @@ namespace tcmalloc {
 
 MallocExtension::AllocationProfilingToken::AllocationProfilingToken(
     std::unique_ptr<tcmalloc_internal::AllocationProfilingTokenBase> impl)
-    : impl_(std::move(impl)) {}
+    : impl_(std::move(impl)) { __builtin_trap() /* STUB: not implemented */; }
 
 MallocExtension::AllocationProfilingToken::~AllocationProfilingToken() =
     default;
 
-Profile MallocExtension::AllocationProfilingToken::Stop() && {
-  std::unique_ptr<tcmalloc_internal::AllocationProfilingTokenBase> p(
-      std::move(impl_));
-  if (!p) {
-    return Profile();
-  }
-  return std::move(*p).Stop();
-}
+Profile MallocExtension::AllocationProfilingToken::Stop() && { __builtin_trap() /* STUB: not implemented */; }
 
 Profile::Profile(std::unique_ptr<const tcmalloc_internal::ProfileBase> impl)
-    : impl_(std::move(impl)) {}
+    : impl_(std::move(impl)) { __builtin_trap() /* STUB: not implemented */; }
 
 Profile::~Profile() = default;
 
-void Profile::Iterate(absl::FunctionRef<void(const Sample&)> f) const {
-  if (!impl_) {
-    return;
-  }
+void Profile::Iterate(absl::FunctionRef<void(const Sample&)> f) const { __builtin_trap() /* STUB: not implemented */; }
 
-  impl_->Iterate(f);
-}
+ProfileType Profile::Type() const { __builtin_trap() /* STUB: not implemented */; }
 
-ProfileType Profile::Type() const {
-  if (!impl_) {
-    return ProfileType::kDoNotUse;
-  }
+std::optional<absl::Time> Profile::StartTime() const { __builtin_trap() /* STUB: not implemented */; }
 
-  return impl_->Type();
-}
-
-std::optional<absl::Time> Profile::StartTime() const {
-  if (!impl_) {
-    return std::nullopt;
-  }
-
-  return impl_->StartTime();
-}
-
-absl::Duration Profile::Duration() const {
-  if (!impl_) {
-    return absl::ZeroDuration();
-  }
-
-  return impl_->Duration();
-}
+absl::Duration Profile::Duration() const { __builtin_trap() /* STUB: not implemented */; }
 
 AddressRegion::~AddressRegion() = default;
 
-size_t AddressRegionFactory::GetStats(absl::Span<char> buffer) {
-  static_cast<void>(buffer);
-  return 0;
-}
+size_t AddressRegionFactory::GetStats(absl::Span<char> buffer) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t AddressRegionFactory::GetStatsInPbtxt(absl::Span<char> buffer) {
-  static_cast<void>(buffer);
-  return 0;
-}
+size_t AddressRegionFactory::GetStatsInPbtxt(absl::Span<char> buffer) { __builtin_trap() /* STUB: not implemented */; }
 
 static std::atomic<size_t> address_region_factory_internal_bytes_allocated(0);
 
-size_t AddressRegionFactory::InternalBytesAllocated() {
-  return address_region_factory_internal_bytes_allocated.load(
-      std::memory_order_relaxed);
-}
+size_t AddressRegionFactory::InternalBytesAllocated() { __builtin_trap() /* STUB: not implemented */; }
 
-void* AddressRegionFactory::MallocInternal(size_t size) {
-  // Use arena without malloc hooks to avoid HeapChecker reporting a leak.
-  ABSL_CONST_INIT static absl::base_internal::LowLevelAlloc::Arena* arena;
-  ABSL_CONST_INIT static absl::once_flag flag;
-
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    arena = absl::base_internal::LowLevelAlloc::NewArena(/*flags=*/0);
-  });
-  void* result =
-      absl::base_internal::LowLevelAlloc::AllocWithArena(size, arena);
-  if (result) {
-    address_region_factory_internal_bytes_allocated.fetch_add(
-        size, std::memory_order_relaxed);
-  }
-  return result;
-}
+void* AddressRegionFactory::MallocInternal(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 #if !ABSL_HAVE_ATTRIBUTE_WEAK || defined(__APPLE__) || defined(__EMSCRIPTEN__)
 #define ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS 0
@@ -216,503 +149,86 @@ void* AddressRegionFactory::MallocInternal(size_t size) {
 #define ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS 1
 #endif
 
-std::string MallocExtension::GetStats() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_GetStats != nullptr) {
-    std::string ret;
-    MallocExtension_Internal_GetStats(&ret);
-    return ret;
-  }
-#endif
-#if defined(ABSL_HAVE_THREAD_SANITIZER)
-  return "NOT IMPLEMENTED";
-#endif
-  return "";
-}
+std::string MallocExtension::GetStats() { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension::ReleaseMemoryToSystem(size_t num_bytes) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_ReleaseMemoryToSystem != nullptr) {
-    MallocExtension_Internal_ReleaseMemoryToSystem(num_bytes);
-  }
-#endif
-}
+void MallocExtension::ReleaseMemoryToSystem(size_t num_bytes) { __builtin_trap() /* STUB: not implemented */; }
 
-AddressRegionFactory* MallocExtension::GetRegionFactory() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_GetRegionFactory == nullptr) {
-    return nullptr;
-  }
+AddressRegionFactory* MallocExtension::GetRegionFactory() { __builtin_trap() /* STUB: not implemented */; }
 
-  return MallocExtension_Internal_GetRegionFactory();
-#else
-  return nullptr;
-#endif
-}
+void MallocExtension::SetRegionFactory(AddressRegionFactory* factory) { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension::SetRegionFactory(AddressRegionFactory* factory) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_SetRegionFactory == nullptr) {
-    return;
-  }
-
-  MallocExtension_Internal_SetRegionFactory(factory);
-#endif
-  // Default implementation does nothing
-}
-
-Profile MallocExtension::SnapshotCurrent(tcmalloc::ProfileType type) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_SnapshotCurrent == nullptr) {
-    return Profile();
-  }
-
-  return tcmalloc_internal::ProfileAccessor::MakeProfile(
-      std::unique_ptr<const tcmalloc_internal::ProfileBase>(
-          MallocExtension_Internal_SnapshotCurrent(type)));
-#else
-  return Profile();
-#endif
-}
+Profile MallocExtension::SnapshotCurrent(tcmalloc::ProfileType type) { __builtin_trap() /* STUB: not implemented */; }
 
 MallocExtension::AllocationProfilingToken
-MallocExtension::StartAllocationProfiling() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_StartAllocationProfiling == nullptr) {
-    return {};
-  }
-
-  return tcmalloc_internal::AllocationProfilingTokenAccessor::MakeToken(
-      std::unique_ptr<tcmalloc_internal::AllocationProfilingTokenBase>(
-          MallocExtension_Internal_StartAllocationProfiling()));
-#else
-  return {};
-#endif
-}
+MallocExtension::StartAllocationProfiling() { __builtin_trap() /* STUB: not implemented */; }
 
 MallocExtension::AllocationProfilingToken
-MallocExtension::StartLifetimeProfiling() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_StartLifetimeProfiling == nullptr) {
-    return {};
-  }
+MallocExtension::StartLifetimeProfiling() { __builtin_trap() /* STUB: not implemented */; }
 
-  return tcmalloc_internal::AllocationProfilingTokenAccessor::MakeToken(
-      std::unique_ptr<tcmalloc_internal::AllocationProfilingTokenBase>(
-          MallocExtension_Internal_StartLifetimeProfiling()));
-#else
-  return {};
-#endif
-}
+void MallocExtension::MarkThreadIdle() { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension::MarkThreadIdle() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_MarkThreadIdle == nullptr) {
-    return;
-  }
+void MallocExtension::MarkThreadBusy() { __builtin_trap() /* STUB: not implemented */; }
 
-  MallocExtension_Internal_MarkThreadIdle();
-#endif
-  // TODO(b/273799005) -  move __tsan_on_thread_idle call here from
-  // testing/tsan/v2/allocator.cconce we have it available in shared tsan
-  // libraries.
-}
+size_t MallocExtension::GetMemoryLimit(LimitKind limit_kind) { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension::MarkThreadBusy() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_MarkThreadBusy == nullptr) {
-    return;
-  }
+void MallocExtension::SetMemoryLimit(const size_t limit, LimitKind limit_kind) { __builtin_trap() /* STUB: not implemented */; }
 
-  MallocExtension_Internal_MarkThreadBusy();
-#endif
-}
+int64_t MallocExtension::GetProfileSamplingInterval() { __builtin_trap() /* STUB: not implemented */; }
 
-size_t MallocExtension::GetMemoryLimit(LimitKind limit_kind) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_GetMemoryLimit != nullptr) {
-    return MallocExtension_Internal_GetMemoryLimit(limit_kind);
-  }
-#endif
-  return 0;
-}
+void MallocExtension::SetProfileSamplingInterval(int64_t interval) { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension::SetMemoryLimit(const size_t limit, LimitKind limit_kind) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_SetMemoryLimit != nullptr) {
-    // limit == 0 implies no limit.
-    const size_t new_limit =
-        (limit > 0) ? limit : std::numeric_limits<size_t>::max();
-    MallocExtension_Internal_SetMemoryLimit(new_limit, limit_kind);
-  }
-#endif
-}
+int64_t MallocExtension::GetGuardedSamplingInterval() { __builtin_trap() /* STUB: not implemented */; }
 
-int64_t MallocExtension::GetProfileSamplingInterval() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_GetProfileSamplingInterval != nullptr) {
-    return MallocExtension_Internal_GetProfileSamplingInterval();
-  }
-#endif
-  return -1;
-}
+void MallocExtension::SetGuardedSamplingInterval(int64_t interval) { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension::SetProfileSamplingInterval(int64_t interval) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_SetProfileSamplingInterval != nullptr) {
-    MallocExtension_Internal_SetProfileSamplingInterval(interval);
-  }
-#endif
-  (void)interval;
-}
+void MallocExtension::ActivateGuardedSampling() { __builtin_trap() /* STUB: not implemented */; }
 
-int64_t MallocExtension::GetGuardedSamplingInterval() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_GetGuardedSamplingInterval == nullptr) {
-    return -1;
-  }
+bool MallocExtension::PerCpuCachesActive() { __builtin_trap() /* STUB: not implemented */; }
 
-  return MallocExtension_Internal_GetGuardedSamplingInterval();
-#else
-  return -1;
-#endif
-}
+int32_t MallocExtension::GetMaxPerCpuCacheSize() { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension::SetGuardedSamplingInterval(int64_t interval) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_SetGuardedSamplingInterval == nullptr) {
-    return;
-  }
+void MallocExtension::SetMaxPerCpuCacheSize(int32_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-  MallocExtension_Internal_SetGuardedSamplingInterval(interval);
-#else
-  (void)interval;
-#endif
-}
+int64_t MallocExtension::GetMaxTotalThreadCacheBytes() { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension::ActivateGuardedSampling() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_ActivateGuardedSampling != nullptr) {
-    MallocExtension_Internal_ActivateGuardedSampling();
-  }
-#endif
-}
+void MallocExtension::SetMaxTotalThreadCacheBytes(int64_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-bool MallocExtension::PerCpuCachesActive() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_GetPerCpuCachesActive == nullptr) {
-    return false;
-  }
+bool MallocExtension::GetBackgroundProcessActionsEnabled() { __builtin_trap() /* STUB: not implemented */; }
 
-  return MallocExtension_Internal_GetPerCpuCachesActive();
-#else
-  return false;
-#endif
-}
+void MallocExtension::SetBackgroundProcessActionsEnabled(bool value) { __builtin_trap() /* STUB: not implemented */; }
 
-int32_t MallocExtension::GetMaxPerCpuCacheSize() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_GetMaxPerCpuCacheSize == nullptr) {
-    return -1;
-  }
+absl::Duration MallocExtension::GetBackgroundProcessSleepInterval() { __builtin_trap() /* STUB: not implemented */; }
 
-  return MallocExtension_Internal_GetMaxPerCpuCacheSize();
-#else
-  return -1;
-#endif
-}
+void MallocExtension::SetBackgroundProcessSleepInterval(absl::Duration value) { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension::SetMaxPerCpuCacheSize(int32_t value) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_SetMaxPerCpuCacheSize == nullptr) {
-    return;
-  }
+absl::Duration MallocExtension::GetSkipSubreleaseShortInterval() { __builtin_trap() /* STUB: not implemented */; }
 
-  MallocExtension_Internal_SetMaxPerCpuCacheSize(value);
-#else
-  (void)value;
-#endif
-}
+void MallocExtension::SetSkipSubreleaseShortInterval(absl::Duration value) { __builtin_trap() /* STUB: not implemented */; }
 
-int64_t MallocExtension::GetMaxTotalThreadCacheBytes() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_GetMaxTotalThreadCacheBytes == nullptr) {
-    return -1;
-  }
+absl::Duration MallocExtension::GetSkipSubreleaseLongInterval() { __builtin_trap() /* STUB: not implemented */; }
 
-  return MallocExtension_Internal_GetMaxTotalThreadCacheBytes();
-#else
-  return -1;
-#endif
-}
-
-void MallocExtension::SetMaxTotalThreadCacheBytes(int64_t value) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_SetMaxTotalThreadCacheBytes == nullptr) {
-    return;
-  }
-
-  MallocExtension_Internal_SetMaxTotalThreadCacheBytes(value);
-#else
-  (void)value;
-#endif
-}
-
-bool MallocExtension::GetBackgroundProcessActionsEnabled() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_GetBackgroundProcessActionsEnabled == nullptr) {
-    return false;
-  }
-
-  return MallocExtension_Internal_GetBackgroundProcessActionsEnabled();
-#else
-  return false;
-#endif
-}
-
-void MallocExtension::SetBackgroundProcessActionsEnabled(bool value) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_SetBackgroundProcessActionsEnabled == nullptr) {
-    return;
-  }
-
-  MallocExtension_Internal_SetBackgroundProcessActionsEnabled(value);
-#else
-  (void)value;
-#endif
-}
-
-absl::Duration MallocExtension::GetBackgroundProcessSleepInterval() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_GetBackgroundProcessSleepInterval == nullptr) {
-    return absl::ZeroDuration();
-  }
-
-  absl::Duration value;
-  MallocExtension_Internal_GetBackgroundProcessSleepInterval(&value);
-  return value;
-#else
-  return absl::ZeroDuration();
-#endif
-}
-
-void MallocExtension::SetBackgroundProcessSleepInterval(absl::Duration value) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_SetBackgroundProcessSleepInterval == nullptr) {
-    return;
-  }
-
-  MallocExtension_Internal_SetBackgroundProcessSleepInterval(value);
-#else
-  (void)value;
-#endif
-}
-
-absl::Duration MallocExtension::GetSkipSubreleaseShortInterval() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_GetSkipSubreleaseShortInterval == nullptr) {
-    return absl::ZeroDuration();
-  }
-
-  absl::Duration value;
-  MallocExtension_Internal_GetSkipSubreleaseShortInterval(&value);
-  return value;
-#else
-  return absl::ZeroDuration();
-#endif
-}
-
-void MallocExtension::SetSkipSubreleaseShortInterval(absl::Duration value) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_SetSkipSubreleaseShortInterval == nullptr) {
-    return;
-  }
-
-  MallocExtension_Internal_SetSkipSubreleaseShortInterval(value);
-#else
-  (void)value;
-#endif
-}
-
-absl::Duration MallocExtension::GetSkipSubreleaseLongInterval() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_GetSkipSubreleaseLongInterval == nullptr) {
-    return absl::ZeroDuration();
-  }
-
-  absl::Duration value;
-  MallocExtension_Internal_GetSkipSubreleaseLongInterval(&value);
-  return value;
-#else
-  return absl::ZeroDuration();
-#endif
-}
-
-void MallocExtension::SetSkipSubreleaseLongInterval(absl::Duration value) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_SetSkipSubreleaseLongInterval == nullptr) {
-    return;
-  }
-
-  MallocExtension_Internal_SetSkipSubreleaseLongInterval(value);
-#else
-  (void)value;
-#endif
-}
+void MallocExtension::SetSkipSubreleaseLongInterval(absl::Duration value) { __builtin_trap() /* STUB: not implemented */; }
 
 std::optional<size_t> MallocExtension::GetNumericProperty(
-    absl::string_view property) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_GetNumericProperty != nullptr) {
-    size_t value;
-    if (MallocExtension_Internal_GetNumericProperty(property.data(),
-                                                    property.size(), &value)) {
-      return value;
-    }
-  }
-#endif
-#if TCMALLOC_UNDER_SANITIZERS
-  // LINT.IfChange(SanitizerGetProperty)
-  if (property == "dynamic_tool.virtual_memory_overhead") {
-    return SanitizerVirtualMemoryOverhead();
-  }
-  if (property == "dynamic_tool.memory_usage_multiplier") {
-    return SanitizerMemoryUsageMultiplier();
-  }
-  if (property == "dynamic_tool.stack_size_multiplier") {
-    return SanitizerStackSizeMultiplier();
-  }
-  if (property == "generic.current_allocated_bytes") {
-    return __sanitizer_get_current_allocated_bytes();
-  }
-  if (property == "generic.heap_size") {
-    return __sanitizer_get_heap_size();
-  }
-  if (property == "tcmalloc.per_cpu_caches_active") {
-    // Queried by ReleasePerCpuMemoryToOS().
-    return 0;
-  }
-  if (property == "tcmalloc.pageheap_free_bytes") {
-    return __sanitizer_get_free_bytes();
-  }
-  if (property == "tcmalloc.pageheap_unmapped_bytes") {
-    return __sanitizer_get_unmapped_bytes();
-  }
-  if (property == "tcmalloc.slack_bytes") {
-    // Kept for backwards compatibility.
-    return __sanitizer_get_free_bytes() + __sanitizer_get_unmapped_bytes();
-  }
-  // LINT.ThenChange(:SanitizerGetProperties)
-#endif  // TCMALLOC_UNDER_SANITIZERS
-  return std::nullopt;
-}
+    absl::string_view property) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t MallocExtension::GetEstimatedAllocatedSize(size_t size) {
-  return nallocx(size, 0);
-}
+size_t MallocExtension::GetEstimatedAllocatedSize(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-std::optional<size_t> MallocExtension::GetAllocatedSize(const void* p) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_GetAllocatedSize != nullptr) {
-    return MallocExtension_Internal_GetAllocatedSize(p);
-  }
-#endif
-#if TCMALLOC_UNDER_SANITIZERS
-  return __sanitizer_get_allocated_size(p);
-#endif
-  return std::nullopt;
-}
+std::optional<size_t> MallocExtension::GetAllocatedSize(const void* p) { __builtin_trap() /* STUB: not implemented */; }
 
-MallocExtension::Ownership MallocExtension::GetOwnership(const void* p) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_GetOwnership != nullptr) {
-    return MallocExtension_Internal_GetOwnership(p);
-  }
-#endif
-#if TCMALLOC_UNDER_SANITIZERS
-  return __sanitizer_get_ownership(p)
-             ? tcmalloc::MallocExtension::Ownership::kOwned
-             : tcmalloc::MallocExtension::Ownership::kNotOwned;
-#endif
-  return MallocExtension::Ownership::kUnknown;
-}
+MallocExtension::Ownership MallocExtension::GetOwnership(const void* p) { __builtin_trap() /* STUB: not implemented */; }
 
-MallocExtension::PropertyMap MallocExtension::GetProperties() {
-  MallocExtension::PropertyMap ret;
-#if TCMALLOC_UNDER_SANITIZERS
-  // Unlike other extension points this one fills in sanitizer data before the
-  // weak function is called so that the weak function can override as needed.
-  // LINT.IfChange(SanitizerGetProperties)
-  const std::array properties = {"dynamic_tool.virtual_memory_overhead",
-                                 "dynamic_tool.memory_usage_multiplier",
-                                 "dynamic_tool.stack_size_multiplier",
-                                 "generic.current_allocated_bytes",
-                                 "generic.heap_size",
-                                 "tcmalloc.per_cpu_caches_active",
-                                 "tcmalloc.pageheap_free_bytes",
-                                 "tcmalloc.pageheap_unmapped_bytes",
-                                 "tcmalloc.slack_bytes"};
-  // LINT.ThenChange(:SanitizerGetProperty)
+MallocExtension::PropertyMap MallocExtension::GetProperties() { __builtin_trap() /* STUB: not implemented */; }
 
-  for (const auto& p : properties) {
-    const auto& value = GetNumericProperty(p);
-    if (value) {
-      ret[p].value = *value;
-    }
-  }
-#endif  // TCMALLOC_UNDER_SANITIZERS
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_GetProperties != nullptr) {
-    MallocExtension_Internal_GetProperties(&ret);
-  }
-  if (&MallocExtension_Internal_GetExperiments != nullptr) {
-    MallocExtension_Internal_GetExperiments(&ret);
-  }
-#endif
-  return ret;
-}
+size_t MallocExtension::ReleaseCpuMemory(int cpu) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t MallocExtension::ReleaseCpuMemory(int cpu) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (MallocExtension_Internal_ReleaseCpuMemory != nullptr) {
-    return MallocExtension_Internal_ReleaseCpuMemory(cpu);
-  }
-#endif
-  return 0;
-}
+void MallocExtension::ProcessBackgroundActions() { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension::ProcessBackgroundActions() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (NeedsProcessBackgroundActions()) {
-    MallocExtension_Internal_ProcessBackgroundActions();
-  }
-#endif
-}
+bool MallocExtension::NeedsProcessBackgroundActions() { __builtin_trap() /* STUB: not implemented */; }
 
-bool MallocExtension::NeedsProcessBackgroundActions() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  return &MallocExtension_Internal_ProcessBackgroundActions != nullptr;
-#else
-  return false;
-#endif
-}
+MallocExtension::BytesPerSecond MallocExtension::GetBackgroundReleaseRate() { __builtin_trap() /* STUB: not implemented */; }
 
-MallocExtension::BytesPerSecond MallocExtension::GetBackgroundReleaseRate() {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_GetBackgroundReleaseRate != nullptr) {
-    return MallocExtension_Internal_GetBackgroundReleaseRate();
-  }
-#endif
-  return static_cast<MallocExtension::BytesPerSecond>(0);
-}
-
-void MallocExtension::SetBackgroundReleaseRate(BytesPerSecond rate) {
-#if ABSL_INTERNAL_HAVE_WEAK_MALLOCEXTENSION_STUBS
-  if (&MallocExtension_Internal_SetBackgroundReleaseRate != nullptr) {
-    MallocExtension_Internal_SetBackgroundReleaseRate(rate);
-  }
-#endif
-}
+void MallocExtension::SetBackgroundReleaseRate(BytesPerSecond rate) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace tcmalloc
 
@@ -720,125 +236,78 @@ void MallocExtension::SetBackgroundReleaseRate(BytesPerSecond rate) {
 // the linked-in malloc implementation might provide an override of
 // this weak function with a better implementation.
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE size_t nallocx(size_t size,
-                                                           int) noexcept {
-#if TCMALLOC_UNDER_SANITIZERS
-  return __sanitizer_get_estimated_allocated_size(size);
-#endif
-  return size;
-}
+                                                           int) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // Default implementation just frees memory.  The expectation is that the
 // linked-in malloc implementation may provide an override with an
 // implementation that uses this optimization.
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE void sdallocx(void* ptr, size_t,
-                                                          int) noexcept {
-  free(ptr);
-}
+                                                          int) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE void free_sized(void* ptr, size_t)
-    TCMALLOC_FREE_SIZED_NOEXCEPT {
-  free(ptr);
-}
+    TCMALLOC_FREE_SIZED_NOEXCEPT { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE void free_aligned_sized(
-    void* ptr, size_t, size_t) TCMALLOC_FREE_SIZED_NOEXCEPT {
-  free(ptr);
-}
+    void* ptr, size_t, size_t) TCMALLOC_FREE_SIZED_NOEXCEPT { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE tcmalloc::sized_ptr_t
-__size_returning_new(size_t size) {
-  return {::operator new(size), size};
-}
+__size_returning_new(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE tcmalloc::sized_ptr_t
-__size_returning_new_hot_cold(size_t size, __hot_cold_t) {
-  return {::operator new(size), size};
-}
+__size_returning_new_hot_cold(size_t size, __hot_cold_t) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE tcmalloc::sized_ptr_t
-tcmalloc_size_returning_operator_new_nothrow(size_t size) noexcept {
-  void* p = ::operator new(size, std::nothrow);
-  return {p, p ? size : 0};
-}
+tcmalloc_size_returning_operator_new_nothrow(size_t size) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE tcmalloc::sized_ptr_t
 tcmalloc_size_returning_operator_new_hot_cold_nothrow(size_t size,
-                                                      __hot_cold_t) noexcept {
-  void* p = ::operator new(size, std::nothrow);
-  return {p, p ? size : 0};
-}
+                                                      __hot_cold_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(_LIBCPP_VERSION) && defined(__cpp_aligned_new)
 
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE tcmalloc::sized_ptr_t
-__size_returning_new_aligned(size_t size, std::align_val_t alignment) {
-  return {::operator new(size, alignment), size};
-}
+__size_returning_new_aligned(size_t size, std::align_val_t alignment) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE tcmalloc::sized_ptr_t
 tcmalloc_size_returning_operator_new_aligned_nothrow(
-    size_t size, std::align_val_t alignment) noexcept {
-  void* p = ::operator new(size, alignment, std::nothrow);
-  return {p, p ? size : 0};
-}
+    size_t size, std::align_val_t alignment) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE tcmalloc::sized_ptr_t
 __size_returning_new_aligned_hot_cold(size_t size, std::align_val_t alignment,
-                                      __hot_cold_t) {
-  return {::operator new(size, alignment), size};
-}
+                                      __hot_cold_t) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK ABSL_ATTRIBUTE_NOINLINE tcmalloc::sized_ptr_t
 tcmalloc_size_returning_operator_new_aligned_hot_cold_nothrow(
-    size_t size, std::align_val_t alignment, __hot_cold_t) noexcept {
-  void* p = ::operator new(size, alignment, std::nothrow);
-  return {p, p ? size : 0};
-}
+    size_t size, std::align_val_t alignment, __hot_cold_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif  // _LIBCPP_VERSION && __cpp_aligned_new
 
 ABSL_ATTRIBUTE_WEAK void* operator new(size_t size,
-                                       tcmalloc::hot_cold_t) noexcept(false) {
-  return ::operator new(size);
-}
+                                       tcmalloc::hot_cold_t) noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK void* operator new(size_t size, const std::nothrow_t&,
-                                       tcmalloc::hot_cold_t) noexcept {
-  return ::operator new(size, std::nothrow);
-}
+                                       tcmalloc::hot_cold_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK void* operator new[](size_t size,
-                                         tcmalloc::hot_cold_t) noexcept(false) {
-  return ::operator new[](size);
-}
+                                         tcmalloc::hot_cold_t) noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK void* operator new[](size_t size, const std::nothrow_t&,
-                                         tcmalloc::hot_cold_t) noexcept {
-  return ::operator new[](size, std::nothrow);
-}
+                                         tcmalloc::hot_cold_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #ifdef __cpp_aligned_new
 ABSL_ATTRIBUTE_WEAK void* operator new(size_t size, std::align_val_t alignment,
-                                       tcmalloc::hot_cold_t) noexcept(false) {
-  return ::operator new(size, alignment);
-}
+                                       tcmalloc::hot_cold_t) noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK void* operator new(size_t size, std::align_val_t alignment,
                                        const std::nothrow_t&,
-                                       tcmalloc::hot_cold_t) noexcept {
-  return ::operator new(size, alignment, std::nothrow);
-}
+                                       tcmalloc::hot_cold_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK void* operator new[](size_t size,
                                          std::align_val_t alignment,
-                                         tcmalloc::hot_cold_t) noexcept(false) {
-  return ::operator new[](size, alignment);
-}
+                                         tcmalloc::hot_cold_t) noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_WEAK void* operator new[](size_t size,
                                          std::align_val_t alignment,
                                          const std::nothrow_t&,
-                                         tcmalloc::hot_cold_t) noexcept {
-  return ::operator new[](size, alignment, std::nothrow);
-}
+                                         tcmalloc::hot_cold_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 #endif  // __cpp_aligned_new

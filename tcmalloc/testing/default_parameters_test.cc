@@ -50,80 +50,15 @@ constexpr absl::Duration kDefaultSkipSubreleaseLongInterval =
 #endif
     ;
 
-bool TestProfileSamplingInterval() {
+bool TestProfileSamplingInterval() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto extension_value = MallocExtension::GetProfileSamplingInterval();
-  if (extension_value != kDefaultProfileSamplingInterval) {
-    absl::FPrintF(stderr, "ProfileSamplingInterval: got %d, want %d\n",
-                  extension_value, kDefaultProfileSamplingInterval);
-    return false;
-  }
+bool TestGuardedSamplingInterval() { __builtin_trap() /* STUB: not implemented */; }
 
-  return true;
-}
+bool TestBackgroundReleaseRate() { __builtin_trap() /* STUB: not implemented */; }
 
-bool TestGuardedSamplingInterval() {
-
-  auto extension_value = MallocExtension::GetGuardedSamplingInterval();
-  if (extension_value != kDefaultGuardedSamplingInterval) {
-    absl::FPrintF(stderr, "GuardedSamplingInterval: got %d, want %d\n",
-                  extension_value, kDefaultGuardedSamplingInterval);
-    return false;
-  }
-
-  return true;
-}
-
-bool TestBackgroundReleaseRate() {
-
-  auto extension_value = MallocExtension::GetBackgroundReleaseRate();
-  if (extension_value != kDefaultBackgroundReleaseRate) {
-    absl::FPrintF(stderr, "BackgroundReleaseRate: got %d, want %d\n",
-                  extension_value, kDefaultBackgroundReleaseRate);
-    return false;
-  }
-
-  return true;
-}
-
-bool TestSkipSubreleaseIntervals() {
-
-  auto short_interval_extension_value =
-      MallocExtension::GetSkipSubreleaseShortInterval();
-  if (short_interval_extension_value != kDefaultSkipSubreleaseShortInterval) {
-    absl::FPrintF(stderr, "Skip Subrelease Short Interval: got %d, want %d\n",
-                  absl::ToInt64Seconds(short_interval_extension_value),
-                  absl::ToInt64Seconds(kDefaultSkipSubreleaseShortInterval));
-    return false;
-  }
-  auto long_interval_extension_value =
-      MallocExtension::GetSkipSubreleaseLongInterval();
-  if (long_interval_extension_value != kDefaultSkipSubreleaseLongInterval) {
-    absl::FPrintF(stderr, "Skip Subrelease Long Interval: got %d, want %d\n",
-                  absl::ToInt64Seconds(long_interval_extension_value),
-                  absl::ToInt64Seconds(kDefaultSkipSubreleaseLongInterval));
-    return false;
-  }
-
-  return true;
-}
+bool TestSkipSubreleaseIntervals() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace
 }  // namespace tcmalloc
 
-int main() {
-  // This test has minimal dependencies, to avoid perturbing the initial
-  // parameters for TCMalloc.
-  bool success = true;
-  success = success & tcmalloc::TestProfileSamplingInterval();
-  success = success & tcmalloc::TestGuardedSamplingInterval();
-  success = success & tcmalloc::TestBackgroundReleaseRate();
-  success = success & tcmalloc::TestSkipSubreleaseIntervals();
-
-  if (success) {
-    fprintf(stderr, "PASS");
-    return 0;
-  } else {
-    return 1;
-  }
-}
+int main() { __builtin_trap() /* STUB: not implemented */; }

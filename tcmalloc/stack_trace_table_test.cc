@@ -54,83 +54,15 @@ struct AllocationEntry {
   void* stack[64];
 
   friend bool operator==(const AllocationEntry& x, const AllocationEntry& y);
-  friend bool operator!=(const AllocationEntry& x, const AllocationEntry& y) {
-    return !(x == y);
-  }
+  friend bool operator!=(const AllocationEntry& x, const AllocationEntry& y) { __builtin_trap() /* STUB: not implemented */; }
 };
 
-inline bool operator==(const AllocationEntry& x, const AllocationEntry& y) {
-  if (x.sum != y.sum) {
-    return false;
-  }
-
-  if (x.count != y.count) {
-    return false;
-  }
-
-  if (x.depth != y.depth) {
-    return false;
-  }
-
-  if (x.depth > 0 && !std::equal(x.stack, x.stack + x.depth, y.stack)) {
-    return false;
-  }
-
-  if (x.requested_size != y.requested_size) {
-    return false;
-  }
-
-  if (x.requested_alignment != y.requested_alignment) {
-    return false;
-  }
-
-  if (x.allocated_size != y.allocated_size) {
-    return false;
-  }
-
-  if (x.alloc_handle != y.alloc_handle) {
-    return false;
-  }
-
-  if (x.access_hint != y.access_hint) {
-    return false;
-  }
-
-  if (x.cold_allocated != y.cold_allocated) {
-    return false;
-  }
-
-  return true;
-}
+inline bool operator==(const AllocationEntry& x, const AllocationEntry& y) { __builtin_trap() /* STUB: not implemented */; }
 
 void CheckTraces(const StackTraceTable& table,
-                 std::initializer_list<AllocationEntry> expected) {
-  std::vector<AllocationEntry> actual;
+                 std::initializer_list<AllocationEntry> expected) { __builtin_trap() /* STUB: not implemented */; }
 
-  table.Iterate([&](const Profile::Sample& e) {
-    AllocationEntry tmp;
-    tmp.sum = e.sum;
-    tmp.count = e.count;
-    tmp.depth = e.depth;
-    ASSERT_LE(tmp.depth, ABSL_ARRAYSIZE(tmp.stack));
-    std::copy(e.stack, e.stack + e.depth, tmp.stack);
-
-    tmp.requested_size = e.requested_size;
-    tmp.requested_alignment = e.requested_alignment;
-    tmp.allocated_size = e.allocated_size;
-    tmp.alloc_handle = e.alloc_handle;
-    tmp.access_hint = static_cast<uint8_t>(e.access_hint);
-    tmp.cold_allocated = e.access_allocated == Profile::Sample::Access::Cold;
-
-    actual.push_back(tmp);
-  });
-
-  EXPECT_THAT(actual, testing::UnorderedElementsAreArray(expected));
-}
-
-void AddTrace(StackTraceTable* table, double count, const StackTrace& t) {
-  table->AddTrace(count, t);
-}
+void AddTrace(StackTraceTable* table, double count, const StackTrace& t) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(StackTraceTableTest, StackTraceTable) {
   // If this test is not linked against TCMalloc, the global arena used for

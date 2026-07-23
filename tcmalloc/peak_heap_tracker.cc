@@ -32,53 +32,5 @@
 #include "tcmalloc/static_vars.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
-
-bool PeakHeapTracker::IsNewPeak() {
-  size_t current_peak_size = CurrentPeakSize();
-  return (static_cast<double>(tc_globals.sampled_objects_size_.value()) >
-          current_peak_size * Parameters::peak_sampling_heap_growth_fraction());
-}
-
-void PeakHeapTracker::MaybeSaveSample() {
-  if (Parameters::peak_sampling_heap_growth_fraction() <= 0 || !IsNewPeak()) {
-    return;
-  }
-
-  AllocationGuardSpinLockHolder h(recorder_lock_);
-
-  // double-check in case another allocation was sampled (or a sampled
-  // allocation freed) while we were waiting for the lock
-  if (!IsNewPeak()) {
-    return;
-  }
-  SetCurrentPeakSize(tc_globals.sampled_objects_size_.value());
-  last_peak_ = absl::Now();
-
-  // Guaranteed to have no live sample after this call since we are doing this
-  // under `recorder_lock_`.
-  peak_heap_recorder_.UnregisterAll();
-  tc_globals.sampled_allocation_recorder().Iterate(
-      [this](const SampledAllocation& sampled_allocation) {
-        recorder_lock_.AssertHeld();
-        StackTrace st = sampled_allocation.sampled_stack;
-        peak_heap_recorder_.Register(std::move(st));
-      });
-}
-
-std::unique_ptr<ProfileBase> PeakHeapTracker::DumpSample() {
-  auto profile = std::make_unique<StackTraceTable>(ProfileType::kPeakHeap);
-
-  AllocationGuardSpinLockHolder h(recorder_lock_);
-  profile->SetStartTime(last_peak_);
-  peak_heap_recorder_.Iterate(
-      [&profile](const SampledAllocation& peak_heap_record) {
-        profile->AddTrace(1.0, peak_heap_record.sampled_stack);
-      });
-  return profile;
-}
-
-}  // namespace tcmalloc_internal
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 GOOGLE_MALLOC_SECTION_END

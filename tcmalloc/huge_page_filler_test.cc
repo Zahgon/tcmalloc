@@ -171,7 +171,7 @@ class PageTrackerTest : public testing::Test {
                  /*was_donated=*/false,
                  absl::base_internal::CycleClock::Now()) {}
 
-  ~PageTrackerTest() override { mock_unback_.VerifyAndClear(); }
+  ~PageTrackerTest() override { __builtin_trap() /* STUB: not implemented */; }
 
   struct PAlloc {
     PageId p;
@@ -179,48 +179,18 @@ class PageTrackerTest : public testing::Test {
     SpanAllocInfo span_alloc_info;
 
     PAlloc(PageId pp, Length nn, SpanAllocInfo s)
-        : p(pp), n(nn), span_alloc_info(s) {}
+        : p(pp), n(nn), span_alloc_info(s) { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  void Mark(PAlloc a, size_t mark) {
-    EXPECT_LE(huge_.first_page(), a.p);
-    size_t index = (a.p - huge_.first_page()).raw_num();
-    size_t end = index + a.n.raw_num();
-    EXPECT_LE(end, kPagesPerHugePage.raw_num());
-    for (; index < end; ++index) {
-      marks_[index] = mark;
-    }
-  }
+  void Mark(PAlloc a, size_t mark) { __builtin_trap() /* STUB: not implemented */; }
 
   class MockMemoryInterface final : public MemoryModifyFunction {
    public:
-    [[nodiscard]] MemoryModifyStatus operator()(Range r) override {
-      TC_CHECK_LT(actual_index_, ABSL_ARRAYSIZE(actual_));
-      actual_[actual_index_].r = r;
-      TC_CHECK_LT(actual_index_, ABSL_ARRAYSIZE(expected_));
-      // Assume expected calls occur and use those return values.
-      const bool success = expected_[actual_index_].success;
-      const int error_number = expected_[actual_index_].error_number;
-      ++actual_index_;
-      return {.success = success, .error_number = error_number};
-    }
+    [[nodiscard]] MemoryModifyStatus operator()(Range r) override { __builtin_trap() /* STUB: not implemented */; }
 
-    void Expect(PageId p, Length len, bool success, int error_number = 0) {
-      TC_CHECK_LT(expected_index_, kMaxCalls);
-      expected_[expected_index_] = {Range(p, len), success, error_number};
-      ++expected_index_;
-    }
+    void Expect(PageId p, Length len, bool success, int error_number = 0) { __builtin_trap() /* STUB: not implemented */; }
 
-    void VerifyAndClear() {
-      EXPECT_EQ(expected_index_, actual_index_);
-      for (size_t i = 0, n = std::min(expected_index_, actual_index_); i < n;
-           ++i) {
-        EXPECT_EQ(expected_[i].r.p, actual_[i].r.p);
-        EXPECT_EQ(expected_[i].r.n, actual_[i].r.n);
-      }
-      expected_index_ = 0;
-      actual_index_ = 0;
-    }
+    void VerifyAndClear() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     struct CallArgs {
@@ -238,39 +208,17 @@ class PageTrackerTest : public testing::Test {
 
   MockMemoryInterface mock_collapse_;
 
-  void Check(PAlloc a, size_t mark) {
-    EXPECT_LE(huge_.first_page(), a.p);
-    size_t index = (a.p - huge_.first_page()).raw_num();
-    size_t end = index + a.n.raw_num();
-    EXPECT_LE(end, kPagesPerHugePage.raw_num());
-    for (; index < end; ++index) {
-      EXPECT_EQ(marks_[index], mark);
-    }
-  }
-  void ExpectUnbackPages(PAlloc a, bool success = true) {
-    mock_unback_.Expect(a.p, a.n, success);
-  }
+  void Check(PAlloc a, size_t mark) { __builtin_trap() /* STUB: not implemented */; }
+  void ExpectUnbackPages(PAlloc a, bool success = true) { __builtin_trap() /* STUB: not implemented */; }
 
   void ExpectCollapsedPages(PAlloc a, bool success = true,
-                            int error_number = 0) {
-    mock_collapse_.Expect(a.p, a.n, success, error_number);
-  }
+                            int error_number = 0) { __builtin_trap() /* STUB: not implemented */; }
 
-  PAlloc Get(Length n, SpanAllocInfo span_alloc_info) {
-    PageHeapSpinLockHolder l;
-    PageId p = tracker_.Get(n, span_alloc_info).page;
-    return {p, n, span_alloc_info};
-  }
+  PAlloc Get(Length n, SpanAllocInfo span_alloc_info) { __builtin_trap() /* STUB: not implemented */; }
 
-  void Put(PAlloc a) {
-    PageHeapSpinLockHolder l;
-    tracker_.Put(Range(a.p, a.n), a.span_alloc_info);
-  }
+  void Put(PAlloc a) { __builtin_trap() /* STUB: not implemented */; }
 
-  Length ReleaseFree() {
-    PageHeapSpinLockHolder l;
-    return tracker_.ReleaseFree(mock_unback_);
-  }
+  Length ReleaseFree() { __builtin_trap() /* STUB: not implemented */; }
 
   // strict because release calls should only happen when we ask
   MockMemoryInterface mock_unback_;
@@ -279,44 +227,21 @@ class PageTrackerTest : public testing::Test {
   HugePage huge_;
   PageTracker tracker_;
 
-  MemoryModifyStatus Collapse() { return tracker_.Collapse(mock_collapse_); }
+  MemoryModifyStatus Collapse() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class FakePageFlags : public PageFlagsBase {
  public:
   FakePageFlags() = default;
-  std::optional<PageStats> Get(const void* addr, size_t size) override {
-    return PageStats{};
-  }
+  std::optional<PageStats> Get(const void* addr, size_t size) override { __builtin_trap() /* STUB: not implemented */; }
 
-  PageFlagsBitmaps GetSinglePageBitmaps(const void* addr) override {
-    PageFlagsBitmaps ret;
-    ret.stale.SetBit(0);
-    ret.status = absl::StatusCode::kOk;
-    return ret;
-  }
+  PageFlagsBitmaps GetSinglePageBitmaps(const void* addr) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void MarkHugePageBacked(void* addr, bool is_hugepage_backed) {
-    PageId p = PageIdContaining(addr);
-    HugePage hp = HugePageContaining(p);
-    is_hugepage_backed_[hp.start_addr()] = is_hugepage_backed;
-  }
+  void MarkHugePageBacked(void* addr, bool is_hugepage_backed) { __builtin_trap() /* STUB: not implemented */; }
 
-  void MarkHugePageBackedUnknown(void* addr) {
-    PageId p = PageIdContaining(addr);
-    HugePage hp = HugePageContaining(p);
-    is_hugepage_backed_[hp.start_addr()] = std::nullopt;
-  }
+  void MarkHugePageBackedUnknown(void* addr) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::optional<bool> IsHugepageBacked(const void* addr) override {
-    PageId p = PageIdContaining(addr);
-    HugePage hp = HugePageContaining(p);
-    auto it = is_hugepage_backed_.find(hp.start_addr());
-    if (it == is_hugepage_backed_.end()) {
-      return false;
-    }
-    return it->second;
-  }
+  std::optional<bool> IsHugepageBacked(const void* addr) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   absl::flat_hash_map<const void*, std::optional<bool>> is_hugepage_backed_;
@@ -325,30 +250,16 @@ class FakePageFlags : public PageFlagsBase {
 class FakeResidency : public Residency {
  public:
   FakeResidency() = default;
-  std::optional<Info> Get(const void* addr, size_t size) override {
-    return std::nullopt;
-  };
+  std::optional<Info> Get(const void* addr, size_t size) override { __builtin_trap() /* STUB: not implemented */; };
 
-  SinglePageBitmaps GetUnbackedAndSwappedBitmaps(const void* addr) override {
-    PageId p = PageIdContaining(addr);
-    HugePage hp = HugePageContaining(p);
-    EXPECT_TRUE(residency_bitmaps_.contains(hp.start_addr()));
-    return residency_bitmaps_[hp.start_addr()];
-  };
+  SinglePageBitmaps GetUnbackedAndSwappedBitmaps(const void* addr) override { __builtin_trap() /* STUB: not implemented */; };
 
   void SetUnbackedAndSwappedBitmaps(const void* addr,
                                     const Bitmap<kMaxResidencyBits>& unbacked,
-                                    const Bitmap<kMaxResidencyBits>& swapped) {
-    PageId p = PageIdContaining(addr);
-    HugePage hp = HugePageContaining(p);
-    residency_bitmaps_[hp.start_addr()] = {unbacked, swapped,
-                                           absl::StatusCode::kOk};
-  }
+                                    const Bitmap<kMaxResidencyBits>& swapped) { __builtin_trap() /* STUB: not implemented */; }
 
   const size_t kHardwarePagesInHugePage = kHugePageSize / kPageSize;
-  size_t GetHardwarePagesInHugePage() const override {
-    return kHardwarePagesInHugePage;
-  };
+  size_t GetHardwarePagesInHugePage() const override { __builtin_trap() /* STUB: not implemented */; };
 
  private:
   absl::flat_hash_map<const void*, SinglePageBitmaps> residency_bitmaps_;
@@ -792,13 +703,10 @@ TEST_F(PageTrackerTest, b151915873) {
 class FakeClock {
  public:
   FakeClock() = default;
-  static int64_t now() { return clock_.load(std::memory_order_relaxed); }
-  static double freq() { return absl::ToDoubleNanoseconds(absl::Seconds(2)); }
-  static void Advance(absl::Duration d) {
-    clock_.fetch_add(static_cast<int64_t>(absl::ToDoubleSeconds(d) * freq()),
-                     std::memory_order_relaxed);
-  }
-  static void ResetClock() { clock_.store(1234, std::memory_order_relaxed); }
+  static int64_t now() { __builtin_trap() /* STUB: not implemented */; }
+  static double freq() { __builtin_trap() /* STUB: not implemented */; }
+  static void Advance(absl::Duration d) { __builtin_trap() /* STUB: not implemented */; }
+  static void ResetClock() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static std::atomic<int64_t> clock_;
@@ -809,29 +717,15 @@ std::atomic<int64_t> FakeClock::clock_{1234};
 class MockCollapse final : public MemoryModifyFunction {
  public:
   MockCollapse() = default;
-  [[nodiscard]] MemoryModifyStatus operator()(Range r) override {
-    EXPECT_EQ(r.n, kPagesPerHugePage);
-    ++collapsed_[r.start_addr()];
-    FakeClock::Advance(latency_);
-    return {.success = success_, .error_number = error_number_};
-  }
+  [[nodiscard]] MemoryModifyStatus operator()(Range r) override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool TriedCollapse(void* addr) const {
-    PageId p = PageIdContaining(addr);
-    HugePage hp = HugePageContaining(p);
-    return collapsed_.contains(hp.start_addr());
-  }
+  bool TriedCollapse(void* addr) const { __builtin_trap() /* STUB: not implemented */; }
 
-  int TimesCollapsed(void* addr) {
-    PageId p = PageIdContaining(addr);
-    HugePage hp = HugePageContaining(p);
-    return collapsed_.contains(hp.start_addr()) ? collapsed_[hp.start_addr()]
-                                                : 0;
-  }
+  int TimesCollapsed(void* addr) { __builtin_trap() /* STUB: not implemented */; }
 
-  void SetSuccess(bool success) { success_ = success; }
-  void SetErrorNumber(int error_number) { error_number_ = error_number; }
-  void SetLatency(absl::Duration latency) { latency_ = latency; }
+  void SetSuccess(bool success) { __builtin_trap() /* STUB: not implemented */; }
+  void SetErrorNumber(int error_number) { __builtin_trap() /* STUB: not implemented */; }
+  void SetLatency(absl::Duration latency) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   absl::flat_hash_map<void*, int> collapsed_;
@@ -843,20 +737,10 @@ class MockCollapse final : public MemoryModifyFunction {
 class MockSetAnonVmaName final : public MemoryTagFunction {
  public:
   MockSetAnonVmaName() = default;
-  void operator()(Range r, std::optional<absl::string_view> name) override {
-    if (!ignore_name_) {
-      EXPECT_EQ(r.n, kPagesPerHugePage);
-      if (name.has_value()) {
-        EXPECT_EQ(name, expected_name_);
-      } else {
-        EXPECT_EQ(expected_name_, "tcmalloc_region_NORMAL");
-      }
-    }
-    times_called_.fetch_add(1, std::memory_order_relaxed);
-  }
-  void SetExpectedName(absl::string_view name) { expected_name_ = name; }
-  int TimesCalled() { return times_called_.load(std::memory_order_relaxed); }
-  void SetIgnoreName(bool ignore) { ignore_name_ = ignore; }
+  void operator()(Range r, std::optional<absl::string_view> name) override { __builtin_trap() /* STUB: not implemented */; }
+  void SetExpectedName(absl::string_view name) { __builtin_trap() /* STUB: not implemented */; }
+  int TimesCalled() { __builtin_trap() /* STUB: not implemented */; }
+  void SetIgnoreName(bool ignore) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   absl::string_view expected_name_ = "tcmalloc_region_NORMAL";
@@ -868,19 +752,7 @@ class BlockingUnback final : public MemoryModifyFunction {
  public:
   constexpr BlockingUnback() = default;
 
-  [[nodiscard]] MemoryModifyStatus operator()(Range r) override {
-    if (!mu_) {
-      return {.success = success_, .error_number = 0};
-    }
-
-    if (counter_) {
-      counter_->DecrementCount();
-    }
-
-    mu_->lock();
-    mu_->unlock();
-    return {.success = success_, .error_number = 0};
-  }
+  [[nodiscard]] MemoryModifyStatus operator()(Range r) override { __builtin_trap() /* STUB: not implemented */; }
 
   absl::BlockingCounter* counter_ = nullptr;
   bool success_ = true;
@@ -896,27 +768,13 @@ class FillerTest : public testing::Test {
   // We have backing of one word per (normal-sized) page for our "hugepages".
   std::vector<size_t> backing_;
   // This is space efficient enough that we won't bother recycling pages.
-  HugePage GetBacking() {
-    intptr_t i = backing_.size();
-    backing_.resize(i + kPagesPerHugePage.raw_num());
-    intptr_t addr = i << kPageShift;
-    TC_CHECK_EQ(addr % kHugePageSize, 0);
-    return HugePageContaining(reinterpret_cast<void*>(addr));
-  }
+  HugePage GetBacking() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t* GetFakePage(PageId p) { return &backing_[p.index()]; }
+  size_t* GetFakePage(PageId p) { __builtin_trap() /* STUB: not implemented */; }
 
-  void MarkRange(PageId p, Length n, size_t mark) {
-    for (auto i = Length(0); i < n; ++i) {
-      *GetFakePage(p + i) = mark;
-    }
-  }
+  void MarkRange(PageId p, Length n, size_t mark) { __builtin_trap() /* STUB: not implemented */; }
 
-  void CheckRange(PageId p, Length n, size_t mark) {
-    for (auto i = Length(0); i < n; ++i) {
-      EXPECT_EQ(mark, *GetFakePage(p + i));
-    }
-  }
+  void CheckRange(PageId p, Length n, size_t mark) { __builtin_trap() /* STUB: not implemented */; }
 
   HugePageTreatmentStats GetHugePageTreatmentStats()
       ABSL_LOCKS_EXCLUDED(pageheap_lock) {
@@ -926,7 +784,7 @@ class FillerTest : public testing::Test {
 
   // Helper struct whose sole purpose is to call ResetClock() upon construction.
   struct ClockResetter {
-    ClockResetter() { FakeClock::ResetClock(); }
+    ClockResetter() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // This ensures ResetClock() is called before the constructor runs (where
@@ -944,12 +802,9 @@ class FillerTest : public testing::Test {
       : mode_(mode),
         filler_(Clock{.now = FakeClock::now, .freq = FakeClock::freq},
                 MemoryTag::kNormal, blocking_unback_, blocking_unback_,
-                collapse_, set_anon_vma_name_, mode) {
-    // Reset success state
-    blocking_unback_.success_ = true;
-  }
+                collapse_, set_anon_vma_name_, mode) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~FillerTest() override { EXPECT_EQ(filler_.size(), NHugePages(0)); }
+  ~FillerTest() override { __builtin_trap() /* STUB: not implemented */; }
 
   struct PAlloc {
     PageTracker* pt;
@@ -960,9 +815,9 @@ class FillerTest : public testing::Test {
     bool from_released;
   };
 
-  void Mark(const PAlloc& alloc) { MarkRange(alloc.p, alloc.n, alloc.mark); }
+  void Mark(const PAlloc& alloc) { __builtin_trap() /* STUB: not implemented */; }
 
-  void Check(const PAlloc& alloc) { CheckRange(alloc.p, alloc.n, alloc.mark); }
+  void Check(const PAlloc& alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   size_t next_mark_{0};
 
@@ -975,154 +830,39 @@ class FillerTest : public testing::Test {
   // variable below.
   bool randomize_density_ = true;
 
-  void CheckStats() {
-    EXPECT_EQ(filler_.size(), hp_contained_);
-    auto stats = filler_.stats();
-    const uint64_t freelist_bytes = stats.free_bytes + stats.unmapped_bytes;
-    const uint64_t used_bytes = stats.system_bytes - freelist_bytes;
-    EXPECT_EQ(used_bytes, total_allocated_.in_bytes());
-    EXPECT_EQ(freelist_bytes,
-              (hp_contained_.in_pages() - total_allocated_).in_bytes());
-  }
+  void CheckStats() { __builtin_trap() /* STUB: not implemented */; }
 
   PAlloc AllocateWithSpanAllocInfo(Length n, SpanAllocInfo span_alloc_info,
-                                   bool donated = false) {
-    TC_CHECK_LE(n, kPagesPerHugePage);
-    PAlloc ret = AllocateRaw(n, span_alloc_info, donated);
-    ret.n = n;
-    Mark(ret);
-    CheckStats();
-    return ret;
-  }
+                                   bool donated = false) { __builtin_trap() /* STUB: not implemented */; }
 
   std::vector<PAlloc> AllocateVectorWithSpanAllocInfo(
-      Length n, SpanAllocInfo span_alloc_info, bool donated = false) {
-    TC_CHECK_LE(n, kPagesPerHugePage);
-    Length t(0);
-    std::vector<PAlloc> ret;
-    Length alloc_len =
-        (span_alloc_info.density == AccessDensityPrediction::kDense) ? Length(1)
-                                                                     : n;
-    while (t < n) {
-      ret.push_back(AllocateRaw(alloc_len, span_alloc_info, donated));
-      ret.back().n = alloc_len;
-      Mark(ret.back());
-      CheckStats();
-      t += alloc_len;
-    }
-    return ret;
-  }
+      Length n, SpanAllocInfo span_alloc_info, bool donated = false) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::vector<PAlloc> AllocateVector(Length n, bool donated = false) {
-    std::vector<PAlloc> ret;
-    size_t objects =
-        randomize_density_ ? (1 << absl::Uniform<size_t>(gen_, 0, 8)) : 1;
-    AccessDensityPrediction density =
-        randomize_density_
-            ? (absl::Bernoulli(gen_, 0.5) ? AccessDensityPrediction::kSparse
-                                          : AccessDensityPrediction::kDense)
-            : AccessDensityPrediction::kSparse;
+  std::vector<PAlloc> AllocateVector(Length n, bool donated = false) { __builtin_trap() /* STUB: not implemented */; }
 
-    SpanAllocInfo info = {.objects_per_span = objects, .density = density};
-    Length alloc_len =
-        (density == AccessDensityPrediction::kDense) ? Length(1) : n;
-    Length total_len(0);
-    while (total_len < n) {
-      ret.push_back(AllocateRaw(alloc_len, info, donated));
-      ret.back().n = alloc_len;
-      Mark(ret.back());
-      CheckStats();
-      total_len += alloc_len;
-    }
-    return ret;
-  }
+  PAlloc Allocate(Length n, bool donated = false) { __builtin_trap() /* STUB: not implemented */; }
 
-  PAlloc Allocate(Length n, bool donated = false) {
-    TC_CHECK_LE(n, kPagesPerHugePage);
-    PAlloc ret;
-    size_t objects =
-        randomize_density_ ? (1 << absl::Uniform<size_t>(gen_, 0, 8)) : 1;
-
-    AccessDensityPrediction density =
-        randomize_density_
-            ? (absl::Bernoulli(gen_, 0.5) ? AccessDensityPrediction::kSparse
-                                          : AccessDensityPrediction::kDense)
-            : AccessDensityPrediction::kSparse;
-    SpanAllocInfo info = {.objects_per_span = objects, .density = density};
-    ret = AllocateRaw(n, info, donated);
-    ret.n = n;
-    Mark(ret);
-    CheckStats();
-    return ret;
-  }
-
-  bool AllReleased(const std::vector<PAlloc>& pv) const {
-    for (const auto& p : pv) {
-      if (!p.pt->released()) return false;
-    }
-    return true;
-  }
+  bool AllReleased(const std::vector<PAlloc>& pv) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns true iff the filler returned an empty hugepage
-  bool Delete(const PAlloc& p) {
-    Check(p);
-    bool r = DeleteRaw(p);
-    CheckStats();
-    return r;
-  }
+  bool Delete(const PAlloc& p) { __builtin_trap() /* STUB: not implemented */; }
 
   // Return true iff the final Delete() call returns true.
-  bool DeleteVector(const std::vector<PAlloc>& pv) {
-    bool ret = false;
-    for (const auto& p : pv) {
-      ret = Delete(p);
-    }
-    return ret;
-  }
+  bool DeleteVector(const std::vector<PAlloc>& pv) { __builtin_trap() /* STUB: not implemented */; }
   bool DeleteRange(std::vector<PAlloc>::iterator begin,
-                   std::vector<PAlloc>::iterator end) {
-    bool ret = false;
-    for (auto it = begin; it != end; ++it) {
-      ret = Delete(*it);
-    }
-    return ret;
-  }
+                   std::vector<PAlloc>::iterator end) { __builtin_trap() /* STUB: not implemented */; }
 
-  Length ReleasePages(Length desired, SkipSubreleaseIntervals intervals = {}) {
-    PageHeapSpinLockHolder l;
-    return filler_.ReleasePages(desired, intervals,
-                                /*release_partial_alloc_pages=*/false,
-                                /*hit_limit=*/false);
-  }
+  Length ReleasePages(Length desired, SkipSubreleaseIntervals intervals = {}) { __builtin_trap() /* STUB: not implemented */; }
 
   Length ReleasePartialPages(Length desired,
-                             SkipSubreleaseIntervals intervals = {}) {
-    PageHeapSpinLockHolder l;
-    return filler_.ReleasePages(desired, intervals,
-                                /*release_partial_alloc_pages=*/true,
-                                /*hit_limit=*/false);
-  }
+                             SkipSubreleaseIntervals intervals = {}) { __builtin_trap() /* STUB: not implemented */; }
 
-  Length HardReleasePages(Length desired) {
-    PageHeapSpinLockHolder l;
-    return filler_.ReleasePages(desired, SkipSubreleaseIntervals{},
-                                /*release_partial_alloc_pages=*/false,
-                                /*hit_limit=*/true);
-  }
+  Length HardReleasePages(Length desired) { __builtin_trap() /* STUB: not implemented */; }
 
   void TreatHugepageTrackers(
       EnableCollapse enable_collapse,
       EnableUnfilteredCollapse enable_unfiltered_collapse,
-      PageFlagsBase* pageflags, Residency* residency) {
-    // Note that scoped pageheap lock isn't used here. This is because the
-    // pageheap lock is manually unlocked before the collapse operation, and the
-    // scoped lock doesn't recognize the manual unlock. In tests, collapse
-    // allocates, so we use manual lock and unlock here.
-    pageheap_lock.lock();
-    filler_.TreatHugepageTrackers(enable_collapse, enable_unfiltered_collapse,
-                                  pageflags, residency);
-    pageheap_lock.unlock();
-  }
+      PageFlagsBase* pageflags, Residency* residency) { __builtin_trap() /* STUB: not implemented */; }
 
   // Generates an "interesting" pattern of allocations that highlights all the
   // various features of our stats.
@@ -1142,56 +882,10 @@ class FillerTest : public testing::Test {
   void FragmentationTest();
 
   // Returns true iff the filler returned an empty hugepage.
-  bool DeleteRaw(const PAlloc& p) {
-    PageTracker* pt;
-    {
-      PageHeapSpinLockHolder l;
-      pt = filler_.Put(p.pt, Range(p.p, p.n), p.span_alloc_info);
-    }
-    total_allocated_ -= p.n;
-    if (pt != nullptr) {
-      EXPECT_EQ(pt->longest_free_range(), kPagesPerHugePage);
-      EXPECT_TRUE(pt->empty());
-      --hp_contained_;
-      delete pt;
-      return true;
-    }
-
-    return false;
-  }
+  bool DeleteRaw(const PAlloc& p) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  PAlloc AllocateRaw(Length n, SpanAllocInfo span_alloc_info, bool donated) {
-    EXPECT_LT(n, kPagesPerHugePage);
-    // Densely-accessed spans are not allocated from donated hugepages.  So
-    // assert that we do not test such a situation.
-    EXPECT_TRUE(!donated ||
-                span_alloc_info.density == AccessDensityPrediction::kSparse);
-    PAlloc ret;
-    ret.n = n;
-    ret.pt = nullptr;
-    ret.mark = ++next_mark_;
-    ret.span_alloc_info = span_alloc_info;
-    if (!donated) {  // Donated means always create a new hugepage
-      PageHeapSpinLockHolder l;
-      auto [pt, page, from_released] = filler_.TryGet(n, span_alloc_info);
-      ret.pt = pt;
-      ret.p = page;
-      ret.from_released = from_released;
-    }
-    if (ret.pt == nullptr) {
-      ret.pt = new PageTracker(GetBacking(), donated, clock_);
-      {
-        PageHeapSpinLockHolder l;
-        ret.p = ret.pt->Get(n, span_alloc_info).page;
-      }
-      filler_.Contribute(ret.pt, donated, span_alloc_info);
-      ++hp_contained_;
-    }
-
-    total_allocated_ += n;
-    return ret;
-  }
+  PAlloc AllocateRaw(Length n, SpanAllocInfo span_alloc_info, bool donated) { __builtin_trap() /* STUB: not implemented */; }
 
   static int64_t clock_;
 };
@@ -1201,7 +895,7 @@ int64_t FillerTest::clock_{1234};
 class FillerTestWithSubreleaseUnbacked : public FillerTest {
  public:
   FillerTestWithSubreleaseUnbacked()
-      : FillerTest(SubreleaseUnbackedMode::kEnabled) {}
+      : FillerTest(SubreleaseUnbackedMode::kEnabled) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST_F(FillerTest, Density) {
@@ -3173,56 +2867,7 @@ TEST_F(FillerTestWithSubreleaseUnbacked, GardenReleasedTrackers) {
   DeleteVector(p1);
 }
 
-void FillerTest::FragmentationTest() {
-  constexpr Length kRequestLimit = Length(32);
-  constexpr Length kSizeLimit = Length(512 * 1024);
-  constexpr size_t kReps = 1000;
-
-  absl::BitGen rng;
-  auto dist = EmpiricalDistribution(kRequestLimit);
-
-  std::vector<std::vector<PAlloc>> allocs;
-  std::vector<Length> lengths;
-  Length total;
-  while (total < kSizeLimit) {
-    auto n = Length(dist(rng));
-    total += n;
-    allocs.push_back(AllocateVector(n));
-    lengths.push_back(n);
-  }
-
-  double max_slack = 0.0;
-  for (size_t i = 0; i < kReps; ++i) {
-    auto stats = filler_.stats();
-    double slack = static_cast<double>(stats.free_bytes) / stats.system_bytes;
-
-    max_slack = std::max(slack, max_slack);
-    if (i % (kReps / 40) == 0) {
-      printf("%zu events: %zu allocs totalling %zu slack %f\n", i,
-             allocs.size(), total.raw_num(), slack);
-    }
-    if (absl::Bernoulli(rng, 1.0 / 2)) {
-      size_t index = absl::Uniform<int32_t>(rng, 0, allocs.size());
-      std::swap(allocs[index], allocs.back());
-      std::swap(lengths[index], lengths.back());
-      DeleteVector(allocs.back());
-      total -= lengths.back();
-      allocs.pop_back();
-      lengths.pop_back();
-    } else {
-      auto n = Length(dist(rng));
-      allocs.push_back(AllocateVector(n));
-      lengths.push_back(n);
-      total += n;
-    }
-  }
-
-  EXPECT_LE(max_slack, 0.06);
-
-  for (auto a : allocs) {
-    DeleteVector(a);
-  }
-}
+void FillerTest::FragmentationTest() { __builtin_trap() /* STUB: not implemented */; }
 
 TEST_F(FillerTest, Fragmentation) { FragmentationTest(); }
 
@@ -3288,7 +2933,7 @@ HugePageFiller: 0.6667 of used pages hugepageable)"));
   DeleteVector(a4);
 }
 
-static double BytesToMiB(size_t bytes) { return bytes / (1024.0 * 1024.0); }
+static double BytesToMiB(size_t bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 using testing::AnyOf;
 using testing::Eq;
@@ -3839,206 +3484,10 @@ TEST_F(FillerTest, StronglyPreferNonDonated) {
 void FillerTest::GenerateDemandPatternForSubrelease(
     SpanAllocInfo allocation_info, absl::Duration a, absl::Duration b,
     absl::Duration c, SkipSubreleaseIntervals intervals,
-    bool expected_subrelease, bool release_partial) {
-  const Length N = kPagesPerHugePage;
-  // First peak: min_demand 1 page, max_demand 1N, diff (N - 1).
-  std::vector<PAlloc> peak1a =
-      AllocateVectorWithSpanAllocInfo(3 * N / 4, allocation_info);
-  ASSERT_TRUE(!peak1a.empty());
-  std::vector<PAlloc> peak1b =
-      AllocateVectorWithSpanAllocInfo(N / 4, allocation_info);
-  ASSERT_TRUE(!peak1b.empty());
-  FakeClock::Advance(a);
-  // Second peak: min_demand 0, max_demand 2N.
-  DeleteVector(peak1a);
-  DeleteVector(peak1b);
-
-  std::vector<PAlloc> half =
-      AllocateVectorWithSpanAllocInfo(N / 2, allocation_info);
-  ASSERT_TRUE(!half.empty());
-  std::vector<PAlloc> tiny1 =
-      AllocateVectorWithSpanAllocInfo(N / 4, allocation_info);
-  ASSERT_TRUE(!tiny1.empty());
-  std::vector<PAlloc> tiny2 =
-      AllocateVectorWithSpanAllocInfo(N / 4, allocation_info);
-  ASSERT_TRUE(!tiny2.empty());
-
-  // To force a peak, we allocate 3/4 and 1/4 of a huge page.  This is
-  // necessary after we delete `half` below, as a half huge page for the
-  // peak would fill into the gap previously occupied by it.
-  std::vector<PAlloc> peak2a =
-      AllocateVectorWithSpanAllocInfo(3 * N / 4, allocation_info);
-  ASSERT_TRUE(!peak2a.empty());
-  std::vector<PAlloc> peak2b =
-      AllocateVectorWithSpanAllocInfo(N / 4, allocation_info);
-  ASSERT_TRUE(!peak2b.empty());
-  EXPECT_EQ(filler_.used_pages(), 2 * N);
-  DeleteVector(peak2a);
-  DeleteVector(peak2b);
-  // Drops max_demand to N - 1 for dense allocations or 1 / 2 for sparse
-  // allocations, and min_demand to 0.5N.
-  FakeClock::Advance(b);
-  DeleteVector(half);
-  EXPECT_EQ(filler_.free_pages(), Length(N / 2));
-  // The number of released pages is limited to the number of free pages.
-  if (release_partial) {
-    EXPECT_EQ(expected_subrelease ? N / 2 : Length(0),
-              ReleasePartialPages(10 * N, intervals));
-  } else {
-    EXPECT_EQ(expected_subrelease ? N / 2 : Length(0),
-              ReleasePages(10 * N, intervals));
-  }
-  FakeClock::Advance(c);
-  // Third peak: min_demand 1 + 1/2 N page, max_demand (2+1/2)N.
-  std::vector<PAlloc> peak3a =
-      AllocateVectorWithSpanAllocInfo(3 * N / 4, allocation_info);
-  ASSERT_TRUE(!peak3a.empty());
-  std::vector<PAlloc> peak3b =
-      AllocateVectorWithSpanAllocInfo(N / 4, allocation_info);
-  ASSERT_TRUE(!peak3b.empty());
-  std::vector<PAlloc> peak4a =
-      AllocateVectorWithSpanAllocInfo(3 * N / 4, allocation_info);
-  ASSERT_TRUE(!peak4a.empty());
-  std::vector<PAlloc> peak4b =
-      AllocateVectorWithSpanAllocInfo(N / 4, allocation_info);
-  ASSERT_TRUE(!peak4b.empty());
-  DeleteVector(tiny1);
-  DeleteVector(tiny2);
-  DeleteVector(peak3a);
-  DeleteVector(peak3b);
-  DeleteVector(peak4a);
-  DeleteVector(peak4b);
-
-  EXPECT_EQ(filler_.used_pages(), Length(0));
-  EXPECT_EQ(filler_.unmapped_pages(), Length(0));
-  EXPECT_EQ(filler_.free_pages(), Length(0));
-  // It does not matter how much we release here, we check the final state
-  // anyhow.
-  if (release_partial) {
-    ReleasePartialPages(10 * N);
-  } else {
-    ReleasePages(10 * N);
-  }
-  // Triggers tracker update via allocation, which also tiggers subrelease
-  // correctness evaluation.
-  FakeClock::Advance(absl::Seconds(1));
-  std::vector<PAlloc> peak5 =
-      AllocateVectorWithSpanAllocInfo(N / 2, allocation_info);
-  ASSERT_TRUE(!peak5.empty());
-  DeleteVector(peak5);
-  EXPECT_EQ(filler_.used_pages(), Length(0));
-  EXPECT_EQ(filler_.unmapped_pages(), Length(0));
-  EXPECT_EQ(filler_.free_pages(), Length(0));
-  EXPECT_EQ(Length(0), ReleasePages(10 * N));
-
-  // Insert a time gap to make the pattern as a "history".
-  FakeClock::Advance(absl::Minutes(30));
-}
+    bool expected_subrelease, bool release_partial) { __builtin_trap() /* STUB: not implemented */; }
 
 void FillerTest::SkipSubreleaseTest(AccessDensityPrediction density,
-                                    bool release_partial) {
-  size_t n_objects = density == AccessDensityPrediction::kSparse
-                         ? 1
-                         : kPagesPerHugePage.raw_num();
-  SpanAllocInfo info = {n_objects, density};
-
-  {
-    // Uses peak interval for skipping subrelease. We should correctly skip
-    // 128 pages.
-    SCOPED_TRACE("demand_pattern 1");
-    GenerateDemandPatternForSubrelease(
-        info, absl::Minutes(2), absl::Minutes(1), absl::Minutes(3),
-        SkipSubreleaseIntervals{.peak_interval = absl::Minutes(3)},
-        /*expected_subrelease=*/false, release_partial);
-  }
-  {
-    // Repeats the "demand_pattern 1" test with additional short-term and
-    // long-term intervals, to show that skip-subrelease prioritizes using
-    // peak_interval.
-    SCOPED_TRACE("demand_pattern 2");
-    GenerateDemandPatternForSubrelease(
-        info, absl::Minutes(2), absl::Minutes(1), absl::Minutes(3),
-        SkipSubreleaseIntervals{.peak_interval = absl::Minutes(3),
-                                .short_interval = absl::Milliseconds(10),
-                                .long_interval = absl::Milliseconds(20)},
-        /*expected_subrelease=*/false, release_partial);
-  }
-  {
-    // Uses peak interval for skipping subrelease, subreleasing all free
-    // pages. The short-term interval is not used, as we prioritize using
-    // demand peak. For dense allocations, we skipped 1/2 N - 1 pages,
-    // allowed to release 1 page (but Filler releases all free pages anyhow).
-    SCOPED_TRACE("demand_pattern 3");
-    GenerateDemandPatternForSubrelease(
-        info, absl::Minutes(6), absl::Minutes(3), absl::Minutes(3),
-        SkipSubreleaseIntervals{.peak_interval = absl::Minutes(2),
-                                .short_interval = absl::Minutes(5)},
-        /*expected_subrelease=*/true, release_partial);
-  }
-  {
-    // Skip subrelease feature is disabled if all intervals are zero.
-    SCOPED_TRACE("demand_pattern 4");
-    GenerateDemandPatternForSubrelease(
-        info, absl::Minutes(1), absl::Minutes(1), absl::Minutes(4),
-        SkipSubreleaseIntervals{}, /*expected_subrelease=*/true,
-        release_partial);
-  }
-  {
-    // Uses short-term and long-term intervals for skipping subrelease. It
-    // incorrectly skips 128 pages.
-    SCOPED_TRACE("demand_pattern 5");
-    GenerateDemandPatternForSubrelease(
-        info, absl::Minutes(3), absl::Minutes(2), absl::Minutes(7),
-        SkipSubreleaseIntervals{.short_interval = absl::Minutes(3),
-                                .long_interval = absl::Minutes(6)},
-        /*expected_subrelease=*/false, release_partial);
-  }
-  {
-    // Uses short-term and long-term intervals for skipping subrelease, no
-    // skipping. For dense allocation, we skipped 1/2 N - 1 pages, allowed to
-    // release 1 page (but Filler releases all free pages anyhow).
-    SCOPED_TRACE("demand_pattern 6");
-    GenerateDemandPatternForSubrelease(
-        info, absl::Minutes(4), absl::Minutes(2), absl::Minutes(3),
-        SkipSubreleaseIntervals{.short_interval = absl::Minutes(1),
-                                .long_interval = absl::Minutes(2)},
-        /*expected_subrelease=*/true, release_partial);
-  }
-  {
-    // Uses only short-term interval for skipping subrelease. It correctly
-    // skips 128 pages.
-    SCOPED_TRACE("demand_pattern 7");
-    GenerateDemandPatternForSubrelease(
-        info, absl::Minutes(4), absl::Minutes(2), absl::Minutes(3),
-        SkipSubreleaseIntervals{.short_interval = absl::Minutes(3)},
-        /*expected_subrelease=*/false, release_partial);
-  }
-  {
-    // Uses only long-term interval for skipping subrelease, no skipping.
-    SCOPED_TRACE("demand_pattern 8");
-    GenerateDemandPatternForSubrelease(
-        info, absl::Minutes(4), absl::Minutes(2), absl::Minutes(3),
-        SkipSubreleaseIntervals{.long_interval = absl::Minutes(2)},
-        /*expected_subrelease=*/true, release_partial);
-  }
-
-  FakePageFlags pageflags;
-  std::string buffer = PrintToString(1024 * 1024, [&](Printer& printer) {
-    PageHeapSpinLockHolder l;
-    filler_.Print(printer, true, pageflags);
-  });
-  if (density == AccessDensityPrediction::kSparse) {
-    EXPECT_THAT(buffer, testing::HasSubstr(R"(
-HugePageFiller: Since the start of the execution, 4 subreleases (512 pages) were skipped due to either recent (120s) peaks, or the sum of short-term (0s) fluctuations and long-term (120s) trends.
-HugePageFiller: 75.0000% of decisions confirmed correct, 0 pending (75.0000% of pages, 0 pending), as per anticipated 300s realized fragmentation.
-)"));
-  } else {
-    EXPECT_THAT(buffer, testing::HasSubstr(R"(
-HugePageFiller: Since the start of the execution, 6 subreleases (766 pages) were skipped due to either recent (120s) peaks, or the sum of short-term (0s) fluctuations and long-term (120s) trends.
-HugePageFiller: 83.3333% of decisions confirmed correct, 0 pending (83.2898% of pages, 0 pending), as per anticipated 300s realized fragmentation.
-)"));
-  }
-}
+                                    bool release_partial) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST_F(FillerTest, SkipSubrelease_PartialReleaseDenseAllocation) {
   // This test is sensitive to the number of pages per hugepage, as we are
@@ -4624,53 +4073,7 @@ HugePageFiller: 100.0000% of decisions confirmed correct, 0 pending (100.0000% o
 )"));
 }
 
-std::vector<FillerTest::PAlloc> FillerTest::GenerateInterestingAllocs() {
-  SpanAllocInfo info_sparsely_accessed = {1, AccessDensityPrediction::kSparse};
-  SpanAllocInfo info_densely_accessed = {kMaxValidPages.raw_num(),
-                                         AccessDensityPrediction::kDense};
-  PAlloc a = AllocateWithSpanAllocInfo(Length(1), info_sparsely_accessed);
-  EXPECT_EQ(ReleasePages(kMaxValidPages), kPagesPerHugePage - Length(1));
-  Delete(a);
-  // Get the report on the released page
-  EXPECT_EQ(ReleasePages(kMaxValidPages), Length(1));
-
-  // Use a maximally-suboptimal pattern to get lots of hugepages into the
-  // filler.
-  std::vector<PAlloc> result;
-  static_assert(kPagesPerHugePage > Length(7),
-                "Not enough pages per hugepage!");
-  for (auto i = Length(0); i < Length(7); ++i) {
-    std::vector<PAlloc> temp = AllocateVectorWithSpanAllocInfo(
-        kPagesPerHugePage - i - Length(1), info_sparsely_accessed);
-    result.insert(result.end(), temp.begin(), temp.end());
-    temp = AllocateVectorWithSpanAllocInfo(kPagesPerHugePage - i - Length(1),
-                                           info_densely_accessed);
-    result.insert(result.end(), temp.begin(), temp.end());
-  }
-
-  // Get released hugepages.
-  Length l = ReleasePages(Length(7));
-  EXPECT_TRUE(l == Length(7) || l == Length(28));
-  l = ReleasePages(Length(7));
-  EXPECT_EQ(l, Length(7));
-  l = ReleasePages(Length(6));
-  EXPECT_EQ(l, Length(6));
-  l = ReleasePages(Length(6));
-  EXPECT_TRUE(l == Length(6) || l == Length(9));
-
-  // Fill some of the remaining pages with small allocations.
-  for (int i = 0; i < 9; ++i) {
-    result.push_back(
-        AllocateWithSpanAllocInfo(Length(1), info_sparsely_accessed));
-    result.push_back(
-        AllocateWithSpanAllocInfo(Length(1), info_densely_accessed));
-  }
-
-  // Finally, donate one hugepage.
-  result.push_back(AllocateWithSpanAllocInfo(Length(1), info_sparsely_accessed,
-                                             /*donated=*/true));
-  return result;
-}
+std::vector<FillerTest::PAlloc> FillerTest::GenerateInterestingAllocs() { __builtin_trap() /* STUB: not implemented */; }
 
 // Testing subrelase stats: ensure that the cumulative number of released
 // pages and broken hugepages is no less than those of the last 10 mins

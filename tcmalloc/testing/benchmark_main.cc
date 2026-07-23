@@ -14,8 +14,4 @@
 
 #include "benchmark/benchmark.h"
 
-int main(int argc, char* argv[]) {
-  benchmark::Initialize(&argc, argv);
-  benchmark::RunSpecifiedBenchmarks();
-  return 0;
-}
+int main(int argc, char* argv[]) { __builtin_trap() /* STUB: not implemented */; }

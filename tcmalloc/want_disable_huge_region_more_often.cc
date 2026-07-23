@@ -20,9 +20,7 @@ namespace tcmalloc_internal {
 // This - if linked into a binary - allows huge-region-more-often feature to be
 // disabled.
 extern "C" ABSL_ATTRIBUTE_UNUSED bool
-default_want_disable_huge_region_more_often() {
-  return true;
-}
+default_want_disable_huge_region_more_often() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace tcmalloc_internal
 }  // namespace tcmalloc

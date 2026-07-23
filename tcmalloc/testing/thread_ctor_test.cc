@@ -19,4 +19,4 @@
 
 extern pthread_t* Func();
 
-int main() { Func(); }
+int main() { __builtin_trap() /* STUB: not implemented */; }

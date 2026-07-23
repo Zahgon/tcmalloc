@@ -53,91 +53,22 @@ absl::Time last_alloc_time;
 uint8_t last_access_hint;
 MallocHook::Access last_access_allocated;
 
-void TestSampledNewHook(const MallocHook::SampledAlloc& sampled_alloc) {
-  if (!hooks_enabled) {
-    return;
-  }
-  ++num_new_hook_calls;
-  last_alloc_size = sampled_alloc.allocated_size;
-  min_alloc_size = std::min(min_alloc_size, last_alloc_size);
-  max_alloc_size = std::max(max_alloc_size, last_alloc_size);
-  last_weight = sampled_alloc.weight;
-  // In case last_weight is NaN, which is not supposed to happen, update
-  // min_weight and max_weight and make the test fail.
-  if (!(last_weight >= min_weight)) {
-    min_weight = last_weight;
-  }
-  if (!(last_weight <= max_weight)) {
-    max_weight = last_weight;
-  }
-  unsampled_total_allocated_size += last_alloc_size * last_weight;
-  last_requested_alignment = sampled_alloc.requested_alignment;
-  last_requested_size = sampled_alloc.requested_size;
-  last_ptr = sampled_alloc.ptr;
-  last_alloc_time = sampled_alloc.allocation_time;
-  last_access_hint = sampled_alloc.access_hint;
-  last_access_allocated = sampled_alloc.access_allocated;
-}
+void TestSampledNewHook(const MallocHook::SampledAlloc& sampled_alloc) { __builtin_trap() /* STUB: not implemented */; }
 
 void TestSampledDeleteHook(
     const
-    MallocHook::SampledAlloc& sampled_alloc) {
-  if (hooks_enabled) {
-    ++num_delete_hook_calls;
-  }
-}
+    MallocHook::SampledAlloc& sampled_alloc) { __builtin_trap() /* STUB: not implemented */; }
 
 class SampledHooksTest : public ::testing::Test {
  protected:
 
-  void SetUp() override {
-    hooks_enabled = false;
-    num_new_hook_calls = 0;
-    num_delete_hook_calls = 0;
-    last_alloc_size = std::numeric_limits<size_t>::max();
-    min_alloc_size = std::numeric_limits<size_t>::max();
-    max_alloc_size = 0;
-    last_weight = std::numeric_limits<double>::infinity();
-    min_weight = std::numeric_limits<double>::infinity();
-    max_weight = -std::numeric_limits<double>::infinity();
-    unsampled_total_allocated_size = 0;
-    last_access_hint = 0;
-    last_access_allocated = MallocHook::Access::Hot;
-    ASSERT_TRUE(MallocHook::AddSampledNewHook(&TestSampledNewHook));
-    ASSERT_TRUE(MallocHook::AddSampledDeleteHook(&TestSampledDeleteHook));
-  }
-  void TearDown() override {
-    ASSERT_TRUE(MallocHook::RemoveSampledNewHook(&TestSampledNewHook));
-    ASSERT_TRUE(MallocHook::RemoveSampledDeleteHook(&TestSampledDeleteHook));
-  }
-  void* Allocate(size_t bytes) {
-    hooks_enabled = true;
-    void* p = ::operator new(bytes);
-    hooks_enabled = false;
-    return p;
-  }
-  void* AllocateAligned(size_t bytes, size_t alignment) {
-    hooks_enabled = true;
-    void* p = ::operator new(bytes, std::align_val_t(alignment));
-    hooks_enabled = false;
-    return p;
-  }
-  void* AllocateWithHint(size_t bytes, tcmalloc::hot_cold_t hint) {
-    hooks_enabled = true;
-    void* p = ::operator new(bytes, hint);
-    hooks_enabled = false;
-    return p;
-  }
-  void Deallocate(void* p, size_t bytes) {
-    hooks_enabled = true;
-    sized_delete(p, bytes);
-    hooks_enabled = false;
-  }
-  void DeallocateAligned(void* p, size_t bytes, size_t alignment) {
-    hooks_enabled = true;
-    sized_aligned_delete(p, bytes, std::align_val_t(alignment));
-    hooks_enabled = false;
-  }
+  void SetUp() override { __builtin_trap() /* STUB: not implemented */; }
+  void TearDown() override { __builtin_trap() /* STUB: not implemented */; }
+  void* Allocate(size_t bytes) { __builtin_trap() /* STUB: not implemented */; }
+  void* AllocateAligned(size_t bytes, size_t alignment) { __builtin_trap() /* STUB: not implemented */; }
+  void* AllocateWithHint(size_t bytes, tcmalloc::hot_cold_t hint) { __builtin_trap() /* STUB: not implemented */; }
+  void Deallocate(void* p, size_t bytes) { __builtin_trap() /* STUB: not implemented */; }
+  void DeallocateAligned(void* p, size_t bytes, size_t alignment) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST_F(SampledHooksTest, AlwaysSampled) {

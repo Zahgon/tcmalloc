@@ -23,23 +23,5 @@
 #include "tcmalloc/internal/config.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
-
-size_t GetPageSize() {
-  ABSL_CONST_INIT static size_t page_size;
-  ABSL_CONST_INIT static absl::once_flag flag;
-
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-#if defined(__wasm__) || defined(__asmjs__)
-    page_size = static_cast<size_t>(getpagesize());
-#else
-      page_size = static_cast<size_t>(sysconf(_SC_PAGESIZE));
-#endif
-  });
-  return page_size;
-}
-
-}  // namespace tcmalloc_internal
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 GOOGLE_MALLOC_SECTION_END

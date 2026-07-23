@@ -57,15 +57,10 @@ using testing::Return;
 class MockMemoryTagFunction : public MemoryTagFunction {
  public:
   MOCK_METHOD(void, Call, (Range r, std::optional<absl::string_view> name));
-  void operator()(Range r, std::optional<absl::string_view> name) override {
-    Call(r, name);
-  }
+  void operator()(Range r, std::optional<absl::string_view> name) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-void* MakeTaggedAddress(MemoryTag tag) {
-  return reinterpret_cast<void*>(uintptr_t{static_cast<uint8_t>(tag)}
-                                 << kTagShift);
-}
+void* MakeTaggedAddress(MemoryTag tag) { __builtin_trap() /* STUB: not implemented */; }
 
 class HugeRegionTest : public ::testing::Test {
  protected:
@@ -73,30 +68,23 @@ class HugeRegionTest : public ::testing::Test {
       : mock_(std::make_unique<NiceMock<MockBackingInterface>>()),
         // an unlikely magic page
         p_(HugePageContaining(MakeTaggedAddress(MemoryTag::kNormal))),
-        region_({p_, region_.size()}, *mock_, mock_set_anon_vma_name_) {
-    // we usually don't care about backing calls, unless testing that
-    // specifically.
-  }
+        region_({p_, region_.size()}, *mock_, mock_set_anon_vma_name_) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~HugeRegionTest() override { mock_.reset(nullptr); }
+  ~HugeRegionTest() override { __builtin_trap() /* STUB: not implemented */; }
 
   class MockBackingInterface : public MemoryModifyFunction {
    public:
     MOCK_METHOD(MemoryModifyStatus, Unback, (PageId p, Length len), ());
 
-    MemoryModifyStatus operator()(Range r) override { return Unback(r.p, r.n); }
+    MemoryModifyStatus operator()(Range r) override { __builtin_trap() /* STUB: not implemented */; }
   };
 
   std::unique_ptr<MockBackingInterface> mock_;
   MockMemoryTagFunction mock_set_anon_vma_name_;
 
-  void CheckMock() { testing::Mock::VerifyAndClearExpectations(mock_.get()); }
+  void CheckMock() { __builtin_trap() /* STUB: not implemented */; }
 
-  void ExpectUnback(HugeRange r, bool success = true) {
-    EXPECT_CALL(*mock_, Unback(r.start().first_page(), r.len().in_pages()))
-        .WillOnce(
-            Return(MemoryModifyStatus{.success = success, .error_number = 0}));
-  }
+  void ExpectUnback(HugeRange r, bool success = true) { __builtin_trap() /* STUB: not implemented */; }
 
   struct Alloc {
     PageId p;
@@ -110,49 +98,17 @@ class HugeRegionTest : public ::testing::Test {
   size_t next_mark_{0};
   size_t marks_[Region::size().in_pages().raw_num()];
 
-  void Mark(Alloc a) {
-    EXPECT_LE(p_.first_page(), a.p);
-    size_t index = (a.p - p_.first_page()).raw_num();
-    size_t end = index + a.n.raw_num();
-    EXPECT_LE(end, region_.size().in_pages().raw_num());
-    for (; index < end; ++index) {
-      marks_[index] = a.mark;
-    }
-  }
+  void Mark(Alloc a) { __builtin_trap() /* STUB: not implemented */; }
 
-  void Check(Alloc a) {
-    EXPECT_LE(p_.first_page(), a.p);
-    size_t index = (a.p - p_.first_page()).raw_num();
-    size_t end = index + a.n.raw_num();
-    EXPECT_LE(end, region_.size().in_pages().raw_num());
-    for (; index < end; ++index) {
-      EXPECT_EQ(a.mark, marks_[index]);
-    }
-  }
+  void Check(Alloc a) { __builtin_trap() /* STUB: not implemented */; }
 
-  Alloc Allocate(Length n) {
-    bool from_released;
-    return Allocate(n, &from_released);
-  }
+  Alloc Allocate(Length n) { __builtin_trap() /* STUB: not implemented */; }
 
-  Alloc Allocate(Length n, bool* from_released) {
-    Alloc ret;
-    TC_CHECK(region_.MaybeGet(n, &ret.p, from_released));
-    ret.n = n;
-    ret.mark = ++next_mark_;
-    Mark(ret);
-    return ret;
-  }
+  Alloc Allocate(Length n, bool* from_released) { __builtin_trap() /* STUB: not implemented */; }
 
-  void Delete(Alloc a) {
-    Check(a);
-    region_.Put(Range(a.p, a.n), false);
-  }
+  void Delete(Alloc a) { __builtin_trap() /* STUB: not implemented */; }
 
-  void DeleteUnback(Alloc a) {
-    Check(a);
-    region_.Put(Range(a.p, a.n), true);
-  }
+  void DeleteUnback(Alloc a) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST_F(HugeRegionTest, Basic) {
@@ -370,20 +326,10 @@ class MemorySimulation final : public MemoryModifyFunction {
  public:
   MemorySimulation(absl::Mutex& mu, PageId base,
                    absl::Span<std::atomic<char>> bytes)
-      : mu_(mu), base_(base), bytes_(bytes) {}
+      : mu_(mu), base_(base), bytes_(bytes) { __builtin_trap() /* STUB: not implemented */; }
 
   MemoryModifyStatus operator()(Range r) override
-      ABSL_NO_THREAD_SAFETY_ANALYSIS {
-    // TODO(b/73749855): Simulate with unlocking.
-    mu_.AssertHeld();
-
-    size_t index = (r.p - base_).raw_num();
-    for (size_t i = 0, n = r.n.raw_num(); i < n; ++i) {
-      bytes_[index + i].store(0, std::memory_order_release);
-    }
-
-    return {.success = true, .error_number = 0};
-  }
+      ABSL_NO_THREAD_SAFETY_ANALYSIS { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   absl::Mutex& mu_;
@@ -506,15 +452,11 @@ TEST_F(HugeRegionTest, ReleaseFuzz) {
 class CallbackRelease final : public MemoryModifyFunction {
  public:
   explicit CallbackRelease(std::function<void()> callback)
-      : callback_(callback) {}
+      : callback_(callback) { __builtin_trap() /* STUB: not implemented */; }
 
-  [[nodiscard]] MemoryModifyStatus operator()(Range r) override {
-    callback_();
-    regions_.emplace_back(r);
-    return {true, 0};
-  }
+  [[nodiscard]] MemoryModifyStatus operator()(Range r) override { __builtin_trap() /* STUB: not implemented */; }
 
-  std::vector<Range> regions() const { return regions_; }
+  std::vector<Range> regions() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::function<void()> callback_;
@@ -749,14 +691,12 @@ TEST_F(HugeRegionTest, StatBreakdownReleaseFailure) {
 
 class NilUnback final : public MemoryModifyFunction {
  public:
-  MemoryModifyStatus operator()(Range r) override {
-    return {.success = true, .error_number = 0};
-  }
+  MemoryModifyStatus operator()(Range r) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class NilMemoryTagFunction final : public MemoryTagFunction {
  public:
-  void operator()(Range r, std::optional<absl::string_view> name) override {}
+  void operator()(Range r, std::optional<absl::string_view> name) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class HugeRegionSetTest
@@ -764,19 +704,11 @@ class HugeRegionSetTest
  protected:
   typedef HugeRegion Region;
 
-  HugeRegionSetTest() : set_(/*use_huge_region_more_often=*/GetParam()) {
-    next_ = HugePageContaining(nullptr);
-  }
+  HugeRegionSetTest() : set_(/*use_huge_region_more_often=*/GetParam()) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::unique_ptr<Region> GetRegion() {
-    // These regions are backed by "real" memory, but we don't touch it.
-    std::unique_ptr<Region> r = std::make_unique<Region>(
-        HugeRange{next_, Region::size()}, nil_unback_, nil_set_anon_vma_name_);
-    next_ += Region::size();
-    return r;
-  }
+  std::unique_ptr<Region> GetRegion() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool UseHugeRegionMoreOften() const { return set_.UseHugeRegionMoreOften(); }
+  bool UseHugeRegionMoreOften() const { __builtin_trap() /* STUB: not implemented */; }
 
   NilUnback nil_unback_;
   NilMemoryTagFunction nil_set_anon_vma_name_;

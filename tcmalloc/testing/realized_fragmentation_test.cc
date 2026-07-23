@@ -43,74 +43,19 @@ struct PeakStats {
   size_t application;
 };
 
-PeakStats GetPeakStats() {
-  // TODO(ckennelly): Parse this with protobuf directly
-  PeakStats ret;
-  const std::string buf = GetStatsInPbTxt();
-  constexpr absl::string_view backing_needle = "peak_backed: ";
-  constexpr absl::string_view application_needle = "peak_application_demand: ";
+PeakStats GetPeakStats() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto parse = [](absl::string_view buf, absl::string_view needle) {
-    auto pos = buf.find(needle);
-    EXPECT_NE(pos, absl::string_view::npos);
-    pos += needle.size();
-    auto stop = buf.find(' ', pos);
-    if (stop != absl::string_view::npos) {
-      stop -= pos;
-    }
-    size_t ret;
-    EXPECT_TRUE(absl::SimpleAtoi(buf.substr(pos, stop), &ret))
-        << buf.substr(pos, stop);
-    return ret;
-  };
+size_t RealizedFragmentation() { __builtin_trap() /* STUB: not implemented */; }
 
-  ret.backing = parse(buf, backing_needle);
-  ret.application = parse(buf, application_needle);
+size_t ExpectedFragmentation(const size_t backing, const size_t application) { __builtin_trap() /* STUB: not implemented */; }
 
-  return ret;
-}
+size_t ExpectedFragmentation(const PeakStats& expected) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t RealizedFragmentation() {
-  const auto fragmentation = tcmalloc::MallocExtension::GetNumericProperty(
-      "generic.realized_fragmentation");
-  CHECK(fragmentation.has_value());
-  return fragmentation.value();
-}
+PeakStats UpperBound(const PeakStats& stats) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t ExpectedFragmentation(const size_t backing, const size_t application) {
-  return static_cast<uint64_t>(
-      100. * tcmalloc_internal::safe_div(backing - application, application));
-}
+PeakStats LowerBound(const PeakStats& stats) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t ExpectedFragmentation(const PeakStats& expected) {
-  return ExpectedFragmentation(expected.backing, expected.application);
-}
-
-PeakStats UpperBound(const PeakStats& stats) {
-  PeakStats upper;
-  upper.backing = stats.backing + stats.backing * kBackingTolerance / 2;
-  upper.application =
-      stats.application + stats.application * kApplicationTolerance / 2;
-  return upper;
-}
-
-PeakStats LowerBound(const PeakStats& stats) {
-  PeakStats lower;
-  lower.backing = stats.backing - stats.backing * kBackingTolerance / 2;
-  lower.application =
-      stats.application - stats.application * kApplicationTolerance / 2;
-  return lower;
-}
-
-size_t FragmentationTolerance(const PeakStats& expected) {
-  const PeakStats upper = UpperBound(expected);
-  const PeakStats lower = LowerBound(expected);
-  const size_t upper_bound =
-      ExpectedFragmentation(upper.backing, lower.application);
-  const size_t lower_bound =
-      ExpectedFragmentation(lower.backing, upper.application);
-  return upper_bound - lower_bound;
-}
+size_t FragmentationTolerance(const PeakStats& expected) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(RealizedFragmentation, Accuracy) {
 #ifndef NDEBUG

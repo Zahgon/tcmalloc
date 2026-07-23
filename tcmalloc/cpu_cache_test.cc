@@ -63,50 +63,27 @@ namespace tcmalloc_internal {
 namespace subtle::percpu {
 class TcmallocTest {
  public:
-  static int VirtualCpuSynchronize() { return VirtualCpu::Synchronize(); }
+  static int VirtualCpuSynchronize() { __builtin_trap() /* STUB: not implemented */; }
 };
 }  // namespace subtle::percpu
 
 class CpuCachePeer {
  public:
   template <typename CpuCache>
-  static uint8_t GetSlabShift(const CpuCache& cpu_cache) {
-    return cpu_cache.freelist_.GetShift();
-  }
+  static uint8_t GetSlabShift(const CpuCache& cpu_cache) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename CpuCache>
-  static void IncrementCacheMisses(CpuCache& cpu_cache) {
-    cpu_cache.RecordCacheMissStat(/*cpu=*/0, /*is_alloc=*/true);
-    cpu_cache.RecordCacheMissStat(/*cpu=*/0, /*is_alloc=*/false);
-  }
+  static void IncrementCacheMisses(CpuCache& cpu_cache) { __builtin_trap() /* STUB: not implemented */; }
 
   // Validate that we're using >90% of the available slab bytes.
   template <typename CpuCache>
-  static void ValidateSlabBytes(const CpuCache& cpu_cache) {
-    cpu_cache_internal::SlabShiftBounds bounds =
-        cpu_cache.GetPerCpuSlabShiftBounds();
-    for (uint8_t shift = bounds.initial_shift;
-         shift <= bounds.max_shift &&
-         shift > cpu_cache_internal::kInitialBasePerCpuShift;
-         ++shift) {
-      const auto [bytes_required, bytes_available] =
-          EstimateSlabBytes(cpu_cache.GetMaxCapacityFunctor(shift));
-      EXPECT_GT(bytes_required * 10, bytes_available * 9)
-          << bytes_required << " " << bytes_available << " " << kNumaPartitions
-          << " " << kNumBaseClasses << " " << kNumClasses;
-      EXPECT_LE(bytes_required, bytes_available);
-    }
-  }
+  static void ValidateSlabBytes(const CpuCache& cpu_cache) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename CpuCache>
-  static size_t ResizeInfoSize() {
-    return sizeof(typename CpuCache::ResizeInfo);
-  }
+  static size_t ResizeInfoSize() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename CpuCache>
-  static size_t CpuStateSize(const CpuCache& cpu_cache) {
-    return cpu_cache.freelist_.GetCpuStateSize();
-  }
+  static size_t CpuStateSize(const CpuCache& cpu_cache) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace {
@@ -115,139 +92,62 @@ enum class DynamicSlab { kGrow, kShrink, kNoop };
 
 class TestStaticForwarder {
  public:
-  TestStaticForwarder() : sharded_manager_(&owner_, &cpu_layout_) {
-    numa_topology_.Init();
-  }
+  TestStaticForwarder() : sharded_manager_(&owner_, &cpu_layout_) { __builtin_trap() /* STUB: not implemented */; }
 
-  void InitializeShardedManager(int num_shards) {
-    cpu_layout_.Init(num_shards);
-    sharded_manager_.Init();
-  }
+  void InitializeShardedManager(int num_shards) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void* Alloc(size_t size, std::align_val_t alignment) {
-    return mmap(nullptr, size, PROT_READ | PROT_WRITE,
-                MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-  }
+  static void* Alloc(size_t size, std::align_val_t alignment) { __builtin_trap() /* STUB: not implemented */; }
 
-  void* AllocReportedImpending(size_t size, std::align_val_t alignment) {
-    arena_reported_impending_bytes_ -= static_cast<int64_t>(size);
-    return mmap(nullptr, size, PROT_READ | PROT_WRITE,
-                MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-  }
+  void* AllocReportedImpending(size_t size, std::align_val_t alignment) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void Dealloc(void* ptr, size_t size, std::align_val_t /*alignment*/) {
-    munmap(ptr, size);
-  }
+  static void Dealloc(void* ptr, size_t size, std::align_val_t /*alignment*/) { __builtin_trap() /* STUB: not implemented */; }
 
   void ArenaUpdateAllocatedAndNonresident(int64_t allocated,
-                                          int64_t nonresident) {
-    if (allocated > 0) {
-      EXPECT_EQ(arena_reported_impending_bytes_, 0);
-      ++shrink_to_usage_limit_calls_;
-    }
+                                          int64_t nonresident) { __builtin_trap() /* STUB: not implemented */; }
 
-    if (nonresident == 0) {
-      arena_reported_impending_bytes_ += allocated;
-    } else {
-      arena_reported_impending_bytes_ = 0;
-    }
-    arena_reported_nonresident_bytes_ += nonresident;
-  }
+  bool per_cpu_caches_dynamic_slab_enabled() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool per_cpu_caches_dynamic_slab_enabled() { return dynamic_slab_enabled_; }
+  double per_cpu_caches_dynamic_slab_grow_threshold() { __builtin_trap() /* STUB: not implemented */; }
 
-  double per_cpu_caches_dynamic_slab_grow_threshold() {
-    if (dynamic_slab_grow_threshold_ >= 0) return dynamic_slab_grow_threshold_;
-    return dynamic_slab_ == DynamicSlab::kGrow
-               ? -1.0
-               : std::numeric_limits<double>::max();
-  }
+  double per_cpu_caches_dynamic_slab_shrink_threshold() { __builtin_trap() /* STUB: not implemented */; }
 
-  double per_cpu_caches_dynamic_slab_shrink_threshold() {
-    if (dynamic_slab_shrink_threshold_ >= 0)
-      return dynamic_slab_shrink_threshold_;
-    return dynamic_slab_ == DynamicSlab::kShrink
-               ? std::numeric_limits<double>::max()
-               : -1.0;
-  }
+  bool reuse_size_classes() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool reuse_size_classes() const { return true; }
+  const SizeMap& sizemap() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const SizeMap& sizemap() const {
-    TC_CHECK(size_map_.has_value());
-    return *size_map_;
-  }
+  size_t class_to_size(int size_class) const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t class_to_size(int size_class) const {
-    if (size_map_.has_value()) {
-      return size_map_->class_to_size(size_class);
-    } else {
-      return transfer_cache_.class_to_size(size_class);
-    }
-  }
+  absl::Span<const size_t> cold_size_classes() const { __builtin_trap() /* STUB: not implemented */; }
 
-  absl::Span<const size_t> cold_size_classes() const {
-    if (size_map_.has_value()) {
-      return size_map_->ColdSizeClasses();
-    } else {
-      return transfer_cache_.cold_size_classes();
-    }
-  }
+  size_t num_objects_to_move(int size_class) const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t num_objects_to_move(int size_class) const {
-    if (size_map_.has_value()) {
-      return size_map_->num_objects_to_move(size_class);
-    } else {
-      return transfer_cache_.num_objects_to_move(size_class);
-    }
-  }
+  const NumaTopology<kNumaPartitions, kNumBaseClasses>& numa_topology() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const NumaTopology<kNumaPartitions, kNumBaseClasses>& numa_topology() const {
-    return numa_topology_;
-  }
-
-  bool UseWiderSlabs() const { return true; }
+  bool UseWiderSlabs() const { __builtin_trap() /* STUB: not implemented */; }
 
   using ShardedManager =
       ShardedTransferCacheManagerBase<FakeShardedTransferCacheManager,
                                       FakeCpuLayout,
                                       MinimalFakeCentralFreeList>;
 
-  ShardedManager& sharded_transfer_cache() { return sharded_manager_; }
+  ShardedManager& sharded_transfer_cache() { __builtin_trap() /* STUB: not implemented */; }
 
-  const ShardedManager& sharded_transfer_cache() const {
-    return sharded_manager_;
-  }
+  const ShardedManager& sharded_transfer_cache() const { __builtin_trap() /* STUB: not implemented */; }
 
   ThreeSizeClassManager<FakeCentralFreeList,
                         internal_transfer_cache::TransferCache>&
-  transfer_cache() {
-    return transfer_cache_;
-  }
+  transfer_cache() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool UseGenericShardedCache() const { return owner_.UseGenericCache(); }
-  void SetGenericShardedCache(bool value) { owner_.SetGenericCache(value); }
-  bool UseShardedCacheForLargeClassesOnly() const {
-    return owner_.EnableCacheForLargeClassesOnly();
-  }
-  void SetShardedCacheForLargeClassesOnly(bool value) {
-    owner_.SetCacheForLargeClassesOnly(value);
-  }
+  bool UseGenericShardedCache() const { __builtin_trap() /* STUB: not implemented */; }
+  void SetGenericShardedCache(bool value) { __builtin_trap() /* STUB: not implemented */; }
+  bool UseShardedCacheForLargeClassesOnly() const { __builtin_trap() /* STUB: not implemented */; }
+  void SetShardedCacheForLargeClassesOnly(bool value) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool HaveHooks() const {
-    // TODO(b/242550501): Test other states.
-    return false;
-  }
+  bool HaveHooks() const { __builtin_trap() /* STUB: not implemented */; }
 
-  auto active_partitions() const {
-    // TODO(b/446814339): Test other states.
-    return 1u;
-  }
+  auto active_partitions() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool multiple_non_numa_partitions() const {
-    // TODO(b/446814339): Test other states.
-    return false;
-  }
+  bool multiple_non_numa_partitions() const { __builtin_trap() /* STUB: not implemented */; }
 
   size_t arena_reported_nonresident_bytes_ = 0;
   int64_t arena_reported_impending_bytes_ = 0;
@@ -639,75 +539,15 @@ TEST(CpuCacheTest, CacheMissStats) {
   cache.Deactivate();
 }
 
-static void ResizeSizeClasses(CpuCache& cache, const std::atomic<bool>& stop) {
-  if (!subtle::percpu::IsFast()) {
-    return;
-  }
+static void ResizeSizeClasses(CpuCache& cache, const std::atomic<bool>& stop) { __builtin_trap() /* STUB: not implemented */; }
 
-  // Wake up every 10ms to resize size classes. Let miss stats acummulate over
-  // those 10ms.
-  while (!stop.load(std::memory_order_acquire)) {
-    cache.ResizeSizeClasses();
-    absl::SleepFor(absl::Milliseconds(10));
-  }
-}
-
-static void ShuffleThread(CpuCache& cache, const std::atomic<bool>& stop) {
-  if (!subtle::percpu::IsFast()) {
-    return;
-  }
-
-  // Wake up every 10ms to shuffle the caches so that we can allow misses to
-  // accumulate during that interval
-  while (!stop.load(std::memory_order_acquire)) {
-    cache.ShuffleCpuCaches();
-    absl::SleepFor(absl::Milliseconds(10));
-  }
-}
+static void ShuffleThread(CpuCache& cache, const std::atomic<bool>& stop) { __builtin_trap() /* STUB: not implemented */; }
 
 static void StressThread(CpuCache& cache, size_t thread_id,
-                         const std::atomic<bool>& stop) {
-  if (!subtle::percpu::IsFast()) {
-    return;
-  }
-
-  std::vector<std::pair<size_t, void*>> blocks;
-  absl::InsecureBitGen rnd;
-  while (!stop.load(std::memory_order_acquire)) {
-    const int what = absl::Uniform<int32_t>(rnd, 0, 2);
-    if (what) {
-      // Allocate an object for a class
-      size_t size_class = absl::Uniform<int32_t>(rnd, 1, 3);
-      void* ptr = cache.Allocate(size_class);
-      blocks.emplace_back(std::make_pair(size_class, ptr));
-    } else {
-      // Deallocate an object for a class
-      if (!blocks.empty()) {
-        cache.Deallocate(blocks.back().second, blocks.back().first);
-        blocks.pop_back();
-      }
-    }
-  }
-
-  // Cleaup. Deallocate rest of the allocated memory.
-  for (int i = 0; i < blocks.size(); i++) {
-    cache.Deallocate(blocks[i].second, blocks[i].first);
-  }
-}
+                         const std::atomic<bool>& stop) { __builtin_trap() /* STUB: not implemented */; }
 
 void AllocateThenDeallocate(CpuCache& cache, int cpu, size_t size_class,
-                            int ops) {
-  std::vector<void*> objects;
-  ScopedFakeCpuId fake_cpu_id(cpu);
-  for (int i = 0; i < ops; ++i) {
-    void* ptr = cache.Allocate(size_class);
-    objects.push_back(ptr);
-  }
-  for (auto* ptr : objects) {
-    cache.Deallocate(ptr, size_class);
-  }
-  objects.clear();
-}
+                            int ops) { __builtin_trap() /* STUB: not implemented */; }
 
 // In this test, we check if we can resize size classes based on the number of
 // misses they encounter. First, we exhaust cache capacity by filling up
@@ -813,18 +653,7 @@ TEST(CpuCacheTest, ResizeMaxCapacityTest) {
 }
 
 static void ResizeMaxCapacities(CpuCache& cache,
-                                const std::atomic<bool>& stop) {
-  if (!subtle::percpu::IsFast()) {
-    return;
-  }
-
-  // Wake up every 10ms to resize size classes. Let miss stats acummulate over
-  // those 10ms.
-  while (!stop.load(std::memory_order_acquire)) {
-    cache.ResizeSizeClassMaxCapacities();
-    absl::SleepFor(absl::Milliseconds(10));
-  }
-}
+                                const std::atomic<bool>& stop) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(CpuCacheTest, StressMaxCapacityResize) {
   if (!subtle::percpu::IsFast()) {
@@ -1147,42 +976,12 @@ TEST(CpuCacheTest, ResizeSizeClassesTest) {
 // few objects are allocated in the cold cache, we can shuffle cpu caches to
 // steal that capacity from the cold cache to the hot cache.
 static void ColdCacheOperations(CpuCache& cache, int cpu_id,
-                                size_t size_class) {
-  // Temporarily fake being on the given CPU.
-  ScopedFakeCpuId fake_cpu_id(cpu_id);
-  void* ptr = cache.Allocate(size_class);
-  cache.Deallocate(ptr, size_class);
-}
+                                size_t size_class) { __builtin_trap() /* STUB: not implemented */; }
 
 // Runs multiple allocate and deallocate operation on the cpu cache to collect
 // misses. Once we collect enough misses on this cache, we can shuffle cpu
 // caches to steal capacity from colder caches to the hot cache.
-static void HotCacheOperations(CpuCache& cache, int cpu_id) {
-  constexpr size_t kPtrs = 4096;
-  std::vector<void*> ptrs;
-  ptrs.resize(kPtrs);
-
-  // Temporarily fake being on the given CPU.
-  ScopedFakeCpuId fake_cpu_id(cpu_id);
-
-  // Allocate and deallocate objects to make sure we have enough misses on the
-  // cache. This will make sure we have sufficient disparity in misses between
-  // the hotter and colder cache, and that we may be able to steal bytes from
-  // the colder cache.
-  for (size_t size_class = 1; size_class <= 2; ++size_class) {
-    for (auto& ptr : ptrs) {
-      ptr = cache.Allocate(size_class);
-    }
-    for (void* ptr : ptrs) {
-      cache.Deallocate(ptr, size_class);
-    }
-  }
-
-  // We reclaim the cache to reset it so that we record underflows/overflows the
-  // next time we allocate and deallocate objects. Without reclaim, the cache
-  // would stay warmed up and it would take more time to drain the colder cache.
-  cache.Reclaim(cpu_id);
-}
+static void HotCacheOperations(CpuCache& cache, int cpu_id) { __builtin_trap() /* STUB: not implemented */; }
 
 class DynamicWideSlabTest : public testing::Test {};
 
@@ -1677,138 +1476,16 @@ TEST(CpuCacheTest, SizeClassCapacityTest) {
 
 class CpuCacheEnvironment {
  public:
-  CpuCacheEnvironment() : num_cpus_(NumCPUs()) {}
-  ~CpuCacheEnvironment() { cache_.Deactivate(); }
+  CpuCacheEnvironment() : num_cpus_(NumCPUs()) { __builtin_trap() /* STUB: not implemented */; }
+  ~CpuCacheEnvironment() { __builtin_trap() /* STUB: not implemented */; }
 
-  void Activate() {
-    cache_.Activate();
-    ready_.store(true, std::memory_order_release);
-  }
+  void Activate() { __builtin_trap() /* STUB: not implemented */; }
 
-  void RandomlyPoke(absl::BitGenRef rng) {
-    // We run a random operation based on our random number generated.
-    const int coin = absl::Uniform(rng, 0, 18);
-    const bool ready = ready_.load(std::memory_order_acquire);
+  void RandomlyPoke(absl::BitGenRef rng) { __builtin_trap() /* STUB: not implemented */; }
 
-    // Pick a random CPU and size class.  We will likely need one or both.
-    const int cpu = absl::Uniform(rng, 0, num_cpus_);
-    const int size_class = absl::Uniform(rng, 1, 3);
+  CpuCache& cache() { __builtin_trap() /* STUB: not implemented */; }
 
-    if (!ready || coin < 1) {
-      benchmark::DoNotOptimize(cache_.CacheLimit());
-      return;
-    }
-
-    // Methods beyond this point require the CpuCache to be activated.
-
-    switch (coin) {
-      case 1: {
-        // Allocate, Deallocate
-        void* ptr = cache_.Allocate(size_class);
-        EXPECT_NE(ptr, nullptr);
-        // Touch *ptr to allow sanitizers to see an access (and a potential
-        // race, if synchronization is insufficient).
-        *static_cast<char*>(ptr) = 1;
-        benchmark::DoNotOptimize(*static_cast<char*>(ptr));
-
-        cache_.Deallocate(ptr, size_class);
-        break;
-      }
-      case 2:
-        benchmark::DoNotOptimize(cache_.TotalUsedBytes());
-        break;
-      case 3:
-        benchmark::DoNotOptimize(cache_.UsedBytes(cpu));
-        break;
-      case 4:
-        benchmark::DoNotOptimize(cache_.Allocated(cpu));
-        break;
-      case 5:
-        benchmark::DoNotOptimize(cache_.HasPopulated(cpu));
-        break;
-      case 6: {
-        auto metadata = cache_.MetadataMemoryUsage();
-        EXPECT_GE(metadata.virtual_size, metadata.resident_size);
-        EXPECT_GT(metadata.virtual_size, 0);
-        break;
-      }
-      case 7:
-        benchmark::DoNotOptimize(cache_.TotalObjectsOfClass(size_class));
-        break;
-      case 8:
-        benchmark::DoNotOptimize(cache_.Unallocated(cpu));
-        break;
-      case 9:
-        benchmark::DoNotOptimize(cache_.Capacity(cpu));
-        break;
-      case 10: {
-        absl::MutexLock lock(background_mutex_);
-        cache_.ShuffleCpuCaches();
-        break;
-      }
-      case 11: {
-        absl::MutexLock lock(background_mutex_);
-        cache_.TryReclaimingCaches();
-        break;
-      }
-      case 12: {
-        absl::MutexLock lock(background_mutex_);
-        cache_.Reclaim(cpu);
-        break;
-      }
-      case 13:
-        benchmark::DoNotOptimize(cache_.GetNumReclaims(cpu));
-        break;
-      case 14: {
-        const auto total_misses = cache_.GetTotalCacheMissStats(cpu);
-        const auto reclaim_misses =
-            cache_.GetAndUpdateIntervalCacheMissStats(cpu, MissCount::kReclaim);
-        const auto shuffle_misses =
-            cache_.GetIntervalCacheMissStats(cpu, MissCount::kShuffle);
-
-        benchmark::DoNotOptimize(total_misses);
-        benchmark::DoNotOptimize(reclaim_misses);
-        benchmark::DoNotOptimize(shuffle_misses);
-        break;
-      }
-      case 15: {
-        const auto stats = cache_.GetSizeClassCapacityStats(size_class);
-        EXPECT_GE(stats.max_capacity, stats.avg_capacity);
-        EXPECT_GE(stats.avg_capacity, stats.min_capacity);
-        break;
-      }
-      case 16: {
-        std::string out;
-        out.resize(128 << 10);
-        ANNOTATE_MEMORY_IS_UNINITIALIZED(out.data(), out.size());
-        Printer p(out.data(), out.size());
-        PbtxtRegion r(p, kTop);
-
-        cache_.PrintInPbtxt(r);
-
-        benchmark::DoNotOptimize(out.data());
-        break;
-      }
-      case 17: {
-        std::string out;
-        out.resize(128 << 10);
-        ANNOTATE_MEMORY_IS_UNINITIALIZED(out.data(), out.size());
-        Printer p(out.data(), out.size());
-
-        cache_.Print(p);
-
-        benchmark::DoNotOptimize(out.data());
-        break;
-      }
-      default:
-        GTEST_FAIL() << "Unexpected value " << coin;
-        break;
-    }
-  }
-
-  CpuCache& cache() { return cache_; }
-
-  int num_cpus() const { return num_cpus_; }
+  int num_cpus() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   const int num_cpus_;

@@ -38,35 +38,9 @@ namespace {
 
 struct Allocator {
   Allocator(std::atomic<bool>& stop, bool do_sized_delete)
-      : stop(stop), do_sized_delete(do_sized_delete) {}
+      : stop(stop), do_sized_delete(do_sized_delete) { __builtin_trap() /* STUB: not implemented */; }
 
-  void operator()() {
-    const int kNumAllocations = 1024;
-    std::vector<void*> v;
-    v.reserve(kNumAllocations);
-
-    absl::BitGen rng;
-
-    while (!stop.load(std::memory_order_acquire)) {
-      const size_t size = 1u << absl::LogUniform(rng, 1, 12);
-      for (int i = 0; i < kNumAllocations; ++i) {
-        v.push_back(TCMallocInternalNew(size));
-      }
-
-      for (void* ptr : v) {
-        ABSL_CHECK_GE(TCMalloc_Internal_GetAllocatedSize(ptr), size);
-      }
-
-      for (void* ptr : v) {
-        if (do_sized_delete) {
-          TCMallocInternalDeleteSized(ptr, size);
-        } else {
-          TCMallocInternalDelete(ptr);
-        }
-      }
-      v.clear();
-    }
-  }
+  void operator()() { __builtin_trap() /* STUB: not implemented */; }
 
   std::atomic<bool>& stop;
   bool do_sized_delete;

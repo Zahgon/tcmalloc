@@ -52,17 +52,15 @@ class HugeCacheTest : public testing::TestWithParam<absl::Duration> {
   // Allow tests to modify the clock used by the cache.
   static int64_t clock_;
 
-  static int64_t FakeClock() { return clock_; }
+  static int64_t FakeClock() { __builtin_trap() /* STUB: not implemented */; }
 
-  static double GetFakeClockFrequency() {
-    return absl::ToDoubleNanoseconds(absl::Seconds(2));
-  }
+  static double GetFakeClockFrequency() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void ResetClock() { clock_ = 1234; }
+  static void ResetClock() { __builtin_trap() /* STUB: not implemented */; }
 
   // Helper struct whose sole purpose is to call ResetClock() upon construction.
   struct ClockResetter {
-    ClockResetter() { ResetClock(); }
+    ClockResetter() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // This ensures ResetClock() is called before the HugeCache constructor runs
@@ -74,24 +72,18 @@ class HugeCacheTest : public testing::TestWithParam<absl::Duration> {
    public:
     MOCK_METHOD(MemoryModifyStatus, Unback, (PageId p, Length len), ());
 
-    MemoryModifyStatus operator()(Range r) override { return Unback(r.p, r.n); }
+    MemoryModifyStatus operator()(Range r) override { __builtin_trap() /* STUB: not implemented */; }
   };
 
  protected:
   testing::NiceMock<MockBackingInterface> mock_unback_;
 
-  HugeCacheTest() {
-    // We don't use the first few bytes, because things might get weird
-    // given zero pointers.
-    vm_allocator_.backing_.resize(1024);
-  }
+  HugeCacheTest() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void Advance(absl::Duration d) {
-    clock_ += absl::ToDoubleSeconds(d) * GetFakeClockFrequency();
-  }
+  static void Advance(absl::Duration d) { __builtin_trap() /* STUB: not implemented */; }
 
-  absl::Duration GetCacheTime() { return GetParam(); }
-  void Release(HugeRange r) { cache_.Release(r); }
+  absl::Duration GetCacheTime() { __builtin_trap() /* STUB: not implemented */; }
+  void Release(HugeRange r) { __builtin_trap() /* STUB: not implemented */; }
 
   FakeVirtualAllocator vm_allocator_;
   FakeMetadataAllocator metadata_allocator_;
@@ -271,9 +263,7 @@ TEST_P(HugeCacheTest, Stats) {
   EXPECT_EQ(NHugePages(6).in_pages(), pages_backed);
 }
 
-static double Frac(HugeLength num, HugeLength denom) {
-  return static_cast<double>(num.raw_num()) / denom.raw_num();
-}
+static double Frac(HugeLength num, HugeLength denom) { __builtin_trap() /* STUB: not implemented */; }
 
 // Tests that the cache can grow to fit a working set. The cache shrinking
 // mechanism, limit-based release, uses Release() to shrink the cache.
@@ -498,15 +488,11 @@ TEST_P(HugeCacheTest, Usage) {
 
 class MinMaxTrackerTest : public testing::Test {
  protected:
-  void Advance(absl::Duration d) {
-    clock_ += absl::ToDoubleSeconds(d) * GetFakeClockFrequency();
-  }
+  void Advance(absl::Duration d) { __builtin_trap() /* STUB: not implemented */; }
 
-  static int64_t FakeClock() { return clock_; }
+  static int64_t FakeClock() { __builtin_trap() /* STUB: not implemented */; }
 
-  static double GetFakeClockFrequency() {
-    return absl::ToDoubleNanoseconds(absl::Seconds(2));
-  }
+  static double GetFakeClockFrequency() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static int64_t clock_;

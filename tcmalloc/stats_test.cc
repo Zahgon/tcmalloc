@@ -39,21 +39,9 @@ class PrintTest : public ::testing::Test {
   char buf_[kBufferSize];
 
   void ExpectStats(const BackingStats& back, const SmallSpanStats& small,
-                   const LargeSpanStats& large, const std::string& expected) {
-    std::string buf = PrintToString(kBufferSize, [&](Printer& out) {
-      PrintStats("PrintTest", out, back, small, large, true);
-    });
-    EXPECT_EQ(expected, buf);
-  }
+                   const LargeSpanStats& large, const std::string& expected) { __builtin_trap() /* STUB: not implemented */; }
 
-  BackingStats Backing(size_t system, size_t free, size_t unmapped) {
-    BackingStats stat;
-    stat.system_bytes = system;
-    stat.free_bytes = free;
-    stat.unmapped_bytes = unmapped;
-
-    return stat;
-  }
+  BackingStats Backing(size_t system, size_t free, size_t unmapped) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST_F(PrintTest, Empty) {

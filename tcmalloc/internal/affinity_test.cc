@@ -29,18 +29,7 @@ namespace tcmalloc {
 namespace tcmalloc_internal {
 namespace {
 
-static bool AffinityMatches(std::vector<int> expected_affinity) {
-  CpuSet allowed_cpus;
-  EXPECT_TRUE(allowed_cpus.GetAffinity(0)) << errno;
-  for (int cpu : expected_affinity) {
-    if (!allowed_cpus.IsSet(cpu)) return false;
-
-    allowed_cpus.CLR(cpu);
-  }
-
-  // All cpus should now be accounted for.
-  return allowed_cpus.Count() == 0;
-}
+static bool AffinityMatches(std::vector<int> expected_affinity) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(AffinityInternalTest, AllowedCpus) {
   ASSERT_THAT(AllowedCpus(), testing::Contains(subtle::percpu::GetRealCpu()));

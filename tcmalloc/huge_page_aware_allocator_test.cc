@@ -84,46 +84,12 @@ class HugePageAwareAllocatorTest
   class FakeStaticForwarderWithReleaseCheck
       : public huge_page_allocator_internal::FakeStaticForwarder {
    public:
-    [[nodiscard]] MemoryModifyStatus ReleasePages(Range r) {
-      const uintptr_t start = reinterpret_cast<uintptr_t>(r.p.start_addr());
-      MemoryModifyStatus ret =
-          huge_page_allocator_internal::FakeStaticForwarder::ReleasePages(r);
-      // Try to acquire the lock. It is possible that we are holding
-      // pageheap_lock while calling ReleasePages, so it might result in a
-      // deadlock as RecordAllocation/RecordDeallocation may allocate.
-      // This makes the release check a best effort.
-      if (!lock_.try_lock()) return ret;
+    [[nodiscard]] MemoryModifyStatus ReleasePages(Range r) { __builtin_trap() /* STUB: not implemented */; }
 
-      // Remove from the list of allocations, if the address was previously
-      // allocated.
-      auto it = std::find(allocations_.begin(), allocations_.end(), start);
-      if (it != allocations_.end()) {
-        *it = allocations_.back();
-        allocations_.pop_back();
-      }
-      lock_.unlock();
-      return ret;
-    }
+    void Back(Range r) { __builtin_trap() /* STUB: not implemented */; }
 
-    void Back(Range r) {
-      ASSERT_TRUE(BackAllocations());
-      TC_CHECK_LE(r.in_bytes(), BackSizeThresholdBytes());
-      huge_page_allocator_internal::FakeStaticForwarder::Back(r);
-    }
-
-    void RecordAllocation(uintptr_t start_addr) {
-      absl::base_internal::SpinLockHolder h(lock_);
-      allocations_.push_back(start_addr);
-    }
-    void RecordDeallocation(uintptr_t start_addr) {
-      absl::base_internal::SpinLockHolder h(lock_);
-      // Make sure the address was previously allocated and wasn't removed from
-      // the list when it was released.
-      auto it = std::find(allocations_.begin(), allocations_.end(), start_addr);
-      TC_CHECK(it != allocations_.end());
-      *it = allocations_.back();
-      allocations_.pop_back();
-    }
+    void RecordAllocation(uintptr_t start_addr) { __builtin_trap() /* STUB: not implemented */; }
+    void RecordDeallocation(uintptr_t start_addr) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     std::vector<uintptr_t> allocations_;
@@ -134,176 +100,37 @@ class HugePageAwareAllocatorTest
           FakeStaticForwarderWithReleaseCheck>;
 
  protected:
-  HugePageAwareAllocatorTest() {
-    before_ = MallocExtension::GetRegionFactory();
-    if (before_ != nullptr) {
-      extra_ = new ExtraRegionFactory(before_);
-      MallocExtension::SetRegionFactory(extra_);
-    }
+  HugePageAwareAllocatorTest() { __builtin_trap() /* STUB: not implemented */; }
 
-    HugePageAwareAllocatorOptions options;
-    options.tag = MemoryTag::kNormal;
-    // TODO(b/242550501): Parameterize other parts of the options.
-    options.use_huge_region_more_often = std::get<0>(GetParam());
-    allocator_.emplace(options);
-    allocator_->forwarder().SetBackAllocations(std::get<1>(GetParam()));
-    absl::BitGen rng;
-    allocator_->forwarder().SetBackSizeThresholdBytes(
-        absl::Uniform<int32_t>(rng, 0, kHugePageSize));
-  }
+  ~HugePageAwareAllocatorTest() override { __builtin_trap() /* STUB: not implemented */; }
 
-  ~HugePageAwareAllocatorTest() override {
-    TC_CHECK(ids_.empty());
-    TC_CHECK_EQ(total_, Length(0));
-    // We end up leaking both the backing allocations and the metadata.
-    // The backing allocations are unmapped--it's silly, but not
-    // costing us muchin a 64-bit address space.
-    // The metadata is real memory, but there's barely any of it.
-    // It'd be very complicated to rebuild the allocator to support
-    // teardown, so we just put up with it.
-    {
-      PageHeapSpinLockHolder l;
-      auto stats = allocator_->stats();
-      TC_CHECK_EQ(stats.free_bytes + stats.unmapped_bytes, stats.system_bytes);
-    }
+  void CheckStats() { __builtin_trap() /* STUB: not implemented */; }
 
-    if (before_ != nullptr) {
-      MallocExtension::SetRegionFactory(before_);
-      delete extra_;
-    }
-  }
+  uint64_t GetFreeBytes() { __builtin_trap() /* STUB: not implemented */; }
 
-  void CheckStats() {
-    size_t actual_used_bytes = total_.in_bytes();
-    BackingStats stats;
-    {
-      PageHeapSpinLockHolder l;
-      stats = allocator_->stats();
-    }
-    uint64_t used_bytes =
-        stats.system_bytes - stats.free_bytes - stats.unmapped_bytes;
-    ASSERT_EQ(used_bytes, actual_used_bytes);
-  }
+  Span* AllocatorNew(Length n, SpanAllocInfo span_alloc_info) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t GetFreeBytes() {
-    BackingStats stats;
-    {
-      PageHeapSpinLockHolder l;
-      stats = allocator_->stats();
-    }
-    return stats.free_bytes;
-  }
+  void AllocatorDelete(Span* s, size_t objects_per_span) { __builtin_trap() /* STUB: not implemented */; }
 
-  Span* AllocatorNew(Length n, SpanAllocInfo span_alloc_info) {
-    Span* s = allocator_->New(n, span_alloc_info);
-    uintptr_t start = reinterpret_cast<uintptr_t>(s->start_address());
-    allocator_->forwarder().RecordAllocation(
-        reinterpret_cast<uintptr_t>(start));
-    return s;
-  }
+  Span* New(Length n, SpanAllocInfo span_alloc_info) { __builtin_trap() /* STUB: not implemented */; }
 
-  void AllocatorDelete(Span* s, size_t objects_per_span) {
-#ifdef TCMALLOC_INTERNAL_LEGACY_LOCKING
-    PageHeapSpinLockHolder l;
-    allocator_->Delete(s, {.objects_per_span = objects_per_span,
-                           .density = AccessDensityPrediction::kSparse});
-#else
-    uintptr_t start = reinterpret_cast<uintptr_t>(s->start_address());
-    allocator_->forwarder().RecordDeallocation(start);
-    PageAllocatorInterface::AllocationState a{
-        Range(s->first_page(), s->num_pages()),
-        s->donated(),
-    };
-    allocator_->forwarder().DeleteSpan(s);
-    PageHeapSpinLockHolder l;
-    allocator_->Delete(a, {.objects_per_span = objects_per_span,
-                           .density = AccessDensityPrediction::kSparse});
-#endif  // TCMALLOC_INTERNAL_LEGACY_LOCKING
-  }
-
-  Span* New(Length n, SpanAllocInfo span_alloc_info) {
-    absl::base_internal::SpinLockHolder h(lock_);
-    Span* span = AllocatorNew(n, span_alloc_info);
-    TC_CHECK_NE(span, nullptr);
-    EXPECT_GE(span->num_pages(), n);
-    const size_t id = next_id_++;
-    total_ += n;
-    CheckStats();
-    // and distinct spans...
-    TC_CHECK(ids_.insert({span, id}).second);
-    return span;
-  }
-
-  void Delete(Span* span, size_t objects_per_span) {
-    Length n = span->num_pages();
-    {
-      absl::base_internal::SpinLockHolder h(lock_);
-      auto i = ids_.find(span);
-      TC_CHECK(i != ids_.end());
-      const size_t id = i->second;
-      ids_.erase(i);
-      AllocatorDelete(span, objects_per_span);
-      total_ -= n;
-      CheckStats();
-    }
-  }
+  void Delete(Span* span, size_t objects_per_span) { __builtin_trap() /* STUB: not implemented */; }
 
   // Mostly small things, some large ones.
-  std::pair<Length, SpanAllocInfo> RandomAllocSize(absl::BitGenRef rng) {
-    Length n;
-    if (absl::Bernoulli(rng, 1.0 / 1000)) {
-      n = Length(1024) * (1 + absl::LogUniform<int32_t>(rng, 0, (1 << 8) - 1));
-      n += Length(absl::Uniform<int32_t>(rng, 0, 1024));
-    } else {
-      n = Length(1 + absl::LogUniform<int32_t>(rng, 0, (1 << 9) - 1));
-    }
-    // The condition used here ensures that if the allocated hugepage is donated
-    // to the HugePageFiller, then it is expected to be short lived.
-    size_t objects = (n <= kPagesPerHugePage / 2)
-                         ? absl::Uniform<size_t>(rng, 1, 256)
-                         : absl::Uniform<size_t>(rng, 1, 16);
+  std::pair<Length, SpanAllocInfo> RandomAllocSize(absl::BitGenRef rng) { __builtin_trap() /* STUB: not implemented */; }
 
-    AccessDensityPrediction density =
-        (n <= kPagesPerHugePage / 2)
-            ? (absl::Bernoulli(rng, 1.0) ? AccessDensityPrediction::kSparse
-                                         : AccessDensityPrediction::kDense)
-            : AccessDensityPrediction::kSparse;
-    return {n, {objects, density}};
-  }
+  Length ReleasePages(Length k, PageReleaseReason reason) { __builtin_trap() /* STUB: not implemented */; }
 
-  Length ReleasePages(Length k, PageReleaseReason reason) {
-    PageHeapSpinLockHolder l;
-    return allocator_->ReleaseAtLeastNPages(k, reason);
-  }
-
-  void TreatHugepageTrackers(EnableCollapse enable_collapse) {
-    allocator_->TreatHugepageTrackers(enable_collapse);
-  }
+  void TreatHugepageTrackers(EnableCollapse enable_collapse) { __builtin_trap() /* STUB: not implemented */; }
 
   Length ReleaseAtLeastNPagesBreakingHugepages(Length n,
-                                               PageReleaseReason reason) {
-    PageHeapSpinLockHolder l;
-    return allocator_->ReleaseAtLeastNPagesBreakingHugepages(n, reason);
-  }
+                                               PageReleaseReason reason) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool UseHugeRegionMoreOften() {
-    PageHeapSpinLockHolder l;
-    return allocator_->region().UseHugeRegionMoreOften();
-  }
+  bool UseHugeRegionMoreOften() { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string Print() {
-    return PrintToString(1 << 20, [&](Printer& p) {
-      PageFlags pageflags;
-      allocator_->Print(p, pageflags);
-    });
-  }
+  std::string Print() { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string PrintInPbtxt() {
-    return PrintToString(1 << 20, [&](PbtxtRegion& region) {
-      PageFlags pageflags;
-      allocator_->PrintInPbtxt(region, pageflags);
-    });
-  }
+  std::string PrintInPbtxt() { __builtin_trap() /* STUB: not implemented */; }
 
   // TODO(b/242550501):  Replace this with one templated with a different
   // forwarder, as to facilitate mocks.
@@ -1316,77 +1143,20 @@ struct MemoryBytes {
 
 int64_t pagesize = GetPageSize();
 
-static size_t BytesInCore(void* p, size_t len) {
-  static const size_t kBufSize = 1024;
-  unsigned char buf[kBufSize];
-  const size_t kChunk = pagesize * kBufSize;
-  size_t resident = 0;
-  while (len > 0) {
-    // We call mincore in bounded size chunks (though typically one
-    // chunk will cover an entire request.)
-    const size_t chunk_len = std::min(kChunk, len);
-    TC_CHECK_EQ(0, mincore(p, chunk_len, buf), "errno=%d", errno);
-    const size_t lim = chunk_len / pagesize;
-    for (size_t i = 0; i < lim; ++i) {
-      if (buf[i] & 1) resident += pagesize;
-    }
-    len -= chunk_len;
-    p = static_cast<char*>(p) + chunk_len;
-  }
-
-  return resident;
-}
+static size_t BytesInCore(void* p, size_t len) { __builtin_trap() /* STUB: not implemented */; }
 
 // Is any page of this hugepage resident?
-bool HugePageResident(HugePage p) {
-  return BytesInCore(p.start_addr(), kHugePageSize) > 0;
-}
+bool HugePageResident(HugePage p) { __builtin_trap() /* STUB: not implemented */; }
 
-void Touch(PageId p) {
-  // a tcmalloc-page may contain more than an actual kernel page
-  volatile char* base = reinterpret_cast<char*>(p.start_addr());
-  static size_t kActualPages = std::max<size_t>(kPageSize / pagesize, 1);
-  for (int i = 0; i < kActualPages; ++i) {
-    base[i * pagesize] = 1;
-  }
-}
+void Touch(PageId p) { __builtin_trap() /* STUB: not implemented */; }
 
 // Fault an entire hugepage, as if THP chose to do so on an entirely
 // empty hugepage. (In real life, this will usually, but not always,
 // happen: we make sure it does so our accounting is accurate.)
-void Touch(HugePage hp) {
-  PageId p = hp.first_page();
-  const PageId lim = p + kPagesPerHugePage;
-  while (p < lim) {
-    Touch(p);
-    ++p;
-  }
-}
+void Touch(HugePage hp) { __builtin_trap() /* STUB: not implemented */; }
 
 // Fault in memory across a span (SystemBack doesn't always do this.)
-void TouchTHP(Span* s) {
-  PageId p = s->first_page();
-  PageId lim = s->last_page();
-  HugePage last = HugePageContaining(nullptr);
-  while (p <= lim) {
-    HugePage hp = HugePageContaining(p);
-    // Suppose that we are touching a hugepage for the first time (it
-    // is entirely non-resident.) The page fault we take will usually
-    // be promoted to a full transparent hugepage, and our accounting
-    // assumes this is true.  But we can't actually guarantee that
-    // (the kernel won't wait if memory is too fragmented.)  Do it ourselves
-    // by hand, to ensure our mincore() calculations return the right answers.
-    if (hp != last && !HugePageResident(hp)) {
-      last = hp;
-      Touch(hp);
-    }
-
-    // Regardless of whether we've optimistically faulted in a
-    // hugepage, we also touch each page in the span.
-    Touch(p);
-    ++p;
-  }
-}
+void TouchTHP(Span* s) { __builtin_trap() /* STUB: not implemented */; }
 
 // Similar to above but much more careful about touching memory / mallocing
 // and without the validation
@@ -1396,32 +1166,10 @@ class StatTest : public testing::Test {
 
   class Forwarder : public huge_page_allocator_internal::StaticForwarder {
    public:
-    MemoryBytes Memory() {
-      MemoryBytes b = {0, 0};
-      for (int i = 0; i < n_; ++i) {
-        void* p = allocs_[i].first;
-        size_t len = allocs_[i].second;
-        b.virt += len;
-        b.phys += BytesInCore(p, len);
-      }
-
-      return b;
-    }
+    MemoryBytes Memory() { __builtin_trap() /* STUB: not implemented */; }
 
     // Provide hooked versions of AllocatePages
-    AddressRange AllocatePages(size_t bytes, size_t align, MemoryTag tag) {
-      auto& underlying = *static_cast<StaticForwarder*>(this);
-      auto range = underlying.AllocatePages(bytes, align, tag);
-
-      // we only support so many allocations here for simplicity
-      TC_CHECK_LT(n_, kNumAllocs);
-      if (tag != MemoryTag::kMetadata) {
-        allocs_[n_] = {range.ptr, range.bytes};
-        n_++;
-      }
-
-      return range;
-    }
+    AddressRange AllocatePages(size_t bytes, size_t align, MemoryTag tag) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     static constexpr size_t kNumAllocs = 1000;
@@ -1433,98 +1181,24 @@ class StatTest : public testing::Test {
       huge_page_allocator_internal::HugePageAwareAllocator<Forwarder>;
 
   // Carefully get memory usage without touching anything.
-  MemoryBytes GetSystemBytes() { return alloc_->forwarder().Memory(); }
+  MemoryBytes GetSystemBytes() { __builtin_trap() /* STUB: not implemented */; }
 
   // This is essentially a test case set up, but run manually -
   // we can't guarantee gunit won't malloc between.
-  void PrepTest() {
-    memset(buf_, 0, sizeof(buf_));
-    alloc_ = new (buf_)
-        HookedAllocator(HugePageAwareAllocatorOptions{MemoryTag::kNormal});
-  }
+  void PrepTest() { __builtin_trap() /* STUB: not implemented */; }
 
   ~StatTest() override = default;
 
-  BackingStats Stats() {
-    PageHeapSpinLockHolder l;
-    BackingStats stats = alloc_->stats();
-    return stats;
-  }
+  BackingStats Stats() { __builtin_trap() /* STUB: not implemented */; }
 
   // Use bigger allocs here to ensure growth:
-  Length RandomAllocSize(absl::BitGenRef rng) {
-    // Since we touch all of the pages, try to avoid OOM'ing by limiting the
-    // number of big allocations.
-    const Length kMaxBigAllocs = Length(4096);
+  Length RandomAllocSize(absl::BitGenRef rng) { __builtin_trap() /* STUB: not implemented */; }
 
-    if (big_allocs_ < kMaxBigAllocs && absl::Bernoulli(rng, 1.0 / 50)) {
-      auto n =
-          Length(1024 * (1 + absl::LogUniform<int32_t>(rng, 0, (1 << 9) - 1)));
-      n += Length(absl::Uniform<int32_t>(rng, 0, 1024));
-      big_allocs_ += n;
-      return n;
-    }
-    return Length(1 + absl::LogUniform<int32_t>(rng, 0, (1 << 10) - 1));
-  }
+  Span* Alloc(Length n, SpanAllocInfo span_info) { __builtin_trap() /* STUB: not implemented */; }
 
-  Span* Alloc(Length n, SpanAllocInfo span_info) {
-    Span* span = alloc_->New(n, span_info);
-    TouchTHP(span);
-    TC_CHECK_LE(n, span->num_pages());
-    n = span->num_pages();
-    if (n > longest_) longest_ = n;
-    total_ += n;
-    if (total_ > peak_) peak_ = total_;
-    return span;
-  }
+  void Free(Span* s, SpanAllocInfo span_info) { __builtin_trap() /* STUB: not implemented */; }
 
-  void Free(Span* s, SpanAllocInfo span_info) {
-    Length n = s->num_pages();
-    total_ -= n;
-#ifdef TCMALLOC_INTERNAL_LEGACY_LOCKING
-    PageHeapSpinLockHolder l;
-    alloc_->Delete(s, span_info);
-#else
-    PageAllocatorInterface::AllocationState a{
-        Range(s->first_page(), s->num_pages()),
-        s->donated(),
-    };
-    alloc_->forwarder().DeleteSpan(s);
-    PageHeapSpinLockHolder l;
-    alloc_->Delete(a, span_info);
-#endif  // TCMALLOC_INTERNAL_LEGACY_LOCKING
-  }
-
-  void CheckStats() {
-    MemoryBytes here = GetSystemBytes();
-    BackingStats stats = Stats();
-    SmallSpanStats small;
-    LargeSpanStats large;
-    {
-      PageHeapSpinLockHolder l;
-      alloc_->GetSmallSpanStats(&small);
-      alloc_->GetLargeSpanStats(&large);
-    }
-
-    size_t span_stats_free_bytes = 0, span_stats_released_bytes = 0;
-    for (auto i = Length(0); i < kMaxPages; ++i) {
-      span_stats_free_bytes += i.in_bytes() * small.normal_length[i.raw_num()];
-      span_stats_released_bytes +=
-          i.in_bytes() * small.returned_length[i.raw_num()];
-    }
-    span_stats_free_bytes += large.normal_pages.in_bytes();
-    span_stats_released_bytes += large.returned_pages.in_bytes();
-
-    const size_t alloced_bytes = total_.in_bytes();
-    ASSERT_EQ(here.virt, stats.system_bytes);
-    const size_t actual_unmapped = here.virt - here.phys;
-    ASSERT_EQ(actual_unmapped, stats.unmapped_bytes);
-    ASSERT_EQ(here.phys, stats.free_bytes + alloced_bytes);
-    ASSERT_EQ(alloced_bytes,
-              stats.system_bytes - stats.free_bytes - stats.unmapped_bytes);
-    ASSERT_EQ(stats.free_bytes, span_stats_free_bytes);
-    ASSERT_EQ(stats.unmapped_bytes, span_stats_released_bytes);
-  }
+  void CheckStats() { __builtin_trap() /* STUB: not implemented */; }
 
   char buf_[sizeof(HookedAllocator)];
   HookedAllocator* alloc_;
@@ -1769,7 +1443,7 @@ using FakeHugePageAwareAllocator =
         huge_page_allocator_internal::FakeStaticForwarder>;
 struct SpanDeleter {
   explicit SpanDeleter(FakeHugePageAwareAllocator* absl_nonnull allocator)
-      : allocator(*allocator) {}
+      : allocator(*allocator) { __builtin_trap() /* STUB: not implemented */; }
 
   void operator()(Span* s) ABSL_LOCKS_EXCLUDED(pageheap_lock) {
 #ifdef TCMALLOC_INTERNAL_LEGACY_LOCKING
@@ -1795,42 +1469,11 @@ using SpanUniquePtr = std::unique_ptr<Span, SpanDeleter>;
 
 class GetReleaseStatsTest : public testing::Test {
  public:
-  void SetUp() override {
-    // Use SetUp instead of a constructor so that we can make assertions.
-    if (previous_factory_ != nullptr) {
-      MallocExtension::SetRegionFactory(&factory_);
-    }
+  void SetUp() override { __builtin_trap() /* STUB: not implemented */; }
 
-    allocator_ = new (allocator_storage_.data())
-        FakeHugePageAwareAllocator({.tag = MemoryTag::kNormal});
+  ~GetReleaseStatsTest() override { __builtin_trap() /* STUB: not implemented */; };
 
-    allocator_->forwarder().set_hpaa_subrelease(/*value=*/false);
-    allocator_->forwarder().set_huge_region_demand_based_release(
-        /*value=*/false);
-    allocator_->forwarder().set_filler_skip_subrelease_short_interval(
-        absl::ZeroDuration());
-    allocator_->forwarder().set_filler_skip_subrelease_long_interval(
-        absl::ZeroDuration());
-
-    ASSERT_EQ(ReleaseAtLeastNPagesBreakingHugepages(
-                  kMaxLength,
-                  /*reason=*/PageReleaseReason::kReleaseMemoryToSystem),
-              Length(0));
-
-    ASSERT_EQ(GetReleaseStats(), PageReleaseStats{});
-  }
-
-  ~GetReleaseStatsTest() override {
-    ReleaseAtLeastNPagesBreakingHugepages(
-        Length(std::numeric_limits<size_t>::max()),
-        /*reason=*/PageReleaseReason::kReleaseMemoryToSystem);
-
-    if (previous_factory_ != nullptr) {
-      MallocExtension::SetRegionFactory(previous_factory_);
-    }
-  };
-
-  FakeHugePageAwareAllocator& allocator() { return *allocator_; }
+  FakeHugePageAwareAllocator& allocator() { __builtin_trap() /* STUB: not implemented */; }
 
   PageReleaseStats GetReleaseStats() ABSL_LOCKS_EXCLUDED(pageheap_lock) {
     const PageHeapSpinLockHolder l;

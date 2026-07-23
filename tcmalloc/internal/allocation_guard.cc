@@ -18,11 +18,5 @@
 #include "tcmalloc/internal/config.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc::tcmalloc_internal {
-
-#ifndef NDEBUG
-ABSL_CONST_INIT thread_local int AllocationGuard::disallowed_ = 0;
-#endif
-
-}  // namespace tcmalloc::tcmalloc_internal
+namespace tcmalloc::tcmalloc_internal { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc::tcmalloc_internal
 GOOGLE_MALLOC_SECTION_END

@@ -50,38 +50,7 @@ extern "C" char** environ;
 // This is a specialized version of thread_safe_getenv that overrides the weak
 // implementation in google3/tcmalloc/internal/environment.cc.  It
 // records the requested environment variable names for introspection.
-const char* thread_safe_getenv(const char* env_var) {
-  int var_len = strlen(env_var);
-
-  char** envv = environ;
-  if (!envv) {
-    return nullptr;
-  }
-
-  {
-    absl::base_internal::SpinLockHolder l(envlock);
-
-    int index;
-    for (index = 0; index < envcount; index++) {
-      if (strncmp(envnames[index], env_var, var_len) == 0) {
-        break;
-      }
-    }
-
-    if (index == envcount) {
-      TC_CHECK_LT(index, envnames.size());
-      // Not found, insert.
-      strncpy(envnames[index], env_var, sizeof(envnames[0]));
-      ++envcount;
-    }
-  }
-
-  for (; *envv != nullptr; envv++)
-    if (strncmp(*envv, env_var, var_len) == 0 && (*envv)[var_len] == '=')
-      return *envv + var_len + 1;  // skip over the '='
-
-  return nullptr;
-}
+const char* thread_safe_getenv(const char* env_var) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace tcmalloc_internal
 

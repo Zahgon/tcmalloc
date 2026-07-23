@@ -281,10 +281,7 @@ TEST(HeapProfilingTest, AllocateWhileIterating) {
   }
 }
 
-LowLevelAlloc::Arena* arena() {
-  static auto* arena = LowLevelAlloc::NewArena(0);
-  return arena;
-}
+LowLevelAlloc::Arena* arena() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 class TestAllocator {
@@ -292,14 +289,11 @@ class TestAllocator {
   using value_type = T;
   TestAllocator() = default;
   template <typename U>
-  TestAllocator(TestAllocator<U>) {}  // NOLINT
+  TestAllocator(TestAllocator<U>) { __builtin_trap() /* STUB: not implemented */; }  // NOLINT
 
-  static T* allocate(size_t size) {
-    return reinterpret_cast<T*>(
-        LowLevelAlloc::AllocWithArena(size * sizeof(T), arena()));
-  }
+  static T* allocate(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void deallocate(T* ptr, size_t size) { LowLevelAlloc::Free(ptr); }
+  static void deallocate(T* ptr, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 using AllocHandle = MallocHook::AllocHandle;
@@ -311,33 +305,15 @@ using AllocHandles =
 
 class HeapAllocHandleTest : public ::testing::TestWithParam<int64_t> {
  public:
-  HeapAllocHandleTest() {
-    alloc_handles_ = new AllocHandles;
-    ABSL_CHECK(
-        MallocHook::AddSampledNewHook(&HeapAllocHandleTest::MemoryAllocated));
-    ABSL_CHECK(MallocHook::AddSampledDeleteHook(
-        &HeapAllocHandleTest::MemoryDeallocated));
-  }
+  HeapAllocHandleTest() { __builtin_trap() /* STUB: not implemented */; }
 
-  ~HeapAllocHandleTest() override {
-    ABSL_CHECK(MallocHook::RemoveSampledNewHook(
-        &HeapAllocHandleTest::MemoryAllocated));
-    ABSL_CHECK(MallocHook::RemoveSampledDeleteHook(
-        &HeapAllocHandleTest::MemoryDeallocated));
-    delete alloc_handles_;
-  }
+  ~HeapAllocHandleTest() override { __builtin_trap() /* STUB: not implemented */; }
 
-  static void MemoryAllocated(const MallocHook::SampledAlloc& sampled_alloc) {
-    absl::base_internal::SpinLockHolder h(lock_);
-    alloc_handles_->insert(sampled_alloc.handle);
-  }
+  static void MemoryAllocated(const MallocHook::SampledAlloc& sampled_alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   static void MemoryDeallocated(
       const
-      MallocHook::SampledAlloc& sampled_alloc) {
-    absl::base_internal::SpinLockHolder h(lock_);
-    alloc_handles_->erase(sampled_alloc.handle);
-  }
+      MallocHook::SampledAlloc& sampled_alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   static absl::base_internal::SpinLock lock_;
   static AllocHandles* alloc_handles_ ABSL_PT_GUARDED_BY(lock_);

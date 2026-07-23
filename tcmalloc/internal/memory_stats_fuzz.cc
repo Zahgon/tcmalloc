@@ -26,33 +26,7 @@
 namespace tcmalloc::tcmalloc_internal {
 namespace {
 
-void ParseInput(absl::string_view s) {
-  const char* data = s.data();
-  size_t size = s.size();
-
-  MemoryStats stats;
-  bool r = GetMemoryStatsFromCallback(stats,
-                                      [&](char* buf, size_t count) -> ssize_t {
-                                        size_t to_read = std::min(size, count);
-                                        if (to_read > 0) {
-                                          memcpy(buf, data, to_read);
-                                          data += to_read;
-                                          size -= to_read;
-                                        }
-                                        return to_read;
-                                      });
-  if (!r) {
-    return;
-  }
-
-  // Validate the results in the fuzztest to ensure we can read all of the
-  // fields without UB or MSan poison, even if they contain arbitrary fuzzed
-  // values.
-  std::string formatted =
-      absl::StrCat(stats.vss, "-", stats.rss, "-", stats.shared, "-",
-                   stats.code, "-", stats.data);
-  EXPECT_GT(formatted.size(), 0);
-}
+void ParseInput(absl::string_view s) { __builtin_trap() /* STUB: not implemented */; }
 
 FUZZ_TEST(MemoryStatsTest, ParseInput);
 

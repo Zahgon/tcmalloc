@@ -20,45 +20,7 @@
 #if !TCMALLOC_PERCPU_RSEQ_SUPPORTED_PLATFORM
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
-namespace subtle {
-namespace percpu {
-
-static void Unsupported() {
-  TC_BUG("RSEQ function called on unsupported platform.");
-}
-
-int TcmallocSlab_Internal_PerCpuCmpxchg64(int target_cpu, intptr_t* p,
-                                          intptr_t old_val, intptr_t new_val,
-                                          size_t virtual_cpu_id_offset) {
-  Unsupported();
-  return -1;
-}
-
-size_t TcmallocSlab_Internal_PushBatch(size_t size_class, void** batch,
-                                       size_t len, uintptr_t slabs_and_shift,
-                                       size_t virtual_cpu_id_offset) {
-  Unsupported();
-  return 0;
-}
-
-size_t TcmallocSlab_Internal_PopBatch(size_t size_class, void** batch,
-                                      size_t len, uintptr_t slabs_and_shift,
-                                      size_t virtual_cpu_id_offset) {
-  Unsupported();
-  return 0;
-}
-
-int PerCpuReadCycleCounter(int64_t* cycles) {
-  Unsupported();
-  return -1;
-}
-
-}  // namespace percpu
-}  // namespace subtle
-}  // namespace tcmalloc_internal
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 GOOGLE_MALLOC_SECTION_END
 
 #endif  // !TCMALLOC_PERCPU_RSEQ_SUPPORTED_PLATFORM

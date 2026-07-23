@@ -56,19 +56,9 @@ static bool simple_region_alloc_invoked = false;
 class SimpleRegion : public AddressRegion {
  public:
   SimpleRegion(uintptr_t start, size_t size)
-      : start_(start), free_size_(size) {}
+      : start_(start), free_size_(size) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<void*, size_t> Alloc(size_t size, size_t alignment) override {
-    simple_region_alloc_invoked = true;
-    uintptr_t result = (start_ + free_size_ - size) & ~(alignment - 1);
-    if (result < start_ || result >= start_ + free_size_) return {nullptr, 0};
-    size_t actual_size = start_ + free_size_ - result;
-    free_size_ -= actual_size;
-    void* ptr = reinterpret_cast<void*>(result);
-    int err = mprotect(ptr, actual_size, PROT_READ | PROT_WRITE);
-    TC_CHECK_EQ(err, 0);
-    return {ptr, actual_size};
-  }
+  std::pair<void*, size_t> Alloc(size_t size, size_t alignment) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   uintptr_t start_;
@@ -79,37 +69,13 @@ class SimpleRegionFactory : public AddressRegionFactory {
  public:
   constexpr SimpleRegionFactory() = default;
 
-  AddressRegion* Create(void* start, size_t size, UsageHint hint) override {
-    void* region_space = MallocInternal(sizeof(SimpleRegion));
-    TC_CHECK_NE(region_space, nullptr);
-    usage_hint_ = hint;
-    return new (region_space)
-        SimpleRegion(reinterpret_cast<uintptr_t>(start), size);
-  }
+  AddressRegion* Create(void* start, size_t size, UsageHint hint) override { __builtin_trap() /* STUB: not implemented */; }
 
   // Used to verify that the correct usage hint was passed to Create().
   std::optional<UsageHint> usage_hint_;
 };
 
-absl::string_view hintToString(AddressRegionFactory::UsageHint usage_hint) {
-  using UsageHint = AddressRegionFactory::UsageHint;
-  switch (usage_hint) {
-    case UsageHint::kNormal:
-      return "kNormal";
-    case UsageHint::kInfrequentAllocation:
-      return "kInfrequentAllocation";
-    case UsageHint::kMetadata:
-      return "kMetadata";
-    case UsageHint::kInfrequentAccess:
-      return "kInfrequentAccess";
-    case UsageHint::kNormalNumaAwareS0:
-      return "kNormalNumaAwareS0";
-    case UsageHint::kNormalNumaAwareS1:
-      return "kNormalNumaAware";
-    default:
-      return "unknown";
-  }
-}
+absl::string_view hintToString(AddressRegionFactory::UsageHint usage_hint) { __builtin_trap() /* STUB: not implemented */; }
 
 TCMALLOC_ATTRIBUTE_NO_DESTROY ABSL_CONST_INIT SimpleRegionFactory f;
 

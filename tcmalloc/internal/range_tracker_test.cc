@@ -36,60 +36,22 @@ using testing::Pair;
 class BitmapTest : public testing::Test {
  protected:
   template <size_t N>
-  std::vector<size_t> FindSetResults(const Bitmap<N>& map) {
-    return FindResults<N, true>(map);
-  }
+  std::vector<size_t> FindSetResults(const Bitmap<N>& map) { __builtin_trap() /* STUB: not implemented */; }
 
   template <size_t N>
-  std::vector<size_t> FindClearResults(const Bitmap<N>& map) {
-    return FindResults<N, false>(map);
-  }
+  std::vector<size_t> FindClearResults(const Bitmap<N>& map) { __builtin_trap() /* STUB: not implemented */; }
 
   template <size_t N, bool Value>
-  std::vector<size_t> FindResults(const Bitmap<N>& map) {
-    std::vector<size_t> results;
-    ssize_t last = -1;
-    for (size_t i = 0; i < N; ++i) {
-      ssize_t j = Value ? map.FindSet(i) : map.FindClear(i);
-      EXPECT_LE(last, j) << i;
-      EXPECT_LE(i, j) << i;
-      EXPECT_GE(N, j) << i;
-      if (last != j) {
-        results.push_back(j);
-        last = j;
-      }
-    }
-
-    return results;
-  }
+  std::vector<size_t> FindResults(const Bitmap<N>& map) { __builtin_trap() /* STUB: not implemented */; }
 
   template <size_t N>
-  std::vector<size_t> FindSetResultsBackwards(const Bitmap<N>& map) {
-    return FindResultsBackwards<N, true>(map);
-  }
+  std::vector<size_t> FindSetResultsBackwards(const Bitmap<N>& map) { __builtin_trap() /* STUB: not implemented */; }
 
   template <size_t N>
-  std::vector<size_t> FindClearResultsBackwards(const Bitmap<N>& map) {
-    return FindResultsBackwards<N, false>(map);
-  }
+  std::vector<size_t> FindClearResultsBackwards(const Bitmap<N>& map) { __builtin_trap() /* STUB: not implemented */; }
 
   template <size_t N, bool Value>
-  std::vector<size_t> FindResultsBackwards(const Bitmap<N>& map) {
-    std::vector<size_t> results;
-    ssize_t last = N;
-    for (ssize_t i = N - 1; i >= 0; --i) {
-      ssize_t j = Value ? map.FindSetBackwards(i) : map.FindClearBackwards(i);
-      EXPECT_GE(last, j) << i;
-      EXPECT_GE(i, j) << i;
-      EXPECT_LE(-1, j) << i;
-      if (last != j) {
-        results.push_back(j);
-        last = j;
-      }
-    }
-
-    return results;
-  }
+  std::vector<size_t> FindResultsBackwards(const Bitmap<N>& map) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST_F(BitmapTest, GetBitEmpty) {
@@ -316,15 +278,7 @@ TEST_F(BitmapTest, PopBatch) {
 
 class RangeTrackerTest : public ::testing::Test {
  protected:
-  std::vector<std::pair<size_t, size_t>> FreeRanges() {
-    std::vector<std::pair<size_t, size_t>> ret;
-    size_t index = 0, len;
-    while (range_.NextFreeRange(index, &index, &len)) {
-      ret.push_back({index, len});
-      index += len;
-    }
-    return ret;
-  }
+  std::vector<std::pair<size_t, size_t>> FreeRanges() { __builtin_trap() /* STUB: not implemented */; }
   static constexpr size_t kBits = 1017;
   RangeTracker<kBits> range_;
 };

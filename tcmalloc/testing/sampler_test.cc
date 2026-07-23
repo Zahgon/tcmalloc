@@ -33,7 +33,7 @@ namespace tcmalloc_internal {
 
 class SamplerTest {
  public:
-  static void Init(Sampler* s, uint64_t seed) { s->Init(seed); }
+  static void Init(Sampler* s, uint64_t seed) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace {
@@ -55,46 +55,13 @@ TEST(Sampler, TestGetSamplePeriod) {
 }
 
 void TestSampleAndersonDarling(int sample_period,
-                               std::vector<uint64_t>* sample) {
-  // First sort them...
-  std::sort(sample->begin(), sample->end());
-  int n = sample->size();
-  std::vector<double> random_sample(n);
-  // Convert them to uniform random numbers
-  // by applying the geometric CDF
-  for (int i = 0; i < n; i++) {
-    random_sample[i] =
-        1 - exp(-static_cast<double>((*sample)[i]) / sample_period);
-  }
-  // Now compute the Anderson-Darling statistic
-  double geom_ad_pvalue = AndersonDarlingTest(random_sample);
-  EXPECT_GT(std::min(geom_ad_pvalue, 1 - geom_ad_pvalue), 0.0001)
-      << "PickNextSamplingPoint does not produce good "
-         "geometric/exponential random numbers "
-         "n = "
-      << n << " p = " << geom_ad_pvalue;
-}
+                               std::vector<uint64_t>* sample) { __builtin_trap() /* STUB: not implemented */; }
 
 // Tests that PickNextSamplingPoint generates
 // geometrically distributed random numbers.
 // First converts to uniforms then applied the
 // Anderson-Darling test for uniformity.
-void TestPickNextSample(int n) {
-  Sampler sampler;
-  SamplerTest::Init(&sampler, 1);
-  std::vector<uint64_t> int_random_sample(n);
-  int sample_period = sampler.GetSampleInterval();
-  int ones_count = 0;
-  for (int i = 0; i < n; i++) {
-    int_random_sample[i] = sampler.PickNextSamplingPoint();
-    EXPECT_GE(int_random_sample[i], 1);
-    if (int_random_sample[i] == 1) {
-      ones_count += 1;
-    }
-    EXPECT_LT(ones_count, 4) << " out of " << i << " samples.";
-  }
-  TestSampleAndersonDarling(sample_period, &int_random_sample);
-}
+void TestPickNextSample(int n) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(Sampler, TestPickNextSample_MultipleValues) {
   TestPickNextSample(10);  // Make sure the first few are good (enough)
@@ -106,12 +73,7 @@ TEST(Sampler, TestPickNextSample_MultipleValues) {
 // Further tests
 
 double StandardDeviationsErrorInSample(int total_samples, int picked_samples,
-                                       int alloc_size, int sampling_interval) {
-  double p = 1 - exp(-(static_cast<double>(alloc_size) / sampling_interval));
-  double expected_samples = total_samples * p;
-  double sd = pow(p * (1 - p) * total_samples, 0.5);
-  return ((picked_samples - expected_samples) / sd);
-}
+                                       int alloc_size, int sampling_interval) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(Sampler, LargeAndSmallAllocs_CombinedTest) {
   Sampler sampler;
@@ -142,15 +104,7 @@ TEST(Sampler, LargeAndSmallAllocs_CombinedTest) {
 }
 
 template <typename Body>
-void DoCheckMean(size_t mean, int num_samples, Body next_sampling_point) {
-  size_t total = 0;
-  for (int i = 0; i < num_samples; i++) {
-    total += next_sampling_point();
-  }
-  double empirical_mean = total / static_cast<double>(num_samples);
-  double expected_sd = mean / pow(num_samples * 1.0, 0.5);
-  EXPECT_LT(fabs(mean - empirical_mean), expected_sd * kSigmas);
-}
+void DoCheckMean(size_t mean, int num_samples, Body next_sampling_point) { __builtin_trap() /* STUB: not implemented */; }
 
 // Tests whether the mean is about right over 1000 samples
 TEST(Sampler, IsMeanRight) {

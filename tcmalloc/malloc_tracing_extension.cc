@@ -27,15 +27,7 @@
 namespace tcmalloc {
 namespace malloc_tracing_extension {
 
-absl::StatusOr<AllocatedAddressRanges> GetAllocatedAddressRanges() {
-#if ABSL_HAVE_ATTRIBUTE_WEAK && !defined(__APPLE__) && !defined(__EMSCRIPTEN__)
-  if (&MallocTracingExtension_Internal_GetAllocatedAddressRanges != nullptr) {
-    return MallocTracingExtension_Internal_GetAllocatedAddressRanges();
-  }
-#endif
-  return absl::UnimplementedError(
-      "malloc_tracing_extension routines not exported by the current malloc.");
-}
+absl::StatusOr<AllocatedAddressRanges> GetAllocatedAddressRanges() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace malloc_tracing_extension
 }  // namespace tcmalloc

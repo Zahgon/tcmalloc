@@ -34,26 +34,24 @@ namespace {
 class TimeSeriesTrackerTest : public testing::Test {
  public:
   struct TestEntry {
-    static TestEntry Nil() { return TestEntry(); }
+    static TestEntry Nil() { __builtin_trap() /* STUB: not implemented */; }
 
-    void Report(int n) { values_.push_back(n); }
+    void Report(int n) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool empty() const { return values_.empty(); }
+    bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
     std::vector<int> values_;
   };
 
  protected:
-  void Advance(absl::Duration d) {
-    clock_ += absl::ToDoubleSeconds(d) * GetFakeClockFrequency();
-  }
+  void Advance(absl::Duration d) { __builtin_trap() /* STUB: not implemented */; }
 
   // Covers a minimum 2-second window on a 8 slots time series.
   static constexpr absl::Duration kEpochLength = absl::Milliseconds(250);
   static constexpr size_t kSlots = 8;
   // Helper struct whose sole purpose is to call ResetClock() upon construction.
   struct ClockResetter {
-    ClockResetter() { ResetClock(); }
+    ClockResetter() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // This ensures ResetClock() is called before the tracker_ inits, so it has
@@ -63,13 +61,11 @@ class TimeSeriesTrackerTest : public testing::Test {
       Clock{.now = FakeClock, .freq = GetFakeClockFrequency}, kEpochLength};
 
  private:
-  static int64_t FakeClock() { return clock_; }
+  static int64_t FakeClock() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void ResetClock() { clock_ = 0; }
+  static void ResetClock() { __builtin_trap() /* STUB: not implemented */; }
 
-  static double GetFakeClockFrequency() {
-    return absl::ToDoubleNanoseconds(absl::Seconds(2));
-  }
+  static double GetFakeClockFrequency() { __builtin_trap() /* STUB: not implemented */; }
 
   static int64_t clock_;
 };

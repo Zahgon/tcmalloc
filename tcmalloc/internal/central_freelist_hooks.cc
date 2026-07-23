@@ -30,37 +30,5 @@ TCMalloc_CentralFreeList_InitAtFirstRemoveRange_Tracing();
 }
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
-
-namespace {
-
-void InitialRemoveRangeHook(size_t size_class, absl::Span<void*> batch);
-
-void RemoveInitialHooksAndCallInitializers() {
-  TC_CHECK(central_freelist_remove_range_hooks.Remove(&InitialRemoveRangeHook));
-  if (TCMalloc_CentralFreeList_InitAtFirstRemoveRange_Tracing != nullptr) {
-    TCMalloc_CentralFreeList_InitAtFirstRemoveRange_Tracing();
-  }
-}
-
-void InitialRemoveRangeHook(size_t size_class, absl::Span<void*> batch) {
-  ABSL_CONST_INIT static absl::once_flag once;
-  absl::base_internal::LowLevelCallOnce(&once,
-                                        RemoveInitialHooksAndCallInitializers);
-
-  if (ABSL_PREDICT_FALSE(!central_freelist_remove_range_hooks.empty())) {
-    central_freelist_remove_range_hooks.Invoke(size_class, batch);
-  }
-}
-
-}  // namespace
-
-ABSL_CONST_INIT HookList<CentralFreelistInsertRangeHook>
-    central_freelist_insert_range_hooks;
-ABSL_CONST_INIT HookList<CentralFreelistRemoveRangeHook>
-    central_freelist_remove_range_hooks{&InitialRemoveRangeHook};
-
-}  // namespace tcmalloc_internal
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 GOOGLE_MALLOC_SECTION_END

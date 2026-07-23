@@ -46,17 +46,5 @@
 #include "tcmalloc/thread_cache.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc::tcmalloc_internal {
-
-std::unique_ptr<const ProfileBase> DumpHeapProfile(Static& state) {
-  auto profile = std::make_unique<StackTraceTable>(ProfileType::kHeap);
-  profile->SetStartTime(absl::Now());
-  state.sampled_allocation_recorder().Iterate(
-      [&](const SampledAllocation& sampled_allocation) {
-        profile->AddTrace(1.0, sampled_allocation.sampled_stack);
-      });
-  return profile;
-}
-
-}  // namespace tcmalloc::tcmalloc_internal
+namespace tcmalloc::tcmalloc_internal { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc::tcmalloc_internal
 GOOGLE_MALLOC_SECTION_END

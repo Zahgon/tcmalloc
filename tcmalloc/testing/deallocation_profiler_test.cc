@@ -41,14 +41,7 @@ namespace {
 
 // If one of the checkers is enabled, stubs are not linked in and the
 // following tests will all fail.
-static bool CheckerIsActive() {
-#if defined(ADDRESS_SANITIZER) || defined(THREAD_SANITIZER) || \
-    defined(MEMORY_SANITIZER)
-  return true;
-#else
-  return false;
-#endif
-}
+static bool CheckerIsActive() { __builtin_trap() /* STUB: not implemented */; }
 
 struct AllocatorArgs {
   std::vector<void*>* arr;
@@ -60,36 +53,15 @@ struct AllocatorArgs {
 };
 
 ABSL_ATTRIBUTE_NOINLINE ABSL_ATTRIBUTE_NO_TAIL_CALL void AllocateBaseCase(
-    size_t offset, const AllocatorArgs& args) {
-  size_t alloc_objects = args.m_dealloc_funcs * args.block_objects;
-  for (size_t i = offset; i < offset + alloc_objects; ++i) {
-    (*args.arr)[i] = operator new(args.req_size, args.req_alignment);
-  }
-}
+    size_t offset, const AllocatorArgs& args) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_NOINLINE ABSL_ATTRIBUTE_NO_TAIL_CALL void AllocateRecursive(
-    size_t offset, size_t recursion_depth, const AllocatorArgs& args) {
-  if (recursion_depth == 0) {
-    AllocateBaseCase(offset, args);
-  } else {
-    AllocateRecursive(offset, recursion_depth - 1, args);
-  }
-}
+    size_t offset, size_t recursion_depth, const AllocatorArgs& args) { __builtin_trap() /* STUB: not implemented */; }
 ABSL_ATTRIBUTE_NOINLINE ABSL_ATTRIBUTE_NO_TAIL_CALL void DeallocBaseCase(
-    size_t offset, const AllocatorArgs& args) {
-  for (size_t i = offset; i < offset + args.block_objects; ++i) {
-    operator delete((*args.arr)[i], args.req_alignment);
-  }
-}
+    size_t offset, const AllocatorArgs& args) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_NOINLINE ABSL_ATTRIBUTE_NO_TAIL_CALL void DeallocRecursive(
-    size_t offset, size_t recursion_depth, const AllocatorArgs& args) {
-  if (recursion_depth == 0) {
-    DeallocBaseCase(offset, args);
-  } else {
-    DeallocRecursive(offset, recursion_depth - 1, args);
-  }
-}
+    size_t offset, size_t recursion_depth, const AllocatorArgs& args) { __builtin_trap() /* STUB: not implemented */; }
 
 struct Params {
   int dealloc_bucket_counter;
@@ -99,208 +71,23 @@ struct Params {
   std::align_val_t alignment;
 };
 
-void testEntry(Params& p, const tcmalloc::Profile::Sample& e) {
-  if (e.requested_size == p.size && e.requested_alignment == p.alignment) {
-    EXPECT_LE(e.avg_lifetime, p.duration);
-    EXPECT_GE(e.avg_lifetime, p.sleep_time / 1000);
-
-    EXPECT_GE(e.stddev_lifetime, absl::ZeroDuration());
-
-    // Comparing the standard deviation only makes sense if minimum and maximum
-    // lifetime are not in the same bucket.
-    absl::Duration diff = e.max_lifetime - e.min_lifetime;
-    if (diff > absl::ZeroDuration()) {
-      EXPECT_LE(e.stddev_lifetime, diff / 2);
-    }
-
-    EXPECT_LE(e.min_lifetime, p.duration);
-    EXPECT_GE(e.min_lifetime, p.sleep_time);
-    EXPECT_LE(e.max_lifetime, p.duration);
-    EXPECT_GE(e.max_lifetime, p.sleep_time);
-    EXPECT_LE(e.min_lifetime, e.avg_lifetime);
-    EXPECT_LE(e.avg_lifetime, e.max_lifetime);
-
-    p.dealloc_bucket_counter++;
-  }
-}
+void testEntry(Params& p, const tcmalloc::Profile::Sample& e) { __builtin_trap() /* STUB: not implemented */; }
 
 class DeallocationzTest : public ::testing::Test {
  public:
 
-  void Run() {
-    if (CheckerIsActive()) {
-      LOG(INFO) << "Skipping checks due to enabled checkers";
-      return;
-    }
+  void Run() { __builtin_trap() /* STUB: not implemented */; }
 
-    size_t objects =
-        t_threads_ * n_alloc_funcs_ * m_dealloc_funcs_ * block_objects_;
-    arr_.resize(objects);
-    auto token = tcmalloc::MallocExtension::StartLifetimeProfiling();
-    int64_t start_time = absl::GetCurrentTimeNanos();
-    AllocDealloc();
-    int64_t end_time = absl::GetCurrentTimeNanos();
-    const tcmalloc::Profile profile = std::move(token).Stop();
-    ASSERT_EQ(profile.Type(), tcmalloc::ProfileType::kLifetimes);
+  void RunAlloc() { __builtin_trap() /* STUB: not implemented */; }
 
-    Params p;
-    p.dealloc_bucket_counter = 0;
-    p.duration = absl::Nanoseconds(end_time - start_time);
-    p.sleep_time = sleep_time_;
-    p.size = req_size_;
-    p.alignment = req_alignment_;
-
-    // NOTE that function testEntry(...) gets called twice in Iterate() method
-    // for deallocationz (one for allocation stack trace and one for
-    // deallocation stack trace). This is important in the following
-    // calculations.
-    profile.Iterate(
-        [&p](const tcmalloc::Profile::Sample& entry) { testEntry(p, entry); });
-
-    // for multi-threaded, t_threads must be > 2 (due to design of the test)
-    if (t_threads_ > 2) {
-      // With t_threads_ > 2, we have no context, rpc_id 0, rpc_id 1, so we'll
-      // see the full spectrum of possible context states.
-      constexpr int kContexts = 3;
-
-      // In each bucket, at least two counts are bigger than zero:
-      //    - counts[cpu:similar, thread:similar] >= 1 -> 2 testEntry() calls
-      //    - counts[cpu:similar, thread:different] >= 1 -> 2 testEntry() calls
-      // So, in total, testEntry() function gets called 4 times for each
-      // deallocationz bucket, which leads to at least 4 times increment of
-      // p.dealloc_bucket_counter. So, having n allocator functions and m
-      // deallocator functions, assuming 100% coverage, (nxm) deallocationz
-      // buckets are expected and as a result, in total, we expect the value of
-      // p.dealloc_bucket_counter to be at least 4x(nxm).
-      EXPECT_GE(p.dealloc_bucket_counter,
-                4 * n_alloc_funcs_ * m_dealloc_funcs_);
-      // In the worst case, for each deallocationz bucket, all 4 possible cases
-      // can happen (cpu:similar/different && thread:similar/different). So,
-      // expecting 8 times calling function testEntry() and as a result, 8 times
-      // of increment of the counter p.dealloc_bucket_counter for each bucket.
-      // Having n allocator and m deallocator functions, in total 8x(nxm)
-      // increment of the counter p.dealloc_bucket_counter
-      EXPECT_LE(p.dealloc_bucket_counter,
-                8 * kContexts * n_alloc_funcs_ * m_dealloc_funcs_);
-    } else {  // if (t_threads <= 2)
-      // In single-threaded case, each Bucket, at least
-      // counts[thread:similar, cpu:similar] is positive: 2 testEntry() calls.
-      // As a result, we have at least 2 times increment of
-      // p.dealloc_bucket_counter. So, having n allocator functions and m
-      // deallocator functions, assuming 100% coverage, (nxm) deallocationz
-      // buckets are expect{ed} and as a result, in total, we expect the value
-      // of p.dealloc_bucket_counter to be at least 2x(nxm).
-      EXPECT_GE(p.dealloc_bucket_counter,
-                2 * n_alloc_funcs_ * m_dealloc_funcs_);
-      // In the worst case, for each deallocationz bucket, all the following
-      // cases can happen:
-      //  - (cpu:simliar, thread: similar) --> two testEntry() function calls.
-      //  - (cpu:different, thread: similar) --> two testEntry() function calls.
-      // So, in total, in the worst case, it is possible that the function
-      // testEntry() gets called 4 times (which leads to 4 times of increment of
-      // the counter p.dealloc_bucket_counter)
-      EXPECT_LE(p.dealloc_bucket_counter,
-                16 * n_alloc_funcs_ * m_dealloc_funcs_);
-    }
-  }
-
-  void RunAlloc() {
-    size_t objects =
-        t_threads_ * n_alloc_funcs_ * m_dealloc_funcs_ * block_objects_;
-    arr_.resize(objects);
-    Allocate();
-  }
-
-  void RunDelloc() {
-    size_t objects =
-        t_threads_ * n_alloc_funcs_ * m_dealloc_funcs_ * block_objects_;
-    arr_.resize(objects);
-    Deallocate();
-  }
+  void RunDelloc() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void AllocDealloc() {
-    Allocate();
-    // For testing allocation lifetime
-    absl::SleepFor(sleep_time_);
-    Deallocate();
-  }
+  void AllocDealloc() { __builtin_trap() /* STUB: not implemented */; }
 
-  void Allocate() {
-    const AllocatorArgs args{&arr_,          req_size_,        req_alignment_,
-                             block_objects_, m_dealloc_funcs_, n_alloc_funcs_};
-    auto Run = [&args](const size_t offset, std::optional<uint64_t> rpc_id) {
-      size_t alloc_objects = args.m_dealloc_funcs * args.block_objects;
-      size_t new_offset = offset;
-      for (size_t i = 0; i < args.n_alloc_funcs; ++i) {
-        AllocateRecursive(new_offset, i, args);
-        new_offset += alloc_objects;
-      }
-    };
+  void Allocate() { __builtin_trap() /* STUB: not implemented */; }
 
-    size_t offset = 0;
-    size_t thread_objects = n_alloc_funcs_ * m_dealloc_funcs_ * block_objects_;
-    std::vector<std::thread> threads;
-    for (size_t i = 0; i < t_threads_; ++i) {
-      std::optional<uint64_t> rpc_id;
-      if (i > 0) {
-        rpc_id = i % 2;
-      }
-
-      // Keep first thread constant between allocation/deallocation
-      if (i == 0) {
-        Run(offset, rpc_id);
-      } else {
-        // Capture by value so that we don't race on params.
-        threads.emplace_back([=]() { Run(offset, rpc_id); });
-      }
-      offset += thread_objects;
-    }
-    for (auto& thread : threads) thread.join();
-  }
-
-  void Deallocate() {
-    const AllocatorArgs args{&arr_,          req_size_,        req_alignment_,
-                             block_objects_, m_dealloc_funcs_, n_alloc_funcs_};
-    auto Run = [&args](const size_t offset, std::optional<uint64_t> rpc_id) {
-      size_t new_offset = offset;
-      for (size_t i = 0; i < args.n_alloc_funcs; ++i) {
-        for (size_t j = 0; j < args.m_dealloc_funcs; ++j) {
-          DeallocRecursive(new_offset, j, args);
-          new_offset += args.block_objects;
-        }
-      }
-    };
-
-    std::vector<std::thread> threads;
-    size_t thread_objects = n_alloc_funcs_ * m_dealloc_funcs_ * block_objects_;
-    for (size_t i = 0; i < t_threads_; ++i) {
-      std::optional<uint64_t> rpc_id;
-      if (i > 0) {
-        rpc_id = i % 2;
-      }
-
-      size_t offset = 0;
-      if (i > 0) {
-        // calculating the rotated offset
-        size_t i_rotated = (i + 1) % t_threads_;
-        if (i_rotated == 0) {
-          i_rotated++;
-        }
-        offset = i_rotated * thread_objects;
-      }
-
-      // Keep first thread constant between allocation/deallocation
-      if (i == 0) {
-        Run(offset, rpc_id);
-      } else {
-        threads.emplace_back(
-            // Capture by value so that we don't race on params.
-            [=]() { Run(offset, rpc_id); });
-      }
-    }
-    for (auto& thread : threads) thread.join();
-  }
+  void Deallocate() { __builtin_trap() /* STUB: not implemented */; }
 
   std::vector<void*> arr_;
 
@@ -469,22 +256,10 @@ TEST_F(DeallocationzTest, ObserveDeallocationButNotAllocation) {
 }
 
 ABSL_ATTRIBUTE_NOINLINE ABSL_ATTRIBUTE_NO_TAIL_CALL void* SingleAlloc(
-    int depth, uintptr_t size) {
-  if (depth == 0) {
-    return ::operator new(size);
-  } else {
-    return SingleAlloc(depth - 1, size);
-  }
-}
+    int depth, uintptr_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 ABSL_ATTRIBUTE_NOINLINE ABSL_ATTRIBUTE_NO_TAIL_CALL void SingleDealloc(
-    int depth, void* ptr) {
-  if (depth == 0) {
-    ::operator delete(ptr);
-  } else {
-    SingleDealloc(depth - 1, ptr);
-  }
-}
+    int depth, void* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 // Test to ensure counters have the correct values when running a predictable
 // sequence of allocations/deallocations that are always sampled.

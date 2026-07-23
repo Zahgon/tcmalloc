@@ -44,634 +44,141 @@
 #include "tcmalloc/thread_cache.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
-
-template <typename T>
-static constexpr T DefaultOrDebugValue(T default_val, T debug_val) {
-#ifdef NDEBUG
-  return default_val;
-#else
-  return debug_val;
-#endif
-}
-
-extern "C" ABSL_ATTRIBUTE_WEAK void
-tcmalloc_flag_enable_heap_partitioning_default_on();
-
-// As decide_subrelease() is determined at runtime, we cannot require constant
-// initialization for the atomic.  This avoids an initialization order fiasco.
-static std::atomic<bool>& hpaa_subrelease_ptr() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  ABSL_CONST_INIT static std::atomic<bool> v{false};
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    v.store(huge_page_allocator_internal::decide_subrelease(),
-            std::memory_order_relaxed);
-  });
-
-  return v;
-}
-
-// As background_process_actions_enabled_ptr() are determined at runtime, we
-// cannot require constant initialization for the atomic.  This avoids an
-// initialization order fiasco.
-static std::atomic<bool>& background_process_actions_enabled_ptr() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  ABSL_CONST_INIT static std::atomic<bool> v{false};
-  absl::base_internal::LowLevelCallOnce(
-      &flag, [&]() { v.store(true, std::memory_order_relaxed); });
-  return v;
-}
-
-// As background_process_sleep_interval_ns() are determined at runtime, we
-// cannot require constant initialization for the atomic.  This avoids an
-// initialization order fiasco.
-static std::atomic<int64_t>& background_process_sleep_interval_ns() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  ABSL_CONST_INIT static std::atomic<int64_t> v{0};
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    v.store(absl::ToInt64Nanoseconds(absl::Seconds(1)),
-            std::memory_order_relaxed);
-  });
-  return v;
-}
-
-// As skip_subrelease_short_interval_ns(), and
-// skip_subrelease_long_interval_ns() are determined at runtime, we cannot
-// require constant initialization for the atomic.  This avoids an
-// initialization order fiasco.
-//
-// Configures short and long intervals to zero by default. We expect to set them
-// to the non-zero durations once the feature is no longer experimental.
-static std::atomic<int64_t>& skip_subrelease_short_interval_ns() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  ABSL_CONST_INIT static std::atomic<int64_t> v{0};
-  absl::Duration interval;
-#if defined(TCMALLOC_INTERNAL_SMALL_BUT_SLOW)
-  interval = absl::ZeroDuration();
-#else
-  interval = absl::Seconds(60);
-#endif
-
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    if (IsExperimentActive(Experiment::TEST_ONLY_TCMALLOC_ALWAYS_DISCARDING)) {
-      interval = absl::ZeroDuration();
-    }
-    // clang-format off
-    v.store(absl::ToInt64Nanoseconds(interval), std::memory_order_relaxed);
-    // clang-format on
-  });
-  return v;
-}
-
-static std::atomic<int64_t>& skip_subrelease_long_interval_ns() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  ABSL_CONST_INIT static std::atomic<int64_t> v{0};
-  absl::Duration interval;
-#if defined(TCMALLOC_INTERNAL_SMALL_BUT_SLOW)
-  interval = absl::ZeroDuration();
-#else
-  interval = absl::Seconds(300);
-#endif
-
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    if (IsExperimentActive(Experiment::TEST_ONLY_TCMALLOC_ALWAYS_DISCARDING)) {
-      interval = absl::ZeroDuration();
-    }
-    // clang-format off
-    v.store(absl::ToInt64Nanoseconds(interval), std::memory_order_relaxed);
-    // clang-format on
-  });
-  return v;
-}
-
-uint64_t Parameters::heap_size_hard_limit() {
-  return tc_globals.page_allocator().limit(PageAllocator::kHard);
-}
-
-void Parameters::set_heap_size_hard_limit(uint64_t value) {
-  TCMalloc_Internal_SetHeapSizeHardLimit(value);
-}
-
-bool Parameters::hpaa_subrelease() {
-  return hpaa_subrelease_ptr().load(std::memory_order_relaxed);
-}
-
-void Parameters::set_hpaa_subrelease(bool value) {
-  TCMalloc_Internal_SetHPAASubrelease(value);
-}
-SubreleaseUnbackedMode Parameters::subrelease_unbacked_hugepages() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    if (IsExperimentActive(
-            Experiment::TEST_ONLY_TCMALLOC_SUBRELEASE_UNBACKED_PAGES)) {
-      subrelease_unbacked_hugepages_.store(true, std::memory_order_relaxed);
-    }
-  });
-  return subrelease_unbacked_hugepages_.load(std::memory_order_relaxed)
-             ? SubreleaseUnbackedMode::kEnabled
-             : SubreleaseUnbackedMode::kDisabled;
-}
-
-std::atomic<MallocExtension::BytesPerSecond>& background_release_rate_ptr() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  ABSL_CONST_INIT static std::atomic<MallocExtension::BytesPerSecond> v{
-      MallocExtension::BytesPerSecond{
-          0
-      }};
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    if (IsExperimentActive(Experiment::TEST_ONLY_TCMALLOC_ALWAYS_DISCARDING)) {
-      v.store(static_cast<MallocExtension::BytesPerSecond>(
-                  std::numeric_limits<int>::max()),
-              std::memory_order_relaxed);
-    }
-  });
-  return v;
-}
-
-MallocExtension::BytesPerSecond Parameters::background_release_rate() {
-  return background_release_rate_ptr().load(std::memory_order_relaxed);
-}
-
-void Parameters::set_background_release_rate(
-    MallocExtension::BytesPerSecond value) {
-  TCMalloc_Internal_SetBackgroundReleaseRate(static_cast<size_t>(value));
-}
-
-ABSL_CONST_INIT std::atomic<int64_t> Parameters::guarded_sampling_interval_(
-    DefaultOrDebugValue(/*default_val=*/50, /*debug_val=*/5) *
-    kDefaultProfileSamplingInterval);
-// TODO(b/285379004):  Remove this opt-out.
-ABSL_CONST_INIT std::atomic<bool> Parameters::release_partial_alloc_pages_(
-    true);
-// TODO(b/123345734): Remove the flag when experimentation is done.
-ABSL_CONST_INIT std::atomic<bool> Parameters::resize_size_class_max_capacity_(
-    true);
-// TODO(b/199203282):  Remove this opt-out.
-ABSL_CONST_INIT std::atomic<bool> Parameters::release_pages_from_huge_region_(
-    true);
-ABSL_CONST_INIT std::atomic<int64_t> Parameters::max_total_thread_cache_bytes_(
-    kDefaultOverallThreadCacheSize);
-ABSL_CONST_INIT std::atomic<double>
-    Parameters::peak_sampling_heap_growth_fraction_(1.1);
-ABSL_CONST_INIT std::atomic<bool> Parameters::per_cpu_caches_enabled_(
-#if defined(TCMALLOC_DEPRECATED_PERTHREAD)
-    false
-#else
-    true
-#endif
-);
-ABSL_CONST_INIT std::atomic<bool> Parameters::per_cpu_caches_dynamic_slab_(
-    true);
-ABSL_CONST_INIT std::atomic<tcmalloc::hot_cold_t>
-    Parameters::min_hot_access_hint_(kDefaultMinHotAccessHint);
-ABSL_CONST_INIT std::atomic<double>
-    Parameters::per_cpu_caches_dynamic_slab_grow_threshold_(0.9);
-ABSL_CONST_INIT std::atomic<double>
-    Parameters::per_cpu_caches_dynamic_slab_shrink_threshold_(0.4);
-
-ABSL_CONST_INIT std::atomic<int64_t> Parameters::profile_sampling_interval_(
-    kDefaultProfileSamplingInterval);
-
-ABSL_CONST_INIT std::atomic<bool> Parameters::subrelease_unbacked_hugepages_(
-    false);
-
-static std::atomic<bool>& back_small_allocations_enabled() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  ABSL_CONST_INIT static std::atomic<bool> v{false};
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    if (IsExperimentActive(Experiment::TCMALLOC_EAGER_BACKING_V2)) {
-      v.store(true, std::memory_order_relaxed);
-    }
-  });
-  return v;
-}
-ABSL_CONST_INIT std::atomic<int32_t> Parameters::back_size_threshold_bytes_(
-    kPageSize);
-ABSL_CONST_INIT std::atomic<bool> Parameters::enable_unfiltered_collapse_(
-    false);
-ABSL_CONST_INIT std::atomic<bool> Parameters::release_max_cold_pages_(false);
-static std::atomic<bool>& huge_region_adaptive_release_enabled() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  ABSL_CONST_INIT static std::atomic<bool> v{false};
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    if (IsExperimentActive(Experiment::TCMALLOC_HUGE_REGION_ADAPTIVE_RELEASE)) {
-      v.store(true, std::memory_order_relaxed);
-    }
-  });
-  return v;
-}
-
-static std::atomic<HeapPartitioningMode>& heap_partitioning_mode_ptr() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  ABSL_CONST_INIT static std::atomic<HeapPartitioningMode> v{
-      HeapPartitioningMode::kOff};
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    if (kSecurityPartitions == 1) {
-      return;
-    }
-    const char* hp = thread_safe_getenv("TCMALLOC_HEAP_PARTITIONING");
-    if (hp == nullptr &&
-        (IsExperimentActive(Experiment::TEST_ONLY_TCMALLOC_HEAP_PARTITIONING) ||
-         tcmalloc_flag_enable_heap_partitioning_default_on != nullptr)) {
-      v.store(HeapPartitioningMode::kFull, std::memory_order_relaxed);
-    }
-    if (hp != nullptr) {
-      if (strcasecmp(hp, "false") == 0 || std::strcmp(hp, "0") == 0) {
-        v.store(HeapPartitioningMode::kOff, std::memory_order_relaxed);
-      } else if (std::strcmp(hp, "2") == 0 || strcasecmp(hp, "light") == 0) {
-        v.store(HeapPartitioningMode::kLight, std::memory_order_relaxed);
-      } else {
-        v.store(HeapPartitioningMode::kFull, std::memory_order_relaxed);
-      }
-    }
-  });
-  return v;
-}
-
-ABSL_CONST_INIT std::atomic<bool>
-    Parameters::usermode_hugepage_collapse_enabled_{
-        // This feature causes very long delays in the tail in non-optimized
-        // builds.
-        //
-        // TODO(b/287498389): remove this divergence.
-        DefaultOrDebugValue(true, false),
-    };
-
-bool Parameters::background_process_actions_enabled() {
-  return background_process_actions_enabled_ptr().load(
-      std::memory_order_relaxed);
-}
-
-absl::Duration Parameters::background_process_sleep_interval() {
-  return absl::Nanoseconds(
-      background_process_sleep_interval_ns().load(std::memory_order_relaxed));
-}
-
-absl::Duration Parameters::filler_skip_subrelease_short_interval() {
-  return absl::Nanoseconds(
-      skip_subrelease_short_interval_ns().load(std::memory_order_relaxed));
-}
-
-absl::Duration Parameters::filler_skip_subrelease_long_interval() {
-  return absl::Nanoseconds(
-      skip_subrelease_long_interval_ns().load(std::memory_order_relaxed));
-}
-
-EnableCollapse Parameters::usermode_hugepage_collapse() {
-  return usermode_hugepage_collapse_enabled_.load(std::memory_order_relaxed)
-             ? EnableCollapse::kEnabled
-             : EnableCollapse::kDisabled;
-}
-
-bool Parameters::back_small_allocations() {
-  return back_small_allocations_enabled().load(std::memory_order_relaxed);
-}
-
-bool Parameters::huge_region_adaptive_release() {
-  return huge_region_adaptive_release_enabled().load(std::memory_order_relaxed);
-}
-
-HeapPartitioningMode Parameters::heap_partitioning_mode() {
-  return heap_partitioning_mode_ptr().load(std::memory_order_relaxed);
-}
-
-bool ABSL_ATTRIBUTE_WEAK default_want_disable_span_lifetime_tracking();
-static central_freelist_internal::LifetimeTracking
-want_span_lifetime_tracking() {
-  if (default_want_disable_span_lifetime_tracking != nullptr) {
-    return central_freelist_internal::LifetimeTracking::kDisabled;
-  }
-  const char* e = thread_safe_getenv("TCMALLOC_DISABLE_SPAN_LIFETIME_TRACKING");
-  if (e) {
-    switch (e[0]) {
-      case '0':
-        return central_freelist_internal::LifetimeTracking::kDisabled;
-      case '1':
-        return central_freelist_internal::LifetimeTracking::kDisabled;
-      default:
-        TC_BUG("bad env var '%s'", e);
-    }
-  }
-  return central_freelist_internal::LifetimeTracking::kDisabled;
-}
-
-central_freelist_internal::LifetimeTracking
-Parameters::span_lifetime_tracking() {
-  ABSL_CONST_INIT static absl::once_flag flag;
-  ABSL_CONST_INIT static std::atomic<
-      central_freelist_internal::LifetimeTracking>
-      v{central_freelist_internal::LifetimeTracking::kDisabled};
-  absl::base_internal::LowLevelCallOnce(&flag, [&]() {
-    v.store(want_span_lifetime_tracking(), std::memory_order_relaxed);
-  });
-  return v.load(std::memory_order_relaxed);
-}
-
-int32_t Parameters::max_per_cpu_cache_size() {
-  return tc_globals.cpu_cache().CacheLimit();
-}
-
-int ABSL_ATTRIBUTE_WEAK default_want_disable_dynamic_slabs();
-
-// TODO(b/271475288): remove the default_want_disable_dynamic_slabs opt-out
-// some time after 2023-02-01.
-static bool want_disable_dynamic_slabs() {
-  if (default_want_disable_dynamic_slabs == nullptr) return false;
-  return default_want_disable_dynamic_slabs() > 0;
-}
-
-}  // namespace tcmalloc_internal
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 
 using tcmalloc::tcmalloc_internal::Parameters;
 using tcmalloc::tcmalloc_internal::tc_globals;
 
 extern "C" {
 
-int64_t MallocExtension_Internal_GetProfileSamplingInterval() {
-  return Parameters::profile_sampling_interval();
-}
+int64_t MallocExtension_Internal_GetProfileSamplingInterval() { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension_Internal_SetProfileSamplingInterval(int64_t value) {
-  Parameters::set_profile_sampling_interval(value);
-}
+void MallocExtension_Internal_SetProfileSamplingInterval(int64_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-int64_t MallocExtension_Internal_GetGuardedSamplingInterval() {
-  return Parameters::guarded_sampling_interval();
-}
+int64_t MallocExtension_Internal_GetGuardedSamplingInterval() { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension_Internal_SetGuardedSamplingInterval(int64_t value) {
-  Parameters::set_guarded_sampling_interval(value);
-}
+void MallocExtension_Internal_SetGuardedSamplingInterval(int64_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-int64_t MallocExtension_Internal_GetMaxTotalThreadCacheBytes() {
-  return Parameters::max_total_thread_cache_bytes();
-}
+int64_t MallocExtension_Internal_GetMaxTotalThreadCacheBytes() { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension_Internal_SetMaxTotalThreadCacheBytes(int64_t value) {
-  Parameters::set_max_total_thread_cache_bytes(value);
-}
+void MallocExtension_Internal_SetMaxTotalThreadCacheBytes(int64_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-bool MallocExtension_Internal_GetBackgroundProcessActionsEnabled() {
-  return Parameters::background_process_actions_enabled();
-}
+bool MallocExtension_Internal_GetBackgroundProcessActionsEnabled() { __builtin_trap() /* STUB: not implemented */; }
 
-void MallocExtension_Internal_SetBackgroundProcessActionsEnabled(bool value) {
-  tcmalloc::tcmalloc_internal::background_process_actions_enabled_ptr().store(
-      value, std::memory_order_relaxed);
-}
+void MallocExtension_Internal_SetBackgroundProcessActionsEnabled(bool value) { __builtin_trap() /* STUB: not implemented */; }
 
 void MallocExtension_Internal_GetBackgroundProcessSleepInterval(
-    absl::Duration* ret) {
-  *ret = Parameters::background_process_sleep_interval();
-}
+    absl::Duration* ret) { __builtin_trap() /* STUB: not implemented */; }
 
 void MallocExtension_Internal_SetBackgroundProcessSleepInterval(
-    absl::Duration value) {
-  tcmalloc::tcmalloc_internal::background_process_sleep_interval_ns().store(
-      absl::ToInt64Nanoseconds(value), std::memory_order_relaxed);
-}
+    absl::Duration value) { __builtin_trap() /* STUB: not implemented */; }
 
 void MallocExtension_Internal_GetSkipSubreleaseShortInterval(
-    absl::Duration* ret) {
-  *ret = Parameters::filler_skip_subrelease_short_interval();
-}
+    absl::Duration* ret) { __builtin_trap() /* STUB: not implemented */; }
 
 void MallocExtension_Internal_SetSkipSubreleaseShortInterval(
-    absl::Duration value) {
-  Parameters::set_filler_skip_subrelease_short_interval(value);
-}
+    absl::Duration value) { __builtin_trap() /* STUB: not implemented */; }
 
 void MallocExtension_Internal_GetSkipSubreleaseLongInterval(
-    absl::Duration* ret) {
-  *ret = Parameters::filler_skip_subrelease_long_interval();
-}
+    absl::Duration* ret) { __builtin_trap() /* STUB: not implemented */; }
 
 void MallocExtension_Internal_SetSkipSubreleaseLongInterval(
-    absl::Duration value) {
-  Parameters::set_filler_skip_subrelease_long_interval(value);
-}
+    absl::Duration value) { __builtin_trap() /* STUB: not implemented */; }
 
 tcmalloc::MallocExtension::BytesPerSecond
-MallocExtension_Internal_GetBackgroundReleaseRate() {
-  return Parameters::background_release_rate();
-}
+MallocExtension_Internal_GetBackgroundReleaseRate() { __builtin_trap() /* STUB: not implemented */; }
 
 void MallocExtension_Internal_SetBackgroundReleaseRate(
-    tcmalloc::MallocExtension::BytesPerSecond rate) {
-  Parameters::set_background_release_rate(rate);
-}
+    tcmalloc::MallocExtension::BytesPerSecond rate) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetBackgroundReleaseRate(size_t value) {
-  tcmalloc::tcmalloc_internal::background_release_rate_ptr().store(
-      static_cast<tcmalloc::MallocExtension::BytesPerSecond>(value));
-}
+void TCMalloc_Internal_SetBackgroundReleaseRate(size_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-uint64_t TCMalloc_Internal_GetHeapSizeHardLimit() {
-  // Under ASan we could get here before globals have been initialized.
-  tc_globals.InitIfNecessary();
-  return Parameters::heap_size_hard_limit();
-}
+uint64_t TCMalloc_Internal_GetHeapSizeHardLimit() { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetHPAASubrelease() {
-  return Parameters::hpaa_subrelease();
-}
+bool TCMalloc_Internal_GetHPAASubrelease() { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetReleasePartialAllocPagesEnabled() {
-  return Parameters::release_partial_alloc_pages();
-}
+bool TCMalloc_Internal_GetReleasePartialAllocPagesEnabled() { __builtin_trap() /* STUB: not implemented */; }
 
-int32_t TCMalloc_Internal_GetBackSizeThresholdBytes() {
-  return Parameters::back_size_threshold_bytes();
-}
+int32_t TCMalloc_Internal_GetBackSizeThresholdBytes() { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetReleasePagesFromHugeRegionEnabled() {
-  return Parameters::release_pages_from_huge_region();
-}
+bool TCMalloc_Internal_GetReleasePagesFromHugeRegionEnabled() { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetUsermodeHugepageCollapse() {
-  return Parameters::usermode_hugepage_collapse() ==
-         tcmalloc::tcmalloc_internal::EnableCollapse::kEnabled;
-}
+bool TCMalloc_Internal_GetUsermodeHugepageCollapse() { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetResizeSizeClassMaxCapacityEnabled() {
-  return Parameters::resize_size_class_max_capacity();
-}
+bool TCMalloc_Internal_GetResizeSizeClassMaxCapacityEnabled() { __builtin_trap() /* STUB: not implemented */; }
 
-double TCMalloc_Internal_GetPeakSamplingHeapGrowthFraction() {
-  return Parameters::peak_sampling_heap_growth_fraction();
-}
+double TCMalloc_Internal_GetPeakSamplingHeapGrowthFraction() { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetPerCpuCachesEnabled() {
-  return Parameters::per_cpu_caches();
-}
+bool TCMalloc_Internal_GetPerCpuCachesEnabled() { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetGuardedSamplingInterval(int64_t v) {
-  Parameters::guarded_sampling_interval_.store(v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetGuardedSamplingInterval(int64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 // update_lock guards changes via SetHeapSizeHardLimit.
 ABSL_CONST_INIT static absl::base_internal::SpinLock update_lock(
     absl::base_internal::SCHEDULE_KERNEL_ONLY);
 
-void TCMalloc_Internal_SetHeapSizeHardLimit(uint64_t value) {
-  // limit == 0 implies no limit.
-  value = value > 0 ? value : std::numeric_limits<size_t>::max();
-  // Ensure that page allocator is set up.
-  tc_globals.InitIfNecessary();
+void TCMalloc_Internal_SetHeapSizeHardLimit(uint64_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-  tcmalloc::tcmalloc_internal::AllocationGuardSpinLockHolder l(update_lock);
+void TCMalloc_Internal_SetHPAASubrelease(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-  using tcmalloc::tcmalloc_internal::PageAllocator;
-  const size_t old_limit =
-      tc_globals.page_allocator().limit(PageAllocator::kHard);
-  tc_globals.page_allocator().set_limit(value, PageAllocator::kHard);
-  if (value != old_limit) {
-    TC_LOG("[tcmalloc] set page heap hard limit to %v bytes", value);
-  }
-}
+void TCMalloc_Internal_SetReleasePartialAllocPagesEnabled(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetHPAASubrelease(bool v) {
-  tcmalloc::tcmalloc_internal::hpaa_subrelease_ptr().store(
-      v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetUsermodeHugepageCollapse(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetReleasePartialAllocPagesEnabled(bool v) {
-  Parameters::release_partial_alloc_pages_.store(v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetReleasePagesFromHugeRegionEnabled(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetUsermodeHugepageCollapse(bool v) {
-  Parameters::usermode_hugepage_collapse_enabled_.store(
-      v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetResizeSizeClassMaxCapacityEnabled(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetReleasePagesFromHugeRegionEnabled(bool v) {
-  Parameters::release_pages_from_huge_region_.store(v,
-                                                    std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetMaxPerCpuCacheSize(int32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetResizeSizeClassMaxCapacityEnabled(bool v) {
-  Parameters::resize_size_class_max_capacity_.store(v,
-                                                    std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetMaxTotalThreadCacheBytes(int64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetMaxPerCpuCacheSize(int32_t v) {
-  tcmalloc::tcmalloc_internal::tc_globals.cpu_cache().SetCacheLimit(v);
-}
+void TCMalloc_Internal_SetPeakSamplingHeapGrowthFraction(double v) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetMaxTotalThreadCacheBytes(int64_t v) {
-  Parameters::max_total_thread_cache_bytes_.store(v, std::memory_order_relaxed);
-  tcmalloc::tcmalloc_internal::ThreadCache::set_overall_thread_cache_size(v);
-}
+void TCMalloc_Internal_SetPerCpuCachesEnabled(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetPeakSamplingHeapGrowthFraction(double v) {
-  Parameters::peak_sampling_heap_growth_fraction_.store(
-      v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetPerCpuCachesEnabledNoBuildRequirement(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetPerCpuCachesEnabled(bool v) {
-#if !defined(TCMALLOC_DEPRECATED_PERTHREAD)
-  if (!v) {
-    TC_LOG(
-        "Using per-thread caches requires linking against "
-        ":tcmalloc_deprecated_perthread.");
-    return;
-  }
-#endif  // !TCMALLOC_DEPRECATED_PERTHREAD
-
-  TCMalloc_Internal_SetPerCpuCachesEnabledNoBuildRequirement(v);
-}
-
-void TCMalloc_Internal_SetPerCpuCachesEnabledNoBuildRequirement(bool v) {
-  Parameters::per_cpu_caches_enabled_.store(v, std::memory_order_relaxed);
-}
-
-void TCMalloc_Internal_SetProfileSamplingInterval(int64_t v) {
-  Parameters::profile_sampling_interval_.store(v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetProfileSamplingInterval(int64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 void TCMalloc_Internal_GetHugePageFillerSkipSubreleaseShortInterval(
-    absl::Duration* v) {
-  *v = Parameters::filler_skip_subrelease_short_interval();
-}
+    absl::Duration* v) { __builtin_trap() /* STUB: not implemented */; }
 
 void TCMalloc_Internal_SetHugePageFillerSkipSubreleaseShortInterval(
-    absl::Duration v) {
-  tcmalloc::tcmalloc_internal::skip_subrelease_short_interval_ns().store(
-      absl::ToInt64Nanoseconds(v), std::memory_order_relaxed);
-}
+    absl::Duration v) { __builtin_trap() /* STUB: not implemented */; }
 
 void TCMalloc_Internal_GetHugePageFillerSkipSubreleaseLongInterval(
-    absl::Duration* v) {
-  *v = Parameters::filler_skip_subrelease_long_interval();
-}
+    absl::Duration* v) { __builtin_trap() /* STUB: not implemented */; }
 
 void TCMalloc_Internal_SetHugePageFillerSkipSubreleaseLongInterval(
-    absl::Duration v) {
-  tcmalloc::tcmalloc_internal::skip_subrelease_long_interval_ns().store(
-      absl::ToInt64Nanoseconds(v), std::memory_order_relaxed);
-}
+    absl::Duration v) { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetPerCpuCachesDynamicSlabEnabled() {
-  return Parameters::per_cpu_caches_dynamic_slab_enabled();
-}
+bool TCMalloc_Internal_GetPerCpuCachesDynamicSlabEnabled() { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetPerCpuCachesDynamicSlabEnabled(bool v) {
-  // We only allow disabling dynamic slabs using both the flag and
-  // want_disable_dynamic_slabs.
-  if (!v && !tcmalloc::tcmalloc_internal::want_disable_dynamic_slabs()) return;
-  Parameters::per_cpu_caches_dynamic_slab_.store(v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetPerCpuCachesDynamicSlabEnabled(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
 
-uint8_t TCMalloc_Internal_GetMinHotAccessHint() {
-  return static_cast<uint8_t>(Parameters::min_hot_access_hint());
-}
+uint8_t TCMalloc_Internal_GetMinHotAccessHint() { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetMinHotAccessHint(uint8_t v) {
-  Parameters::min_hot_access_hint_.store(static_cast<tcmalloc::hot_cold_t>(v),
-                                         std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetMinHotAccessHint(uint8_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetBackSmallAllocations() {
-  return Parameters::back_small_allocations();
-}
+bool TCMalloc_Internal_GetBackSmallAllocations() { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetBackSmallAllocations(bool v) {
-  tcmalloc::tcmalloc_internal::back_small_allocations_enabled().store(
-      v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetBackSmallAllocations(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetBackSizeThresholdBytes(int32_t v) {
-  Parameters::back_size_threshold_bytes_.store(v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetBackSizeThresholdBytes(int32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetEnableUnfilteredCollapse() {
-  return Parameters::enable_unfiltered_collapse() ==
-         tcmalloc::tcmalloc_internal::EnableUnfilteredCollapse::kEnabled;
-}
+bool TCMalloc_Internal_GetEnableUnfilteredCollapse() { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetEnableUnfilteredCollapse(bool v) {
-  Parameters::enable_unfiltered_collapse_.store(v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetEnableUnfilteredCollapse(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetHugeRegionAdaptiveReleaseEnabled() {
-  return Parameters::huge_region_adaptive_release();
-}
+bool TCMalloc_Internal_GetHugeRegionAdaptiveReleaseEnabled() { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetHugeRegionAdaptiveReleaseEnabled(bool v) {
-  tcmalloc::tcmalloc_internal::huge_region_adaptive_release_enabled().store(
-      v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetHugeRegionAdaptiveReleaseEnabled(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-bool TCMalloc_Internal_GetReleaseMaxColdPages() {
-  return Parameters::release_max_cold_pages();
-}
+bool TCMalloc_Internal_GetReleaseMaxColdPages() { __builtin_trap() /* STUB: not implemented */; }
 
-void TCMalloc_Internal_SetReleaseMaxColdPages(bool v) {
-  Parameters::release_max_cold_pages_.store(v, std::memory_order_relaxed);
-}
+void TCMalloc_Internal_SetReleaseMaxColdPages(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // extern "C"
 

@@ -27,26 +27,7 @@
 namespace tcmalloc::tcmalloc_internal {
 namespace {
 
-void ParseBuildID(absl::string_view s) {
-  const char* data = s.data();
-  size_t size = s.size();
-#if defined(__linux__)
-  ElfW(Phdr) note;
-  note.p_type = PT_NOTE;
-  note.p_vaddr = reinterpret_cast<ElfW(Addr)>(nullptr);
-  note.p_filesz = size;
-  note.p_memsz = size;
-  note.p_align = 4;
-
-  dl_phdr_info info = {};
-  info.dlpi_name = "test";
-  info.dlpi_addr = reinterpret_cast<ElfW(Addr)>(data);
-  info.dlpi_phdr = &note;
-  info.dlpi_phnum = 1;
-
-  GetBuildId(&info);
-#endif  // defined(__linux__)
-}
+void ParseBuildID(absl::string_view s) { __builtin_trap() /* STUB: not implemented */; }
 
 FUZZ_TEST(ProfileBuilderTest, ParseBuildID)
     .WithDomains(fuzztest::String())

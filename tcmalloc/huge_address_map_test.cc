@@ -29,21 +29,12 @@ namespace {
 
 class HugeAddressMapTest : public ::testing::Test {
  protected:
-  HugeAddressMapTest() : map_(malloc_metadata_) {}
+  HugeAddressMapTest() : map_(malloc_metadata_) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::vector<HugeRange> Contents() {
-    std::vector<HugeRange> ret;
-    auto node = map_.first();
-    while (node) {
-      ret.push_back(node->range());
-      node = node->next();
-    }
+  std::vector<HugeRange> Contents() { __builtin_trap() /* STUB: not implemented */; }
 
-    return ret;
-  }
-
-  HugePage hp(size_t i) { return {i}; }
-  HugeLength hl(size_t i) { return NHugePages(i); }
+  HugePage hp(size_t i) { __builtin_trap() /* STUB: not implemented */; }
+  HugeLength hl(size_t i) { __builtin_trap() /* STUB: not implemented */; }
 
   HugeAddressMap map_;
 

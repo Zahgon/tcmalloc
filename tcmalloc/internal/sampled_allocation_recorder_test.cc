@@ -39,7 +39,7 @@ using ::testing::UnorderedElementsAre;
 
 struct Info : public Sample<Info> {
  public:
-  Info() { PrepareForSampling(); }
+  Info() { __builtin_trap() /* STUB: not implemented */; }
   void PrepareForSampling() ABSL_EXCLUSIVE_LOCKS_REQUIRED(lock) {
     initialized = true;
   }
@@ -50,40 +50,19 @@ struct Info : public Sample<Info> {
 
 class TestAllocator {
  public:
-  static Info* New() {
-    alloc_count_.fetch_add(1, std::memory_order_relaxed);
-    return new Info;
-  }
-  static void Delete(Info* info) {
-    alloc_count_.fetch_sub(1, std::memory_order_relaxed);
-    delete info;
-  }
-  static uint64_t alloc_count() {
-    return alloc_count_.load(std::memory_order_relaxed);
-  }
+  static Info* New() { __builtin_trap() /* STUB: not implemented */; }
+  static void Delete(Info* info) { __builtin_trap() /* STUB: not implemented */; }
+  static uint64_t alloc_count() { __builtin_trap() /* STUB: not implemented */; }
   inline static std::atomic<uint64_t> alloc_count_{0};
 };
 
 class SampleRecorderTest : public ::testing::Test {
  public:
-  SampleRecorderTest() : sample_recorder_(allocator_) {}
+  SampleRecorderTest() : sample_recorder_(allocator_) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::vector<size_t> GetSizes() {
-    std::vector<size_t> res;
-    // Reserve to avoid reentrant allocations while iterating.
-    res.reserve(5);
-    sample_recorder_.Iterate([&](const Info& info) {
-      res.push_back(info.size.load(std::memory_order_acquire));
-    });
-    return res;
-  }
+  std::vector<size_t> GetSizes() { __builtin_trap() /* STUB: not implemented */; }
 
-  Info* Register(size_t size) {
-    auto* info = sample_recorder_.Register();
-    assert(info != nullptr);
-    info->size.store(size);
-    return info;
-  }
+  Info* Register(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
   TestAllocator allocator_;
   SampleRecorder<Info, TestAllocator> sample_recorder_;
@@ -239,7 +218,7 @@ struct InfoWithParam : public Sample<InfoWithParam> {
  public:
   // Default constructor to initialize |graveyard_|.
   InfoWithParam() = default;
-  explicit InfoWithParam(size_t size) { PrepareForSampling(size); }
+  explicit InfoWithParam(size_t size) { __builtin_trap() /* STUB: not implemented */; }
   void PrepareForSampling(size_t size) ABSL_EXCLUSIVE_LOCKS_REQUIRED(lock) {
     info_size = size;
     initialized = true;
@@ -250,8 +229,8 @@ struct InfoWithParam : public Sample<InfoWithParam> {
 
 class InfoAllocator {
  public:
-  static InfoWithParam* New(size_t size) { return new InfoWithParam(size); }
-  static void Delete(InfoWithParam* infoWithParam) { delete infoWithParam; }
+  static InfoWithParam* New(size_t size) { __builtin_trap() /* STUB: not implemented */; }
+  static void Delete(InfoWithParam* infoWithParam) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST(SampleRecorderWithParamTest, RegisterWithParam) {

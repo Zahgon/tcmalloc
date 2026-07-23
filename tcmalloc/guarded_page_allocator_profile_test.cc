@@ -39,63 +39,24 @@ class GuardedPageAllocatorProfileTest : public testing::Test {
     bool free = true;  // free allocation
   };
 
-  void SetUp() override { MallocExtension::ActivateGuardedSampling(); }
+  void SetUp() override { __builtin_trap() /* STUB: not implemented */; }
 
   // Return the number of allocations
   int AllocateUntil(size_t size,
-                    absl::FunctionRef<NextSteps(void*)> evaluate_alloc) {
-    // The test harness may allocate, so move Reset() close to where we do the
-    // allocations we want to test.
-    tc_globals.guardedpage_allocator().Reset();
-
-    int alloc_count = 0;
-    while (true) {
-      void* alloc = ::operator new(size);
-      ++alloc_count;
-      benchmark::DoNotOptimize(alloc);
-      auto result = evaluate_alloc(alloc);
-      // evaluate_alloc takes responsibility for delete/free if result.free is
-      // set to false.
-      if (result.free) {
-        ::operator delete(alloc);
-      }
-      if (result.stop) {
-        break;
-      }
-    }
-    return alloc_count;
-  }
+                    absl::FunctionRef<NextSteps(void*)> evaluate_alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   int AllocateGuardableUntil(
-      size_t size, absl::FunctionRef<NextSteps(void*)> evaluate_alloc) {
-    CHECK_LE(size, tc_globals.guardedpage_allocator().page_size());
-    return AllocateUntil(size, evaluate_alloc);
-  }
+      size_t size, absl::FunctionRef<NextSteps(void*)> evaluate_alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   // Allocate until sample is guarded
   // Called to reduce the internal counter to -1, which will trigger resetting
   // the counter to the configured rate.
-  void AllocateUntilGuarded() {
-    AllocateGuardableUntil(968, [&](void* alloc) -> NextSteps {
-      return {!IsNormalMemory(alloc) &&
-                  tc_globals.guardedpage_allocator().PointerIsMine(alloc),
-              true};
-    });
-  }
+  void AllocateUntilGuarded() { __builtin_trap() /* STUB: not implemented */; }
 
   void ExamineSamples(
       Profile& profile, Profile::Sample::GuardedStatus sought_status,
       absl::FunctionRef<void(const Profile::Sample& s)> verify =
-          [](const Profile::Sample& s) { /* do nothing */ }) {
-    absl::flat_hash_set<Profile::Sample::GuardedStatus> found_statuses;
-    int samples = 0;
-    profile.Iterate([&](const Profile::Sample& s) {
-      ++samples;
-      found_statuses.insert(s.guarded_status);
-      verify(s);
-    });
-    EXPECT_THAT(found_statuses, ::testing::Contains(sought_status));
-  }
+          [](const Profile::Sample& s) { /* do nothing */ }) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace {

@@ -26,16 +26,7 @@ namespace tcmalloc {
 namespace tcmalloc_internal {
 namespace {
 
-StackTrace PrepareStackTrace() {
-  StackTrace st;
-  st.depth = absl::GetStackTrace(st.stack, kMaxStackDepth, /* skip_count= */ 0);
-  st.requested_size = 8;
-  st.requested_alignment = std::align_val_t{4};
-  st.allocated_size = 8;
-  st.access_hint = 1;
-  st.weight = 4;
-  return st;
-}
+StackTrace PrepareStackTrace() { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(SampledAllocationTest, PrepareForSampling) {
   // PrepareForSampling() invoked in the constructor.

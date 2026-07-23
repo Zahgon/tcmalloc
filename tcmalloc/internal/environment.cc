@@ -19,34 +19,5 @@
 #include "tcmalloc/internal/config.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
-
-#ifdef __linux__
-// POSIX provides the **environ array which contains environment variables in a
-// linear array, terminated by a NULL string.  This array is only perturbed when
-// the environment is changed (which is inherently unsafe) so it's safe to
-// return a const pointer into it.
-// e.g. { "SHELL=/bin/bash", "MY_ENV_VAR=1", "" }
-extern "C" char** environ;
-ABSL_ATTRIBUTE_WEAK const char* thread_safe_getenv(const char* env_var) {
-  int var_len = strlen(env_var);
-
-  char** envv = environ;
-  if (!envv) {
-    return nullptr;
-  }
-
-  for (; *envv != nullptr; envv++)
-    if (strncmp(*envv, env_var, var_len) == 0 && (*envv)[var_len] == '=')
-      return *envv + var_len + 1;  // skip over the '='
-
-  return nullptr;
-}
-#else
-const char* thread_safe_getenv(const char* env_var) { return nullptr; }
-#endif
-
-}  // namespace tcmalloc_internal
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 GOOGLE_MALLOC_SECTION_END

@@ -26,36 +26,5 @@
 #include "tcmalloc/internal/page_size.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace {
-
-// Benchmark performance of mincore. We use an array on the stack to gather
-// mincore data. The larger the array the more we amortise the cost of calling
-// mincore, but the more stack space the array takes up.
-void BM_mincore(benchmark::State& state) {
-  const int size = state.range(0);
-
-  // If we want to place the array on the stack then the maximum frame size is
-  // 16KiB. So there is no point in benchmarking sizes larger than this.
-  const int kMaxArraySize = 16 * 1024;
-  TC_CHECK_LE(size, kMaxArraySize);
-  auto resident = std::make_unique<unsigned char[]>(kMaxArraySize);
-
-  const size_t kHardwarePageSize = tcmalloc_internal::GetPageSize();
-  // We want to scan the same amount of memory in all cases
-  const size_t regionSize = 1 * 1024 * 1024 * 1024;
-  for (auto s : state) {
-    uintptr_t memory = 0;
-    while (memory < regionSize) {
-      // Call mincore for the next section
-      int length = std::min(size * kHardwarePageSize, (regionSize - memory));
-      ::mincore(reinterpret_cast<void*>(memory), length, resident.get());
-      memory += length * kHardwarePageSize;
-    }
-  }
-}
-BENCHMARK(BM_mincore)->Range(1, 16 * 1024);
-
-}  // namespace
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 GOOGLE_MALLOC_SECTION_END

@@ -52,18 +52,10 @@ using ::testing::Field;
 using ::testing::Gt;
 
 bool InRange(const AllocatedAddressRanges::SpanDetails& span, void* obj_start,
-             size_t obj_size) {
-  return span.start_addr <= (uintptr_t)obj_start &&
-         ((uintptr_t)obj_start + obj_size) <= (span.start_addr + span.size);
-}
+             size_t obj_size) { __builtin_trap() /* STUB: not implemented */; }
 
 std::optional<AllocatedAddressRanges::SpanDetails> GetSpanDetailsForObject(
-    const AllocatedAddressRanges& allocated, void* obj_start, size_t obj_size) {
-  for (const AllocatedAddressRanges::SpanDetails& span : allocated.spans) {
-    if (InRange(span, obj_start, obj_size)) return span;
-  }
-  return std::nullopt;
-}
+    const AllocatedAddressRanges& allocated, void* obj_start, size_t obj_size) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(MallocTracingExtension, GetAllocatedAddressRanges) {
   // Arrange.

@@ -40,11 +40,7 @@ static const int kNumThreads = 8;
 static const size_t kTotalThreadCacheSize = 8 << 20;
 
 // Get current total thread-cache size
-static size_t CurrentThreadCacheSize() {
-  return MallocExtension::GetNumericProperty(
-             "tcmalloc.current_total_thread_cache_bytes")
-      .value_or(0);
-}
+static size_t CurrentThreadCacheSize() { __builtin_trap() /* STUB: not implemented */; }
 
 // Maximum cache size seen so far
 ABSL_CONST_INIT static absl::Mutex max_lock(absl::kConstInit);
@@ -52,27 +48,7 @@ static size_t max_cache_size = 0;
 
 // A thread that cycles through allocating lots of objects of varying
 // size, in an attempt to fill up its thread cache.
-void Filler(absl::Barrier* fill, absl::Barrier* filled) {
-  fill->Block();
-
-  int size = 0;
-  for (int i = 0; i < kAllocationsPerThread; i++) {
-    void* p = ::operator new(size);
-    sized_delete(p, size);
-    size += 64;
-    if (size > (32 << 10)) size = 0;
-
-    if ((i % (kAllocationsPerThread / 10)) == 0) {
-      absl::MutexLock l(max_lock);
-      const size_t cache_size = CurrentThreadCacheSize();
-      if (cache_size > max_cache_size) {
-        max_cache_size = cache_size;
-      }
-    }
-  }
-
-  filled->Block();
-}
+void Filler(absl::Barrier* fill, absl::Barrier* filled) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(ThreadCache, MaxCacheHonored) {
   // Set the maximum total cache size

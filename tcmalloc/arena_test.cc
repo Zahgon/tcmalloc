@@ -26,9 +26,7 @@ namespace tcmalloc {
 namespace tcmalloc_internal {
 namespace {
 
-std::align_val_t Align(int align) {
-  return static_cast<std::align_val_t>(align);
-}
+std::align_val_t Align(int align) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(Arena, AlignedAlloc) {
   Arena arena;

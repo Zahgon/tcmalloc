@@ -40,45 +40,23 @@ namespace {
 
 class HugeAllocatorTest : public testing::TestWithParam<bool> {
  protected:
-  HugeLength HugePagesRequested() {
-    return vm_allocator_.huge_pages_requested_;
-  }
-  HugeLength HugePagesReceived() { return vm_allocator_.huge_pages_received_; }
+  HugeLength HugePagesRequested() { __builtin_trap() /* STUB: not implemented */; }
+  HugeLength HugePagesReceived() { __builtin_trap() /* STUB: not implemented */; }
 
-  HugeAllocatorTest() {
-    vm_allocator_.should_overallocate_ = GetParam();
-    vm_allocator_.huge_pages_requested_ = NHugePages(0);
-    vm_allocator_.huge_pages_received_ = NHugePages(0);
-    // We don't use the first few bytes, because things might get weird
-    // given zero pointers.
-    vm_allocator_.backing_.resize(1024);
-  }
+  HugeAllocatorTest() { __builtin_trap() /* STUB: not implemented */; }
 
-  ~HugeAllocatorTest() override { vm_allocator_.backing_.clear(); }
+  ~HugeAllocatorTest() override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t* GetActual(HugePage p) { return &vm_allocator_.backing_[p.index()]; }
+  size_t* GetActual(HugePage p) { __builtin_trap() /* STUB: not implemented */; }
 
   // We're dealing with a lot of memory, so we don't want to do full memset
   // and then check every byte for corruption.  So set the first and last
   // byte in each page...
-  void CheckPages(HugeRange r, size_t c) {
-    for (HugePage p = r.first; p < r.first + r.n; ++p) {
-      EXPECT_EQ(c, *GetActual(p));
-    }
-  }
+  void CheckPages(HugeRange r, size_t c) { __builtin_trap() /* STUB: not implemented */; }
 
-  void MarkPages(HugeRange r, size_t c) {
-    for (HugePage p = r.first; p < r.first + r.n; ++p) {
-      *GetActual(p) = c;
-    }
-  }
+  void MarkPages(HugeRange r, size_t c) { __builtin_trap() /* STUB: not implemented */; }
 
-  void CheckStats(HugeLength expected_use) {
-    const HugeLength received = HugePagesReceived();
-    EXPECT_EQ(received, allocator_.system());
-    HugeLength used = received - allocator_.size();
-    EXPECT_EQ(used, expected_use);
-  }
+  void CheckStats(HugeLength expected_use) { __builtin_trap() /* STUB: not implemented */; }
 
   FakeVirtualAllocator vm_allocator_;
   FakeMetadataAllocator metadata_allocator_;

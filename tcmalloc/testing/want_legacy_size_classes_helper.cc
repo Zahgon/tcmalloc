@@ -20,20 +20,4 @@
 #include "tcmalloc/sizemap.h"
 #include "tcmalloc/static_vars.h"
 
-int main(int argc, char** argv) {
-  const size_t kExpectedClasses[] = {0, 8, 16, 32, 64, 72, 80, 88};
-
-  absl::Span<const size_t> classes = absl::MakeSpan(kExpectedClasses);
-
-  TC_CHECK_LE(classes.size(), tcmalloc::tcmalloc_internal::kNumClasses);
-  for (int c = 0; c < classes.size(); ++c) {
-    if (tcmalloc::tcmalloc_internal::Static::sizemap().class_to_size(c) !=
-        classes[c]) {
-      printf("Other");
-      return 0;
-    }
-  }
-  printf("Pow2Below64");
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

@@ -15,4 +15,4 @@
 // This is a trivial program.  When run with a virtual address size rlimit,
 // TCMalloc should crash cleanly, rather than hang.
 
-int main() { return 0; }
+int main() { __builtin_trap() /* STUB: not implemented */; }

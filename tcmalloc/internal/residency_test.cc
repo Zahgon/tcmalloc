@@ -47,17 +47,13 @@ namespace tcmalloc_internal {
 class ResidencySpouse {
  public:
   explicit ResidencySpouse() = default;
-  explicit ResidencySpouse(const char* const filename) : r_(filename) {}
-  explicit ResidencySpouse(absl::string_view filename) : r_(filename.data()) {}
+  explicit ResidencySpouse(const char* const filename) : r_(filename) { __builtin_trap() /* STUB: not implemented */; }
+  explicit ResidencySpouse(absl::string_view filename) : r_(filename.data()) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  decltype(auto) Get(Args&&... args) {
-    return r_.Get(std::forward<Args>(args)...);
-  }
+  decltype(auto) Get(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) GetUnbackedAndSwappedBitmaps(const void* const addr) {
-    return r_.GetUnbackedAndSwappedBitmaps(addr);
-  }
+  decltype(auto) GetUnbackedAndSwappedBitmaps(const void* const addr) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ResidencyPageMap r_;
@@ -161,115 +157,12 @@ TEST(ResidenceTest, CannotSeek) {
 // a region with a single missing page, a region with every other page missing,
 // a region with all missing pages, or a region with a hugepage in the middle.
 void GenerateHolesInSinglePage(absl::string_view filename, int case_num,
-                               int num_pages) {
-  int write_fd =
-      signal_safe_open(filename.data(), O_CREAT | O_WRONLY, S_IRUSR | S_IWUSR);
-  CHECK_NE(write_fd, -1) << errno;
-  std::vector<uint64_t> buf(num_pages, 0);
-  for (int i = 0; i < num_pages; i++) {
-    switch (case_num) {
-      case 0:
-        // All pages are present
-        buf[i] = kPagePresent;
-        break;
-      case 1:
-        // All Pages are swapped
-        buf[i] = kPageSwapped;
-        break;
-      case 2:
-        // All pages are holes
-        buf[i] = 0;
-        break;
-      case 3:
-        // Every other page is a hole, rest are present
-        if (i % 2 == 0) {
-          buf[i] = 0;
-        } else if (i % 2 == 1) {
-          buf[i] = kPagePresent;
-        }
-        break;
-      case 4:
-        // Every other page is swapped, rest are present
-        if (i % 2 == 0) {
-          buf[i] = kPageSwapped;
-        } else if (i % 2 == 1) {
-          buf[i] = kPagePresent;
-        }
-        break;
-      case 5:
-        // Every other page is swapped, rest are holes
-        if (i % 2 == 0) {
-          buf[i] = kPageSwapped;
-        } else if (i % 2 == 1) {
-          buf[i] = 0;
-        }
-        break;
-    }
-  }
-  int size_of_write = num_pages * sizeof(uint64_t);
-  CHECK_EQ(write(write_fd, buf.data(), size_of_write), size_of_write);
-  CHECK_EQ(close(write_fd), 0) << errno;
-}
+                               int num_pages) { __builtin_trap() /* STUB: not implemented */; }
 
-Residency::SinglePageBitmaps GenerateExpectedSinglePageBitmaps(int case_num) {
-  Bitmap<512> expected_unbacked;
-  Bitmap<512> expected_swapped;
-  switch (case_num) {
-    case 0:
-      // All Pages are present. Both bitmaps are 0
-      break;
-    case 1:
-      // All Pages are swapped. Swapped bitmap is all 1
-      expected_swapped.SetRange(0, 512);
-      break;
-    case 2:
-      // All pages are holes. Unbacked bitmap is all 1
-      expected_unbacked.SetRange(0, 512);
-      break;
-    case 3:
-      // Every other page is a hole, rest are present.
-      // Both bitmaps are 0 and 1 alternating
-      for (int idx = 0; idx < 512; idx += 2) {
-        if (idx % 2 == 0) {
-          expected_unbacked.SetBit(idx);
-        }
-      }
-      break;
-    case 4:
-      // Every other page is swapped, rest are present,
-      // Swapped bitmap are 0 and 1 alternating
-      for (int idx = 0; idx < 512; idx += 2) {
-        if (idx % 2 == 0) {
-          expected_swapped.SetBit(idx);
-        }
-      }
-      break;
-    case 5:
-      // Every other page is swapped, rest are holes,
-      // Swapped bitmaps are 0 and 1 alternating
-      // Unbacked bitmaps are 1 and 0 alternating
-      for (int idx = 0; idx < 512; idx++) {
-        if (idx % 2 == 0) {
-          expected_swapped.SetBit(idx);
-        } else {
-          expected_unbacked.SetBit(idx);
-        }
-      }
-      break;
-  }
-  return Residency::SinglePageBitmaps{expected_unbacked, expected_swapped,
-                                      absl::StatusCode::kOk};
-}
+Residency::SinglePageBitmaps GenerateExpectedSinglePageBitmaps(int case_num) { __builtin_trap() /* STUB: not implemented */; }
 
 // Method that compares two bitmaps to see if they are equivalent
-bool BitmapsAreEqual(const Bitmap<512>& bitmap1, const Bitmap<512>& bitmap2) {
-  for (int i = 0; i < 512; ++i) {
-    if (bitmap1.GetBit(i) != bitmap2.GetBit(i)) {
-      return false;
-    }
-  }
-  return true;
-}
+bool BitmapsAreEqual(const Bitmap<512>& bitmap1, const Bitmap<512>& bitmap2) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(PageMapTest, GetUnbackedAndSwappedBitmaps) {
   constexpr int kNumCases = 6;

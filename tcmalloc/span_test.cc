@@ -55,25 +55,11 @@ constexpr uint64_t kAllocTimeMask = ~uint64_t{0xFF};
 
 class RawSpan {
  public:
-  void Init(size_t size_class) {
-    size_t size = tc_globals.sizemap().class_to_size(size_class);
-    auto npages = tc_globals.sizemap().class_to_pages(size_class);
-    size_t objects_per_span = npages.in_bytes() / size;
+  void Init(size_t size_class) { __builtin_trap() /* STUB: not implemented */; }
 
-    int res = posix_memalign(&mem_, kPageSize, npages.in_bytes());
-    TC_CHECK_EQ(res, 0);
+  ~RawSpan() { __builtin_trap() /* STUB: not implemented */; }
 
-    // Dynamically allocate so ASan can flag if we run out of bounds.
-    span_ = std::make_unique<Span>(Range(PageIdContaining(mem_), npages));
-    TC_CHECK_EQ(
-        span_->BuildFreelist(size, objects_per_span, {}, kSpanAllocTime), 0);
-  }
-
-  ~RawSpan() {
-    free(mem_);
-  }
-
-  Span& span() { return *span_; }
+  Span& span() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void* mem_ = nullptr;
@@ -91,27 +77,9 @@ class SpanTest : public testing::TestWithParam<size_t> {
   RawSpan raw_span_;
 
  private:
-  void SetUp() override {
-#if ABSL_HAVE_HWADDRESS_SANITIZER
-    GTEST_SKIP()
-        << "Skipping under HWASan, which uses the top bits of the pointer.";
-#endif
+  void SetUp() override { __builtin_trap() /* STUB: not implemented */; }
 
-    size_class_ = GetParam();
-    size_ = tc_globals.sizemap().class_to_size(size_class_);
-    if (size_ == 0) {
-      GTEST_SKIP() << "Skipping empty size class.";
-    }
-
-    npages_ = tc_globals.sizemap().class_to_pages(size_class_);
-    batch_size_ = tc_globals.sizemap().num_objects_to_move(size_class_);
-    objects_per_span_ = npages_.in_bytes() / size_;
-    reciprocal_ = Span::CalcReciprocal(size_);
-
-    raw_span_.Init(size_class_);
-  }
-
-  void TearDown() override {}
+  void TearDown() override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST_P(SpanTest, FreelistBasic) {

@@ -86,64 +86,25 @@ constexpr size_t kShift = 18;
 typedef class TcmallocSlab<kStressSlabs> TcmallocSlab;
 
 void* AllocSlabs(absl::FunctionRef<void*(size_t, std::align_val_t)> alloc,
-                 size_t raw_shift) {
-  Shift shift = ToShiftType(raw_shift);
-  const size_t slabs_size = GetSlabsAllocSize(shift, NumCPUs());
-  return alloc(slabs_size, kPhysicalPageAlign);
-}
+                 size_t raw_shift) { __builtin_trap() /* STUB: not implemented */; }
 
 void InitSlab(TcmallocSlab& slab,
               absl::FunctionRef<void*(size_t, std::align_val_t)> alloc,
-              absl::FunctionRef<size_t(size_t)> capacity, size_t raw_shift) {
-  void* slabs = AllocSlabs(alloc, raw_shift);
-  slab.Init(alloc, slabs, capacity, ToShiftType(raw_shift));
-}
+              absl::FunctionRef<size_t(size_t)> capacity, size_t raw_shift) { __builtin_trap() /* STUB: not implemented */; }
 
 struct GetMaxCapacity {
-  size_t operator()(size_t size_class) const {
-    if (size_class >= kStressSlabs) return 0;
-    return max_capacities[size_class].load(std::memory_order_relaxed);
-  }
+  size_t operator()(size_t size_class) const { __builtin_trap() /* STUB: not implemented */; }
 
   const std::atomic<size_t>* max_capacities;
 };
 
 class TcmallocSlabTest : public testing::Test {
  public:
-  TcmallocSlabTest() {
-    if (!IsFast()) {
-      return;
-    }
+  TcmallocSlabTest() { __builtin_trap() /* STUB: not implemented */; }
 
-// Ignore false-positive warning in GCC. For more information, see:
-// https://gcc.gnu.org/bugzilla/show_bug.cgi?id=96003
-#pragma GCC diagnostic ignored "-Wnonnull"
-    InitSlab(
-        slab_,
-        [&](size_t size, std::align_val_t align) {
-          return ByteCountingMalloc(size, align);
-        },
-        [](size_t) { return kCapacity; }, kShift);
-  }
+  ~TcmallocSlabTest() override { __builtin_trap() /* STUB: not implemented */; }
 
-  ~TcmallocSlabTest() override {
-    if (!IsFast()) {
-      return;
-    }
-
-    slab_.Destroy(sized_aligned_delete);
-  }
-
-  void* ByteCountingMalloc(size_t size, std::align_val_t alignment) {
-    void* ptr = ::operator new(size, alignment);
-    // Emulate obtaining memory as if we got it from mmap (zero'd).
-    memset(ptr, 0, size);
-    if (static_cast<size_t>(alignment) >= GetPageSize()) {
-      madvise(ptr, size, MADV_DONTNEED);
-    }
-    metadata_bytes_ += size;
-    return ptr;
-  }
+  void* ByteCountingMalloc(size_t size, std::align_val_t alignment) { __builtin_trap() /* STUB: not implemented */; }
 
   TcmallocSlab slab_;
   static constexpr size_t kCapacity = 10;
@@ -429,11 +390,7 @@ TEST_F(TcmallocSlabTest, Unit) {
   }
 }
 
-void* allocator(size_t bytes, std::align_val_t alignment) {
-  void* ptr = ::operator new(bytes, alignment);
-  memset(ptr, 0, bytes);
-  return ptr;
-}
+void* allocator(size_t bytes, std::align_val_t alignment) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST_F(TcmallocSlabTest, ResizeMaxCapacities) {
   if (MallocExtension::PerCpuCachesActive()) {
@@ -583,401 +540,30 @@ struct Context {
   absl::Span<std::atomic<bool>> has_init;
   std::atomic<size_t>* max_capacity;
 
-  GetMaxCapacity GetMaxCapacityFunctor() const { return {max_capacity}; }
+  GetMaxCapacity GetMaxCapacityFunctor() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
-void InitCpuOnce(Context& ctx, int cpu) {
-  if (cpu < 0) {
-    cpu = ctx.slab->CacheCpuSlab().first;
-    if (cpu < 0) {
-      return;
-    }
-  }
-  absl::base_internal::LowLevelCallOnce(&ctx.init[cpu], [&]() {
-    absl::MutexLock lock(ctx.mutexes[cpu]);
-    ctx.slab->InitCpu(cpu, ctx.GetMaxCapacityFunctor());
-    ctx.has_init[cpu].store(true, std::memory_order_relaxed);
-  });
-}
+void InitCpuOnce(Context& ctx, int cpu) { __builtin_trap() /* STUB: not implemented */; }
 
 int GetResizedMaxCapacities(Context& ctx,
-                            PerSizeClassMaxCapacity* new_max_capacity) {
-  std::atomic<size_t>* max_capacity = ctx.max_capacity;
-  absl::BitGen rnd;
-  size_t to_shrink = absl::Uniform<int32_t>(rnd, 0, kStressSlabs);
-  size_t to_grow = absl::Uniform<int32_t>(rnd, 0, kStressSlabs);
-  if (to_shrink == to_grow || max_capacity[to_shrink] == 0 ||
-      max_capacity[to_grow].load(std::memory_order_relaxed) ==
-          kMaxStressCapacity - 1)
-    return 0;
-  new_max_capacity[0] = PerSizeClassMaxCapacity{
-      .size_class = to_shrink,
-      .max_capacity =
-          max_capacity[to_shrink].load(std::memory_order_relaxed) - 1};
-  new_max_capacity[1] = PerSizeClassMaxCapacity{
-      .size_class = to_grow,
-      .max_capacity =
-          max_capacity[to_grow].load(std::memory_order_relaxed) + 1};
-  return 2;
-}
+                            PerSizeClassMaxCapacity* new_max_capacity) { __builtin_trap() /* STUB: not implemented */; }
 
 // TODO(b/213923453): move to an environment style of test, as in
 // FakeTransferCacheEnvironment.
 void StressThread(size_t thread_id,
-                  Context& ctx) ABSL_NO_THREAD_SAFETY_ANALYSIS {
-  EXPECT_TRUE(IsFast());
-
-  std::vector<void*>& block = (*ctx.blocks)[thread_id];
-
-  const int num_cpus = NumCPUs();
-  absl::BitGen rnd(absl::SeedSeq({thread_id}));
-  while (!*ctx.stop) {
-    size_t size_class = absl::Uniform<int32_t>(rnd, 1, kStressSlabs);
-    const int what = absl::Uniform<int32_t>(rnd, 0, 91);
-    if (what < 10) {
-      if (!block.empty()) {
-        if (ctx.slab->Push(size_class, block.back())) {
-          block.pop_back();
-        } else {
-          InitCpuOnce(ctx, -1);
-        }
-      }
-    } else if (what < 20) {
-      if (void* item = ctx.slab->Pop(size_class)) {
-        // Ensure that we never return a null item which could be indicative
-        // of a bug in lazy InitCpu initialization (b/148973091, b/147974701).
-        EXPECT_NE(item, nullptr);
-        block.push_back(item);
-      } else {
-        InitCpuOnce(ctx, -1);
-      }
-    } else if (what < 30) {
-      if (!block.empty()) {
-        void* batch[kStressCapacity];
-        size_t n = absl::Uniform<int32_t>(
-                       rnd, 0, std::min(block.size(), kStressCapacity)) +
-                   1;
-        for (size_t i = 0; i < n; ++i) {
-          batch[i] = block.back();
-          block.pop_back();
-        }
-        size_t pushed = ctx.slab->PushBatch(size_class, batch, n);
-        EXPECT_LE(pushed, n);
-        for (size_t i = 0; i < n - pushed; ++i) {
-          block.push_back(batch[i]);
-        }
-      }
-    } else if (what < 40) {
-      void* batch[kStressCapacity];
-      size_t n = absl::Uniform<int32_t>(rnd, 0, kStressCapacity) + 1;
-      size_t popped = ctx.slab->PopBatch(size_class, batch, n);
-      EXPECT_LE(popped, n);
-      for (size_t i = 0; i < popped; ++i) {
-        block.push_back(batch[i]);
-      }
-    } else if (what < 50) {
-      size_t n = absl::Uniform<int32_t>(rnd, 0, kStressCapacity) + 1;
-      for (;;) {
-        size_t c = ctx.capacity->load();
-        n = std::min(n, c);
-        if (n == 0) {
-          break;
-        }
-        if (ctx.capacity->compare_exchange_weak(c, c - n)) {
-          break;
-        }
-      }
-      size_t res = 0;
-      if (n != 0) {
-        const int cpu = ctx.slab->CacheCpuSlab().first;
-        if (cpu >= 0) {
-          // Grow mutates the header array and must be operating on
-          // an initialized core.
-          InitCpuOnce(ctx, cpu);
-
-          res = ctx.slab->Grow(cpu, size_class, n, [&](uint8_t shift) {
-            return ctx.GetMaxCapacityFunctor()(size_class);
-          });
-          EXPECT_LE(res, n);
-        }
-        ctx.capacity->fetch_add(n - res);
-      }
-    } else if (what < 60) {
-      int cpu = absl::Uniform<int32_t>(rnd, 0, num_cpus);
-      absl::MutexLock lock(ctx.mutexes[cpu]);
-      size_t len = ctx.slab->Length(cpu, size_class);
-      EXPECT_LE(len, kMaxStressCapacity);
-      size_t cap = ctx.slab->Capacity(cpu, size_class);
-      EXPECT_LE(cap, kMaxStressCapacity);
-      EXPECT_LE(len, cap);
-    } else if (what < 70) {
-      int cpu = absl::Uniform<int32_t>(rnd, 0, num_cpus);
-
-      // ShrinkOtherCache mutates the header array and must be operating on an
-      // initialized core.
-      InitCpuOnce(ctx, cpu);
-
-      absl::MutexLock lock(ctx.mutexes[cpu]);
-      size_t to_shrink = absl::Uniform<int32_t>(rnd, 0, kStressCapacity) + 1;
-      ctx.slab->StopCpu(cpu);
-      size_t total_shrunk = ctx.slab->ShrinkOtherCache(
-          cpu, size_class, to_shrink,
-          [&block](size_t size_class, void** batch, size_t n) {
-            EXPECT_LT(size_class, kStressSlabs);
-            EXPECT_LE(n, kStressCapacity);
-            EXPECT_GT(n, 0);
-            for (size_t i = 0; i < n; ++i) {
-              EXPECT_NE(batch[i], nullptr);
-              block.push_back(batch[i]);
-            }
-          });
-      ctx.slab->StartCpu(cpu);
-      EXPECT_LE(total_shrunk, to_shrink);
-      EXPECT_LE(0, total_shrunk);
-      ctx.capacity->fetch_add(total_shrunk);
-    } else if (what < 80) {
-      size_t to_grow = absl::Uniform<int32_t>(rnd, 0, kStressCapacity) + 1;
-      for (;;) {
-        size_t c = ctx.capacity->load();
-        to_grow = std::min(to_grow, c);
-        if (to_grow == 0) {
-          break;
-        }
-        if (ctx.capacity->compare_exchange_weak(c, c - to_grow)) {
-          break;
-        }
-      }
-      if (to_grow != 0) {
-        int cpu = absl::Uniform<int32_t>(rnd, 0, num_cpus);
-
-        // GrowOtherCache mutates the header array and must be operating on an
-        // initialized core.
-        InitCpuOnce(ctx, cpu);
-
-        absl::MutexLock lock(ctx.mutexes[cpu]);
-        ctx.slab->StopCpu(cpu);
-        size_t grown = ctx.slab->GrowOtherCache(
-            cpu, size_class, to_grow,
-            [&](uint8_t) { return ctx.GetMaxCapacityFunctor()(size_class); });
-        ctx.slab->StartCpu(cpu);
-        EXPECT_LE(grown, to_grow);
-        EXPECT_GE(grown, 0);
-        ctx.capacity->fetch_add(to_grow - grown);
-      }
-    } else {
-      int cpu = absl::Uniform<int32_t>(rnd, 0, num_cpus);
-      // Flip coin on whether to unregister rseq on this thread.
-      const bool unregister = absl::Bernoulli(rnd, 0.5);
-
-      // Drain mutates the header array and must be operating on an initialized
-      // core.
-      InitCpuOnce(ctx, cpu);
-
-      {
-        absl::MutexLock lock(ctx.mutexes[cpu]);
-        std::optional<ScopedUnregisterRseq> scoped_rseq;
-        if (unregister) {
-          scoped_rseq.emplace();
-          TC_ASSERT(!IsFastNoInit());
-        }
-
-        ctx.slab->Drain(
-            cpu, [&block, &ctx, cpu](int cpu_arg, size_t size_class,
-                                     void** batch, size_t size, size_t cap) {
-              EXPECT_EQ(cpu, cpu_arg);
-              EXPECT_LT(size_class, kStressSlabs);
-              EXPECT_LE(size, kMaxStressCapacity);
-              EXPECT_LE(cap, kMaxStressCapacity);
-              for (size_t i = 0; i < size; ++i) {
-                EXPECT_NE(batch[i], nullptr);
-                block.push_back(batch[i]);
-              }
-              ctx.capacity->fetch_add(cap);
-            });
-      }
-
-      // Verify we re-registered with rseq as required.
-      TC_ASSERT(IsFastNoInit());
-    }
-  }
-}
+                  Context& ctx) ABSL_NO_THREAD_SAFETY_ANALYSIS { __builtin_trap() /* STUB: not implemented */; }
 
 void ResizeMaxCapacitiesThread(
     Context& ctx, TcmallocSlab::DrainHandler drain_handler,
     absl::Span<std::pair<void*, size_t>> old_slabs_span)
-    ABSL_NO_THREAD_SAFETY_ANALYSIS {
-  absl::BitGen rnd;
-  const size_t num_cpus = NumCPUs();
-
-  while (!*ctx.stop) {
-    for (size_t cpu = 0; cpu < num_cpus; ++cpu) ctx.mutexes[cpu].lock();
-    PerSizeClassMaxCapacity new_max_capacity[2];
-    int to_resize = GetResizedMaxCapacities(ctx, new_max_capacity);
-    size_t old_slabs_idx = 0;
-
-    uint8_t shift = ctx.slab->GetShift();
-    void* slabs = AllocSlabs(allocator, shift);
-    const auto [old_slabs, old_slabs_size] = ctx.slab->UpdateMaxCapacities(
-        slabs, ctx.GetMaxCapacityFunctor(),
-        [&](int size, uint16_t cap) {
-          ctx.max_capacity[size].store(cap, std::memory_order_relaxed);
-        },
-        [&](size_t cpu) {
-          return ctx.has_init[cpu].load(std::memory_order_relaxed);
-        },
-        drain_handler, new_max_capacity, to_resize);
-    for (size_t cpu = 0; cpu < num_cpus; ++cpu) ctx.mutexes[cpu].unlock();
-    ASSERT_NE(old_slabs, nullptr);
-    // We sometimes don't madvise away the old slabs in order to simulate
-    // madvise failing.
-    const bool simulate_madvise_failure = absl::Bernoulli(rnd, 0.1);
-    if (!simulate_madvise_failure) {
-      // Verify that we do not write to an old slab, as this may indicate a bug.
-      mprotect(old_slabs, old_slabs_size, PROT_READ);
-      // It's important that we do this here in order to uncover any potential
-      // correctness issues due to madvising away the old slabs.
-      // TODO(b/214241843): we should be able to just do one MADV_DONTNEED once
-      // the kernel enables huge zero pages.
-      madvise(old_slabs, old_slabs_size, MADV_NOHUGEPAGE);
-      madvise(old_slabs, old_slabs_size, MADV_DONTNEED);
-
-      // Verify that old_slabs is now non-resident.
-      const int fd = signal_safe_open("/proc/self/pageflags", O_RDONLY);
-      if (fd < 0) continue;
-
-      // /proc/self/pageflags is an array. Each entry is a bitvector of size 64.
-      // To index the array, divide the virtual address by the pagesize. The
-      // 64b word has bit fields set.
-      const uintptr_t start_addr = reinterpret_cast<uintptr_t>(old_slabs);
-      constexpr size_t kPhysicalPageSize = EXEC_PAGESIZE;
-      for (uintptr_t addr = start_addr; addr < start_addr + old_slabs_size;
-           addr += kPhysicalPageSize) {
-        ASSERT_EQ(addr % kPhysicalPageSize, 0);
-        // Offset in /proc/self/pageflags.
-        const off64_t offset = addr / kPhysicalPageSize * 8;
-        uint64_t entry = 0;
-        // Ignore false-positive warning in GCC.
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wattribute-warning"
-#endif
-        const int64_t bytes_read = pread(fd, &entry, sizeof(entry), offset);
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
-        ASSERT_EQ(bytes_read, sizeof(entry));
-        constexpr uint64_t kExpectedBits =
-            (uint64_t{1} << KPF_ZERO_PAGE) | (uint64_t{1} << KPF_NOPAGE);
-        ASSERT_NE(entry & kExpectedBits, 0)
-            << entry << " " << addr << " " << start_addr;
-      }
-      signal_safe_close(fd);
-    }
-
-    // Delete the old slab from 100 iterations ago.
-    if (old_slabs_span[old_slabs_idx].first != nullptr) {
-      auto [old_slabs, old_slabs_size] = old_slabs_span[old_slabs_idx];
-
-      mprotect(old_slabs, old_slabs_size, PROT_READ | PROT_WRITE);
-      sized_aligned_delete(old_slabs, old_slabs_size,
-                           std::align_val_t{EXEC_PAGESIZE});
-    }
-    old_slabs_span[old_slabs_idx] = {old_slabs, old_slabs_size};
-    if (++old_slabs_idx == old_slabs_span.size()) old_slabs_idx = 0;
-  }
-}
+    ABSL_NO_THREAD_SAFETY_ANALYSIS { __builtin_trap() /* STUB: not implemented */; }
 
 constexpr size_t kResizeInitialShift = 14;
 constexpr size_t kResizeMaxShift = 18;
 
 void ResizeSlabsThread(Context& ctx, TcmallocSlab::DrainHandler drain_handler,
                        absl::Span<std::pair<void*, size_t>> old_slabs_span)
-    ABSL_NO_THREAD_SAFETY_ANALYSIS {
-  absl::BitGen rnd;
-  const size_t num_cpus = NumCPUs();
-  size_t shift = kResizeInitialShift;
-  size_t old_slabs_idx = 0;
-  for (int i = 0; i < 10; ++i) {
-    if (shift == kResizeInitialShift) {
-      ++shift;
-    } else if (shift == kResizeMaxShift) {
-      --shift;
-    } else {
-      const bool grow = absl::Bernoulli(rnd, 0.5);
-      if (grow) {
-        ++shift;
-      } else {
-        --shift;
-      }
-    }
-    for (size_t cpu = 0; cpu < num_cpus; ++cpu) ctx.mutexes[cpu].lock();
-    void* slabs = AllocSlabs(allocator, shift);
-    const auto [old_slabs, old_slabs_size] = ctx.slab->ResizeSlabs(
-        ToShiftType(shift), slabs, ctx.GetMaxCapacityFunctor(),
-        [&](size_t cpu) {
-          return ctx.has_init[cpu].load(std::memory_order_relaxed);
-        },
-        drain_handler);
-    for (size_t cpu = 0; cpu < num_cpus; ++cpu) ctx.mutexes[cpu].unlock();
-    ASSERT_NE(old_slabs, nullptr);
-    // We sometimes don't madvise away the old slabs in order to simulate
-    // madvise failing.
-    const bool simulate_madvise_failure = absl::Bernoulli(rnd, 0.1);
-    if (!simulate_madvise_failure) {
-      // Verify that we do not write to an old slab, as this may indicate a bug.
-      mprotect(old_slabs, old_slabs_size, PROT_READ);
-      // It's important that we do this here in order to uncover any potential
-      // correctness issues due to madvising away the old slabs.
-      // TODO(b/214241843): we should be able to just do one MADV_DONTNEED once
-      // the kernel enables huge zero pages.
-      madvise(old_slabs, old_slabs_size, MADV_NOHUGEPAGE);
-      madvise(old_slabs, old_slabs_size, MADV_DONTNEED);
-
-      // Verify that old_slabs is now non-resident.
-      const int fd = signal_safe_open("/proc/self/pageflags", O_RDONLY);
-      if (fd < 0) continue;
-
-      // /proc/self/pageflags is an array. Each entry is a bitvector of size 64.
-      // To index the array, divide the virtual address by the pagesize. The
-      // 64b word has bit fields set.
-      const uintptr_t start_addr = reinterpret_cast<uintptr_t>(old_slabs);
-      constexpr size_t kPhysicalPageSize = EXEC_PAGESIZE;
-      for (uintptr_t addr = start_addr; addr < start_addr + old_slabs_size;
-           addr += kPhysicalPageSize) {
-        ASSERT_EQ(addr % kPhysicalPageSize, 0);
-        // Offset in /proc/self/pageflags.
-        const off64_t offset = addr / kPhysicalPageSize * 8;
-        uint64_t entry = 0;
-// Ignore false-positive warning in GCC.
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wattribute-warning"
-#endif
-        const int64_t bytes_read = pread(fd, &entry, sizeof(entry), offset);
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
-        ASSERT_EQ(bytes_read, sizeof(entry));
-        constexpr uint64_t kExpectedBits =
-            (uint64_t{1} << KPF_ZERO_PAGE) | (uint64_t{1} << KPF_NOPAGE);
-        ASSERT_NE(entry & kExpectedBits, 0)
-            << entry << " " << addr << " " << start_addr;
-      }
-      signal_safe_close(fd);
-    }
-
-    // Delete the old slab from 100 iterations ago.
-    if (old_slabs_span[old_slabs_idx].first != nullptr) {
-      auto [old_slabs, old_slabs_size] = old_slabs_span[old_slabs_idx];
-
-      mprotect(old_slabs, old_slabs_size, PROT_READ | PROT_WRITE);
-      sized_aligned_delete(old_slabs, old_slabs_size,
-                           std::align_val_t{EXEC_PAGESIZE});
-    }
-    old_slabs_span[old_slabs_idx] = {old_slabs, old_slabs_size};
-    if (++old_slabs_idx == old_slabs_span.size()) old_slabs_idx = 0;
-  }
-}
+    ABSL_NO_THREAD_SAFETY_ANALYSIS { __builtin_trap() /* STUB: not implemented */; }
 
 class StressThreadTest : public testing::TestWithParam<std::tuple<bool, bool>> {
 };
@@ -1133,12 +719,7 @@ TEST(TcmallocSlab, SMP) {
 }
 
 #if ABSL_INTERNAL_HAVE_ELF_SYMBOLIZE
-int FilterElfHeader(struct dl_phdr_info* info, size_t size, void* data) {
-  *reinterpret_cast<uintptr_t*>(data) =
-      reinterpret_cast<uintptr_t>(info->dlpi_addr);
-  // No further iteration wanted.
-  return 1;
-}
+int FilterElfHeader(struct dl_phdr_info* info, size_t size, void* data) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 TEST(TcmallocSlab, CriticalSectionMetadata) {
@@ -1219,79 +800,10 @@ TEST(TcmallocSlab, CriticalSectionMetadata) {
 #endif
 }
 
-void BM_PushPop(benchmark::State& state) {
-  TC_CHECK(IsFast());
-  constexpr int kCpu = 0;
-  constexpr size_t kSizeClass = 0;
-  // Fake being on the given CPU. This allows Grow to succeed for
-  // kCpu/kSizeClass, and then we Push/Pop repeatedly on kCpu/kSizeClass.
-  // Note that no other thread has access to `slab` so we don't need to worry
-  // about races.
-  ScopedFakeCpuId fake_cpu_id(kCpu);
-  constexpr int kBatchSize = 32;
-  TcmallocSlab slab;
-
-#pragma GCC diagnostic ignored "-Wnonnull"
-  const auto get_capacity = [](size_t size_class) -> size_t {
-    return kBatchSize;
-  };
-  InitSlab(slab, allocator, get_capacity, kShift);
-  for (int cpu = 0, n = NumCPUs(); cpu < n; ++cpu) {
-    slab.InitCpu(cpu, get_capacity);
-  }
-  auto [cpu, _] = slab.CacheCpuSlab();
-  TC_CHECK_EQ(cpu, kCpu);
-
-  TC_CHECK_EQ(slab.Grow(kCpu, kSizeClass, kBatchSize,
-                        [](uint8_t shift) { return kBatchSize; }),
-              kBatchSize);
-  void* batch[kBatchSize];
-  for (int i = 0; i < kBatchSize; i++) {
-    batch[i] = &batch[i];
-  }
-  for (auto _ : state) {
-    for (size_t x = 0; x < kBatchSize; x++) {
-      TC_CHECK(slab.Push(kSizeClass, batch[x]));
-    }
-    for (size_t x = 0; x < kBatchSize; x++) {
-      TC_CHECK(slab.Pop(kSizeClass) == batch[kBatchSize - x - 1]);
-    }
-  }
-}
+void BM_PushPop(benchmark::State& state) { __builtin_trap() /* STUB: not implemented */; }
 BENCHMARK(BM_PushPop);
 
-void BM_PushPopBatch(benchmark::State& state) {
-  TC_CHECK(IsFast());
-  constexpr int kCpu = 0;
-  constexpr size_t kSizeClass = 0;
-  // Fake being on the given CPU. This allows Grow to succeed for
-  // kCpu/kSizeClass, and then we Push/PopBatch repeatedly on kCpu/kSizeClass.
-  // Note that no other thread has access to `slab` so we don't need to worry
-  // about races.
-  ScopedFakeCpuId fake_cpu_id(kCpu);
-  constexpr int kBatchSize = 32;
-  TcmallocSlab slab;
-  const auto get_capacity = [](size_t size_class) -> size_t {
-    return kBatchSize;
-  };
-  InitSlab(slab, allocator, get_capacity, kShift);
-  for (int cpu = 0, n = NumCPUs(); cpu < n; ++cpu) {
-    slab.InitCpu(cpu, get_capacity);
-  }
-  auto [cpu, _] = slab.CacheCpuSlab();
-  TC_CHECK_EQ(cpu, kCpu);
-  TC_CHECK_EQ(slab.Grow(kCpu, kSizeClass, kBatchSize,
-                        [](uint8_t shift) { return kBatchSize; }),
-              kBatchSize);
-  void* batch[kBatchSize];
-  for (int i = 0; i < kBatchSize; i++) {
-    batch[i] = &batch[i];
-  }
-  for (auto _ : state) {
-    TC_CHECK_EQ(slab.PushBatch(kSizeClass, batch, kBatchSize), kBatchSize);
-    TC_CHECK_EQ(slab.PopBatch(kSizeClass, batch, kBatchSize), kBatchSize);
-  }
-}
+void BM_PushPopBatch(benchmark::State& state) { __builtin_trap() /* STUB: not implemented */; }
 BENCHMARK(BM_PushPopBatch);
 
 }  // namespace

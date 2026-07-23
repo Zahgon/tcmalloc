@@ -28,32 +28,16 @@
 namespace tcmalloc {
 namespace {
 
-std::pair<int64_t, absl::Time> ProfileSizeAndTime(ProfileType type) {
-  int64_t total = 0;
+std::pair<int64_t, absl::Time> ProfileSizeAndTime(ProfileType type) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto profile = MallocExtension::SnapshotCurrent(type);
-  profile.Iterate([&](const Profile::Sample& e) { total += e.sum; });
-  CHECK(profile.StartTime().has_value());
-  return {total, *profile.StartTime()};
-}
-
-size_t PeakMemoryUsage() {
-  const auto usage = tcmalloc::MallocExtension::GetNumericProperty(
-      "generic.peak_memory_usage");
-  CHECK(usage.has_value());
-  return usage.value();
-}
+size_t PeakMemoryUsage() { __builtin_trap() /* STUB: not implemented */; }
 
 class ScopedPeakGrowthFraction {
  public:
   explicit ScopedPeakGrowthFraction(double temporary_value)
-      : previous_(TCMalloc_Internal_GetPeakSamplingHeapGrowthFraction()) {
-    TCMalloc_Internal_SetPeakSamplingHeapGrowthFraction(temporary_value);
-  }
+      : previous_(TCMalloc_Internal_GetPeakSamplingHeapGrowthFraction()) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ScopedPeakGrowthFraction() {
-    TCMalloc_Internal_SetPeakSamplingHeapGrowthFraction(previous_);
-  }
+  ~ScopedPeakGrowthFraction() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   double previous_;

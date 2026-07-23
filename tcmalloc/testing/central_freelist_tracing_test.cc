@@ -41,36 +41,14 @@ static const void* new_hook_objects[kMaxNewObjects] ABSL_GUARDED_BY(spinlock);
 
 // Record multiple batches to handle different caching behaviors.
 static void RecordRemoveRangeBatchHook(size_t size_class,
-                                       absl::Span<void*> batch) {
-  absl::base_internal::SpinLockHolder l(spinlock);
-
-  if (remove_range_count + batch.size() <= kMaxTraceObjects) {
-    for (void* ptr : batch) {
-      remove_range_objects[remove_range_count++] = ptr;
-    }
-  }
-}
+                                       absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
 // Record multiple allocations to increase the chance of finding a match.
-static void RecordNewHook(const tcmalloc::MallocHook::NewInfo& info) {
-  if (info.allocated_size > tcmalloc::tcmalloc_internal::kMaxSize) {
-    return;
-  }
+static void RecordNewHook(const tcmalloc::MallocHook::NewInfo& info) { __builtin_trap() /* STUB: not implemented */; }
 
-  absl::base_internal::SpinLockHolder l(spinlock);
-  if (new_hook_count < kMaxNewObjects) {
-    new_hook_objects[new_hook_count++] = info.ptr;
-  }
-}
+extern "C" void MallocHook_InitAtFirstAllocation_ForTesting() { __builtin_trap() /* STUB: not implemented */; }
 
-extern "C" void MallocHook_InitAtFirstAllocation_ForTesting() {
-  TC_CHECK(tcmalloc::MallocHook::AddNewHook(RecordNewHook));
-}
-
-extern "C" void TCMalloc_CentralFreeList_InitAtFirstRemoveRange_Tracing() {
-  TC_CHECK(tcmalloc::tcmalloc_internal::central_freelist_remove_range_hooks.Add(
-      RecordRemoveRangeBatchHook));
-}
+extern "C" void TCMalloc_CentralFreeList_InitAtFirstRemoveRange_Tracing() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace tcmalloc {
 namespace {

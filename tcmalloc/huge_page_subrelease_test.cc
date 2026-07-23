@@ -41,15 +41,13 @@ namespace {
 class StatsTrackerTest : public testing::Test {
  private:
   static int64_t clock_;
-  static int64_t FakeClock() { return clock_; }
-  static void ResetClock() { clock_ = 0; }
-  static double GetFakeClockFrequency() {
-    return absl::ToDoubleNanoseconds(absl::Seconds(2));
-  }
+  static int64_t FakeClock() { __builtin_trap() /* STUB: not implemented */; }
+  static void ResetClock() { __builtin_trap() /* STUB: not implemented */; }
+  static double GetFakeClockFrequency() { __builtin_trap() /* STUB: not implemented */; }
 
   // Helper struct whose sole purpose is to call ResetClock() upon construction.
   struct ClockResetter {
-    ClockResetter() { ResetClock(); }
+    ClockResetter() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // This ensures ResetClock() is called before the constructor runs
@@ -69,10 +67,7 @@ class StatsTrackerTest : public testing::Test {
       /*summary_interval=*/absl::Minutes(5), /*demand_cap_interval=*/
       absl::Minutes(10)};
 
-  void Advance(absl::Duration d) {
-    clock_ += static_cast<int64_t>(absl::ToDoubleSeconds(d) *
-                                   GetFakeClockFrequency());
-  }
+  void Advance(absl::Duration d) { __builtin_trap() /* STUB: not implemented */; }
 
   // Generates four data points for the tracker that represent "interesting"
   // points (i.e., min/max pages demand).
@@ -86,26 +81,10 @@ class StatsTrackerTest : public testing::Test {
 int64_t StatsTrackerTest::clock_{0};
 
 void StatsTrackerTest::GenerateInterestingPoints(Length num_pages,
-                                                 Length num_free_pages) {
-  for (int i = 0; i <= 1; ++i) {
-    for (int j = 0; j <= 1; ++j) {
-      StatsTrackerType::SubreleaseStats stats;
-      stats.num_pages = num_pages + Length((i == 0) ? 4 : 8 * j);
-      stats.free_pages = num_free_pages + Length(10 * i + j);
-      stats.unmapped_pages = Length(10);
-      tracker_.Report(stats);
-    }
-  }
-}
+                                                 Length num_free_pages) { __builtin_trap() /* STUB: not implemented */; }
 
 void StatsTrackerTest::GenerateDemandPoint(Length num_pages,
-                                           Length num_free_pages) {
-  StatsTrackerType::SubreleaseStats stats;
-  stats.num_pages = num_pages;
-  stats.free_pages = num_free_pages;
-  stats.unmapped_pages = Length(0);
-  tracker_.Report(stats);
-}
+                                           Length num_free_pages) { __builtin_trap() /* STUB: not implemented */; }
 
 // Tests that the tracker aggregates all data correctly. The output is tested by
 // comparing the text output of the tracker. While this is a bit verbose, it is

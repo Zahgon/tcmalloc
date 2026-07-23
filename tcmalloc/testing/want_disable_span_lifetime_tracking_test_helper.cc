@@ -19,14 +19,4 @@
 #include "absl/strings/string_view.h"
 #include "tcmalloc/malloc_extension.h"
 
-int main(int argc, char** argv) {
-  std::string input = tcmalloc::MallocExtension::GetStats();
-
-  if (absl::StrContains(input, "PARAMETER tcmalloc_span_lifetime_tracking 1")) {
-    printf("Active");
-  } else {
-    printf("Inactive");
-  }
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

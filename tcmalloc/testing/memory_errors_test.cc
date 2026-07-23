@@ -56,10 +56,7 @@ using tcmalloc_internal::tc_globals;
 
 class GuardedAllocAlignmentTest : public testing::Test, ScopedAlwaysSample {
  public:
-  GuardedAllocAlignmentTest() {
-    MallocExtension::ActivateGuardedSampling();
-    tc_globals.guardedpage_allocator().Reset();
-  }
+  GuardedAllocAlignmentTest() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace {
@@ -125,15 +122,7 @@ TEST_F(GuardedAllocAlignmentTest, AlignedNew) {
 // method StackTraceFilter::Reset as a friend.
 class TcMallocTest : public testing::Test {
  protected:
-  TcMallocTest() {
-    // Start with clean state to avoid hash collisions.
-    tc_globals.guardedpage_allocator().Reset();
-    MallocExtension::SetGuardedSamplingInterval(
-        10 * MallocExtension::GetProfileSamplingInterval());
-
-    // Prevent SEGV handler from writing XML properties in death tests.
-    unsetenv("XML_OUTPUT_FILE");
-  }
+  TcMallocTest() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace {

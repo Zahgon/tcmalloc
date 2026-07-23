@@ -22,61 +22,25 @@
 namespace tcmalloc {
 namespace tcmalloc_internal {
 
-void RealCentralFreeListForTesting::AllocateBatch(absl::Span<void*> batch) {
-  int total = 0;
+void RealCentralFreeListForTesting::AllocateBatch(absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
-  while (total < batch.size()) {
-    const int to_remove = batch.size() - total;
-    const int removed = RemoveRange(batch.subspan(total));
-    ASSERT_GT(removed, 0);
-    ASSERT_LE(removed, to_remove);
-    total += removed;
-  }
-}
+void RealCentralFreeListForTesting::FreeBatch(absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
-void RealCentralFreeListForTesting::FreeBatch(absl::Span<void*> batch) {
-  InsertRange(batch);
-}
+void MinimalFakeCentralFreeList::AllocateBatch(absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
-void MinimalFakeCentralFreeList::AllocateBatch(absl::Span<void*> batch) {
-  for (void*& v : batch) v = &v;
-}
+void MinimalFakeCentralFreeList::FreeBatch(absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
-void MinimalFakeCentralFreeList::FreeBatch(absl::Span<void*> batch) {
-  for (void* x : batch) TC_CHECK_NE(x, nullptr);
-}
+void MinimalFakeCentralFreeList::InsertRange(absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
-void MinimalFakeCentralFreeList::InsertRange(absl::Span<void*> batch) {
-  absl::base_internal::SpinLockHolder h(lock_);
-  FreeBatch(batch);
-}
+int MinimalFakeCentralFreeList::RemoveRange(absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
-int MinimalFakeCentralFreeList::RemoveRange(absl::Span<void*> batch) {
-  absl::base_internal::SpinLockHolder h(lock_);
-  AllocateBatch(batch);
-  return batch.size();
-}
+void FakeCentralFreeList::AllocateBatch(absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
-void FakeCentralFreeList::AllocateBatch(absl::Span<void*> batch) {
-  for (int i = 0; i < batch.size(); ++i) {
-    batch[i] = ::operator new(4);
-  }
-}
+void FakeCentralFreeList::FreeBatch(absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
-void FakeCentralFreeList::FreeBatch(absl::Span<void*> batch) {
-  for (void* x : batch) {
-    ::operator delete(x);
-  }
-}
+void FakeCentralFreeList::InsertRange(absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
-void FakeCentralFreeList::InsertRange(absl::Span<void*> batch) {
-  FreeBatch(batch);
-}
-
-int FakeCentralFreeList::RemoveRange(absl::Span<void*> batch) {
-  AllocateBatch(batch);
-  return batch.size();
-}
+int FakeCentralFreeList::RemoveRange(absl::Span<void*> batch) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace tcmalloc_internal
 }  // namespace tcmalloc

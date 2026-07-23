@@ -64,40 +64,27 @@ namespace tcmalloc_internal {
 class PageFlagsFriend {
  public:
   explicit PageFlagsFriend() = default;
-  explicit PageFlagsFriend(absl::string_view filename) : r_(filename.data()) {}
+  explicit PageFlagsFriend(absl::string_view filename) : r_(filename.data()) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  decltype(auto) Get(Args&&... args) {
-    return r_.Get(std::forward<Args>(args)...);
-  }
+  decltype(auto) Get(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) MaybeReadStaleScanSeconds(absl::string_view filename) {
-    return r_.MaybeReadStaleScanSeconds(filename.data());
-  }
+  decltype(auto) MaybeReadStaleScanSeconds(absl::string_view filename) { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) CachedScanSeconds() { return r_.cached_scan_seconds_; }
+  decltype(auto) CachedScanSeconds() { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) IsHugepageBacked(const void* const addr) {
-    return r_.IsHugepageBacked(addr);
-  }
+  decltype(auto) IsHugepageBacked(const void* const addr) { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) GetSinglePageBitmaps(const void* addr) {
-    return r_.GetSinglePageBitmaps(addr);
-  }
+  decltype(auto) GetSinglePageBitmaps(const void* addr) { __builtin_trap() /* STUB: not implemented */; }
 
   void SetCachedScanSeconds(
-      decltype(PageFlags::cached_scan_seconds_) scan_seconds) {
-    r_.cached_scan_seconds_ = scan_seconds;
-  }
+      decltype(PageFlags::cached_scan_seconds_) scan_seconds) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   PageFlags r_;
 };
 
-std::ostream& operator<<(std::ostream& os, const PageStats& s) {
-  return os << "{ stale = " << s.bytes_stale << ", locked = " << s.bytes_locked
-            << ", stale_scan_seconds = " << s.stale_scan_seconds << "}";
-}
+std::ostream& operator<<(std::ostream& os, const PageStats& s) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
@@ -115,15 +102,7 @@ constexpr size_t kHugePageSize = 2 << 20;
 constexpr size_t kHugePageMask = ~(kHugePageSize - 1);
 
 // Write the given content into the given filename. Suitable only for tests.
-void SetContents(absl::string_view filename, absl::string_view content) {
-  int fd =
-      signal_safe_open(filename.data(), O_CREAT | O_WRONLY | O_TRUNC, 0644);
-  CHECK_NE(fd, -1) << errno << " while writing to " << filename;
-  int written =
-      signal_safe_write(fd, content.data(), content.length(), nullptr);
-  CHECK_EQ(written, content.length()) << errno;
-  CHECK_EQ(signal_safe_close(fd), 0) << errno;
-}
+void SetContents(absl::string_view filename, absl::string_view content) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(PageFlagsTest, Smoke) {
   GTEST_SKIP() << "pageflags not commonly available";
@@ -172,39 +151,7 @@ TEST(PageFlagsTest, Alignment) {
 // we return a pointer to `obj` in the alternate virtual memory space. If `obj`
 // is page-aligned, this is a zero pointer (not to be confused with a null
 // pointer).
-void* GenerateAllStaleTest(absl::string_view filename, void* obj, size_t size) {
-  const size_t kHardwarePageSize = getpagesize();
-
-  uintptr_t ptr = reinterpret_cast<uintptr_t>(obj);
-  uintptr_t pages_start = ptr & kHugePageMask;
-  uintptr_t new_offset = ptr - pages_start;
-
-  off_t file_read_offset = pages_start / kHardwarePageSize * kPagemapEntrySize;
-  int read_fd = signal_safe_open("/proc/self/pageflags", O_RDONLY);
-  CHECK_NE(read_fd, -1)
-      << StrError(errno)
-      << " while reading pageflags; does your kernel support it?";
-  int write_fd =
-      signal_safe_open(filename.data(), O_CREAT | O_WRONLY, S_IRUSR | S_IWUSR);
-  CHECK_NE(write_fd, -1) << errno;
-
-  CHECK_EQ(::lseek(read_fd, file_read_offset, SEEK_SET), file_read_offset);
-  std::array<uint64_t, kHugePageSize / sizeof(uint64_t)> buf;
-  for (int i = 0; i < size / kHugePageSize + 3; ++i) {
-    CHECK_EQ(signal_safe_read(read_fd, reinterpret_cast<char*>(buf.data()),
-                              kHugePageSize, nullptr),
-             kHugePageSize);
-    for (uint64_t& page : buf) {
-      if ((page & kPageHead) == kPageHead || (page & kPageTail) != kPageTail) {
-        page |= kPageStale;
-      }
-    }
-    CHECK_EQ(write(write_fd, buf.data(), kHugePageSize), kHugePageSize);
-  }
-  CHECK_EQ(close(read_fd), 0) << errno;
-  CHECK_EQ(close(write_fd), 0) << errno;
-  return reinterpret_cast<void*>(new_offset);
-}
+void* GenerateAllStaleTest(absl::string_view filename, void* obj, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(PageFlagsTest, Stale) {
   GTEST_SKIP() << "pageflags not commonly available";
@@ -547,17 +494,7 @@ TEST(StaleSeconds, Read) {
   EXPECT_THAT(result, Optional(FieldsAre(1, 0, 123)));
 }
 
-void ExpectStaleSecondsFailedReadFrom(absl::string_view filename) {
-  std::optional<AllocationGuard> g;
-  g.emplace();
-  PageFlagsFriend s;
-  auto read_seconds = s.MaybeReadStaleScanSeconds(filename);
-  auto cached_seconds = s.CachedScanSeconds();
-  g.reset();
-
-  EXPECT_EQ(read_seconds, cached_seconds);
-  EXPECT_EQ(cached_seconds, 0);
-}
+void ExpectStaleSecondsFailedReadFrom(absl::string_view filename) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(StaleSeconds, NotFound) {
   ExpectStaleSecondsFailedReadFrom(absl::StrCat(

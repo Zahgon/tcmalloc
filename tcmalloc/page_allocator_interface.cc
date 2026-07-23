@@ -24,12 +24,5 @@
 #include "tcmalloc/internal/memory_tag.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
-
-PageAllocatorInterface::PageAllocatorInterface(const char* label, MemoryTag tag)
-    : info_(label), tag_(tag) {}
-
-}  // namespace tcmalloc_internal
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 GOOGLE_MALLOC_SECTION_END

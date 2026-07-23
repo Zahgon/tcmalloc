@@ -40,22 +40,7 @@
 namespace tcmalloc::tcmalloc_internal {
 namespace {
 
-void WildPointerUnsizedDelete(uintptr_t ptr) {
-  GTEST_SKIP() << "Skipping";
-
-  // It is perfectly reasonable for the pointer to be nullptr.
-  if (ptr == 0) {
-    return;
-  }
-
-  LongJmpScope scope;
-  if (setjmp(scope.buf_)) {
-    return;
-  }
-
-  TCMallocInternalDelete(absl::bit_cast<void*>(ptr));
-  LOG(FATAL) << "should have caught error and not reached this point";
-}
+void WildPointerUnsizedDelete(uintptr_t ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(MemoryErrorsFuzzTest, WildPointerUnsizedDeleteRegression) {
   WildPointerUnsizedDelete(0);
@@ -66,20 +51,7 @@ TEST(MemoryErrorsFuzzTest, WildPointerUnsizedDeleteRegression) {
 
 FUZZ_TEST(MemoryErrorsFuzzTest, WildPointerUnsizedDelete);
 
-void WildPointerRealloc(uintptr_t ptr, size_t new_size) {
-  GTEST_SKIP() << "Skipping";
-
-  LongJmpScope scope;
-  if (setjmp(scope.buf_)) {
-    return;
-  }
-
-  void* new_ptr = TCMallocInternalRealloc(absl::bit_cast<void*>(ptr), new_size);
-  // We should have caught the error and not reached this point unless ptr was
-  // nullptr.
-  EXPECT_EQ(ptr, 0);
-  TCMallocInternalFree(new_ptr);
-}
+void WildPointerRealloc(uintptr_t ptr, size_t new_size) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(MemoryErrorsFuzzTest, WildPointerReallocRegression) {
   WildPointerRealloc(4406726867650173363ull, 1);
@@ -88,30 +60,7 @@ TEST(MemoryErrorsFuzzTest, WildPointerReallocRegression) {
 // TODO: b/457842787 - Re-enable once the test is fixed.
 FUZZ_TEST(DISABLED_MemoryErrorsFuzzTest, WildPointerRealloc);
 
-void WildPointerSizedDelete(uintptr_t ptr, size_t size) {
-  GTEST_SKIP() << "Skipping";
-
-  // It is perfectly reasonable for the pointer to be nullptr.
-  if (ptr == 0) {
-    return;
-  }
-
-  // The pointer must either be non-normal or larger than kMaxSize.  We don't
-  // expect to have lightweight checks otherwise.
-  if (auto tag = GetMemoryTag(absl::bit_cast<void*>(ptr));
-      (tag == MemoryTag::kNormal || tag == MemoryTag::kNormalP1) &&
-      size <= kMaxSize) {
-    return;
-  }
-
-  LongJmpScope scope;
-  if (setjmp(scope.buf_)) {
-    return;
-  }
-
-  TCMallocInternalDeleteSized(absl::bit_cast<void*>(ptr), size);
-  LOG(FATAL) << "should have caught error and not reached this point";
-}
+void WildPointerSizedDelete(uintptr_t ptr, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(MemoryErrorsFuzzTest, WildPointerSizedDeleteRegression) {
   WildPointerSizedDelete(18446744073709551615ull, 18446744073709551615ull);
@@ -126,33 +75,7 @@ TEST(MemoryErrorsFuzzTest, DISABLED_WildPointerSizedDeleteRegression2) {
 // TODO: b/457842787 - Re-enable once the test is fixed.
 FUZZ_TEST(DISABLED_MemoryErrorsFuzzTest, WildPointerSizedDelete);
 
-void MismatchedSizedDelete(size_t allocated, size_t deallocated) {
-  GTEST_SKIP() << "Skipping";
-
-  void* ptr = TCMallocInternalNewNothrow(allocated, std::nothrow);
-  if (ptr == nullptr) {
-    return;
-  }
-
-  // The pointer needs to be sampled or large for us to detect the error.
-  if (!IsSampledMemory(ptr) && deallocated <= kMaxSize) {
-    TCMallocInternalDeleteSized(ptr, allocated);
-    return;
-  }
-
-  const size_t actual_size = MallocExtension_Internal_GetAllocatedSize(ptr);
-
-  LongJmpScope scope;
-  if (setjmp(scope.buf_)) {
-    return;
-  }
-
-  TCMallocInternalDeleteSized(ptr, deallocated);
-  // We should have caught the error and not reached this point.  An error did
-  // not occur only if the sizes match.
-  CHECK_EQ(MallocExtension_Internal_GetEstimatedAllocatedSize(deallocated),
-           actual_size);
-}
+void MismatchedSizedDelete(size_t allocated, size_t deallocated) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(MemoryErrorsFuzzTest, MismatchedSizedDeleteRegression) {
   MismatchedSizedDelete(7947537452012049129, 0);
@@ -168,32 +91,7 @@ FUZZ_TEST(DISABLED_MemoryErrorsFuzzTest, MismatchedSizedDelete);
 
 void MismatchedAlignedDelete(
     size_t size, std::optional<std::align_val_t> allocated_alignment,
-    std::optional<std::align_val_t> deallocated_alignment) {
-  GTEST_SKIP() << "Skipping";
-
-  void* ptr;
-  if (allocated_alignment.has_value()) {
-    ptr = TCMallocInternalNewAlignedNothrow(size, *allocated_alignment,
-                                            std::nothrow);
-  } else {
-    ptr = TCMallocInternalNewNothrow(size, std::nothrow);
-  }
-  if (ptr == nullptr) {
-    return;
-  }
-
-  LongJmpScope scope;
-  if (setjmp(scope.buf_)) {
-    return;
-  }
-
-  if (deallocated_alignment.has_value()) {
-    TCMallocInternalDeleteSizedAligned(ptr, size, *deallocated_alignment);
-  } else {
-    TCMallocInternalDeleteSized(ptr, size);
-  }
-  CHECK_EQ(allocated_alignment, deallocated_alignment);
-}
+    std::optional<std::align_val_t> deallocated_alignment) { __builtin_trap() /* STUB: not implemented */; }
 
 // TODO: b/457842787 - Re-enable once the test is fixed.
 FUZZ_TEST(DISABLED_MemoryErrorsFuzzTest, MismatchedAlignedDelete)
@@ -208,31 +106,7 @@ FUZZ_TEST(DISABLED_MemoryErrorsFuzzTest, MismatchedAlignedDelete)
 
 void MismatchedAlignedFree(size_t size,
                            std::optional<size_t> allocated_alignment,
-                           std::optional<size_t> deallocated_alignment) {
-  GTEST_SKIP() << "Skipping";
-
-  void* ptr;
-  if (allocated_alignment.has_value()) {
-    ptr = TCMallocInternalAlignedAlloc(*allocated_alignment, size);
-  } else {
-    ptr = TCMallocInternalMalloc(size);
-  }
-  if (ptr == nullptr) {
-    return;
-  }
-
-  LongJmpScope scope;
-  if (setjmp(scope.buf_)) {
-    return;
-  }
-
-  if (deallocated_alignment.has_value()) {
-    TCMallocInternalFreeAlignedSized(ptr, *deallocated_alignment, size);
-  } else {
-    TCMallocInternalFreeSized(ptr, size);
-  }
-  CHECK_EQ(allocated_alignment, deallocated_alignment);
-}
+                           std::optional<size_t> deallocated_alignment) { __builtin_trap() /* STUB: not implemented */; }
 
 // TODO: b/457842787 - Re-enable once the test is fixed.
 FUZZ_TEST(DISABLED_MemoryErrorsFuzzTest, MismatchedAlignedFree)
@@ -246,61 +120,7 @@ FUZZ_TEST(DISABLED_MemoryErrorsFuzzTest, MismatchedAlignedFree)
 
 void MisalignedPointer(size_t size, std::optional<hot_cold_t> hot_cold,
                        std::optional<std::align_val_t> alignment,
-                       std::align_val_t misalignment, bool sized) {
-  GTEST_SKIP() << "Skipping";
-
-  if (alignment.has_value() &&
-      !absl::has_single_bit(static_cast<size_t>(*alignment))) {
-    // Ill-formed alignment.
-    return;
-  }
-
-  void* ptr;
-  if (hot_cold.has_value()) {
-    if (alignment.has_value()) {
-      ptr = TCMallocInternalNewAlignedHotColdNothrow(size, *alignment,
-                                                     std::nothrow, *hot_cold);
-    } else {
-      ptr = TCMallocInternalNewHotColdNothrow(size, std::nothrow, *hot_cold);
-    }
-  } else {
-    if (alignment.has_value()) {
-      ptr = TCMallocInternalNewAlignedNothrow(size, *alignment, std::nothrow);
-    } else {
-      ptr = TCMallocInternalNewNothrow(size, std::nothrow);
-    }
-  }
-  if (ptr == nullptr) {
-    return;
-  }
-
-  misalignment =
-      std::min(misalignment,
-               static_cast<std::align_val_t>(
-                   static_cast<size_t>(alignment.value_or(kAlignment)) - 1u));
-  char* misaligned =
-      static_cast<char*>(ptr) + static_cast<size_t>(misalignment);
-
-  LongJmpScope scope;
-  if (setjmp(scope.buf_)) {
-    return;
-  }
-
-  if (alignment.has_value()) {
-    if (sized) {
-      TCMallocInternalDeleteSizedAligned(misaligned, size, *alignment);
-    } else {
-      TCMallocInternalDeleteAligned(misaligned, *alignment);
-    }
-  } else {
-    if (sized) {
-      TCMallocInternalDeleteSized(misaligned, size);
-    } else {
-      TCMallocInternalDelete(misaligned);
-    }
-  }
-  CHECK_EQ(misalignment, std::align_val_t{0});
-}
+                       std::align_val_t misalignment, bool sized) { __builtin_trap() /* STUB: not implemented */; }
 
 // TODO: b/457842787 - Re-enable once the test is fixed.
 FUZZ_TEST(DISABLED_MemoryErrorsFuzzTest, MisalignedPointer)
@@ -319,9 +139,4 @@ FUZZ_TEST(DISABLED_MemoryErrorsFuzzTest, MisalignedPointer)
 }  // namespace
 }  // namespace tcmalloc::tcmalloc_internal
 
-int main(int argc, char** argv) {
-  testing::InitGoogleTest(&argc, argv);
-  fuzztest::InitFuzzTest(&argc, &argv);
-
-  return RUN_ALL_TESTS();
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

@@ -40,37 +40,21 @@ namespace tcmalloc_internal {
 namespace {
 
 // Pick span pointer to use for page numbered i
-Span* span(intptr_t i) { return reinterpret_cast<Span*>(i + 1); }
+Span* span(intptr_t i) { __builtin_trap() /* STUB: not implemented */; }
 
 // Pick sizeclass to use for page numbered i
-uint8_t sc(intptr_t i) { return i % 16; }
+uint8_t sc(intptr_t i) { __builtin_trap() /* STUB: not implemented */; }
 
 class PageMapTest : public ::testing::TestWithParam<int> {
  public:
-  PageMapTest() {
-    // Arrange to pass zero-filled memory as the backing store for map.
-    memset(storage, 0, sizeof(Map));
-    map = new (storage) Map();
-  }
+  PageMapTest() { __builtin_trap() /* STUB: not implemented */; }
 
-  ~PageMapTest() override {
-    for (void* ptr : *ptrs()) {
-      ::operator delete(ptr);
-    }
-    ptrs()->clear();
-  }
+  ~PageMapTest() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  static std::vector<void*>* ptrs() {
-    static std::vector<void*>* ret = new std::vector<void*>();
-    return ret;
-  }
+  static std::vector<void*>* ptrs() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void* alloc(size_t n) {
-    void* ptr = ::operator new(n);
-    ptrs()->push_back(ptr);
-    return ptr;
-  }
+  static void* alloc(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   using Map = PageMap2<20, alloc>;
@@ -147,7 +131,7 @@ INSTANTIATE_TEST_SUITE_P(Limits, PageMapTest, ::testing::Values(100, 1 << 16));
 // objects might cause it to be mapped in. The padding is of sufficient size
 // that this is true even if this structure is mapped with huge pages.
 static struct PaddedPageMap {
-  constexpr PaddedPageMap() : padding_before{}, pagemap{}, padding_after{} {}
+  constexpr PaddedPageMap() : padding_before{}, pagemap{}, padding_after{} { }
   uint64_t padding_before[kHugePageSize / sizeof(uint64_t)];
   PageMap pagemap;
   uint64_t padding_after[kHugePageSize / sizeof(uint64_t)];

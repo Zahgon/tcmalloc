@@ -43,46 +43,17 @@ namespace {
 
 constexpr int kMaxDemangledFunctionName = 256;
 
-bool StackMatches(const char* target, const void* const* stack, size_t len) {
-  char buf[kMaxDemangledFunctionName];
-
-  for (size_t i = 0; i < len; ++i) {
-    if (!absl::Symbolize(stack[i], buf, sizeof(buf))) continue;
-    if (strstr(buf, target) != nullptr) return true;
-  }
-
-  return false;
-}
+bool StackMatches(const char* target, const void* const* stack, size_t len) { __builtin_trap() /* STUB: not implemented */; }
 
 template <bool CheckSize>
-size_t CountMatchingBytes(const char* target, Profile profile) {
-  size_t sum = 0;
-  profile.Iterate([&](const Profile::Sample& e) {
-    if (e.requested_size == 10000 || !CheckSize) {
-      if (StackMatches(target, e.stack, e.depth)) {
-        sum += static_cast<size_t>(e.sum);
-      }
-    }
-  });
-
-  return sum;
-}
+size_t CountMatchingBytes(const char* target, Profile profile) { __builtin_trap() /* STUB: not implemented */; }
 
 // A 10000 byte allocation aligned to 2K will map to the same size class as
 // malloc(10000).
 constexpr size_t kRequestedSize = 10000;
 constexpr size_t kRequestedAlignment = 2048;
 
-ABSL_ATTRIBUTE_NOINLINE static void* AllocateAllocate(bool align) {
-  void* p;
-  if (align) {
-    TC_CHECK_EQ(0, posix_memalign(&p, kRequestedAlignment, kRequestedSize));
-  } else {
-    p = malloc(kRequestedSize);
-  }
-  benchmark::DoNotOptimize(p);
-  return p;
-}
+ABSL_ATTRIBUTE_NOINLINE static void* AllocateAllocate(bool align) { __builtin_trap() /* STUB: not implemented */; }
 
 class SamplingTest : public testing::TestWithParam<int64_t> {};
 
@@ -146,11 +117,7 @@ INSTANTIATE_TEST_SUITE_P(SampleParameters, SamplingTest,
                          testing::Values(0, 100000),
                          testing::PrintToStringParamName());
 
-ABSL_ATTRIBUTE_NOINLINE static void* AllocateZeroByte() {
-  void* p = ::operator new(0);
-  ::benchmark::DoNotOptimize(p);
-  return p;
-}
+ABSL_ATTRIBUTE_NOINLINE static void* AllocateZeroByte() { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(Sampling, AlwaysSampling) {
   ScopedGuardedSamplingInterval gs(-1);
@@ -179,9 +146,7 @@ TEST(Sampling, AlwaysSampling) {
 // We disable inlining and tail calls to ensure that we have a stack entry for
 // that function.
 ABSL_ATTRIBUTE_NOINLINE ABSL_ATTRIBUTE_NO_TAIL_CALL Profile
-GetHeapSnapshotNoinline() {
-  return MallocExtension::SnapshotCurrent(ProfileType::kHeap);
-}
+GetHeapSnapshotNoinline() { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(Sampling, InternalFragmentation) {
   ScopedGuardedSamplingInterval gs(-1);

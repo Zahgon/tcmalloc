@@ -48,48 +48,11 @@ using ::testing::HasSubstr;
 
 // Returns the filename associated with the runtime mapping that includes the
 // [start, start+size) address range, or the empty string if not found.
-std::string MappingName(void* mmap_start, size_t mmap_size) {
-  uintptr_t mmap_start_addr = reinterpret_cast<uintptr_t>(mmap_start);
-  uintptr_t mmap_end_addr = mmap_start_addr + mmap_size;
-
-  uint64_t start, end, offset;
-  int64_t inode;
-  char *flags, *filename;
-
-  ProcMapsIterator::Buffer iterbuf;
-  ProcMapsIterator it(&iterbuf);
-  while (
-      it.NextExt(&start, &end, &flags, &offset, &inode, &filename, nullptr)) {
-    if (start <= mmap_start_addr && mmap_end_addr <= end) {
-      return std::string(filename);
-    }
-  }
-  return "";
-}
+std::string MappingName(void* mmap_start, size_t mmap_size) { __builtin_trap() /* STUB: not implemented */; }
 
 class MmapAlignedTest : public testing::TestWithParam<size_t> {
  protected:
-  void MmapAndCheck(size_t size, size_t alignment) {
-    SCOPED_TRACE(absl::StrFormat("size = %u, alignment = %u", size, alignment));
-
-    for (MemoryTag tag :
-         {MemoryTag::kNormal, MemoryTag::kSampled, MemoryTag::kCold}) {
-      SCOPED_TRACE(static_cast<unsigned int>(tag));
-
-      void* p = allocator_.MmapAligned(size, alignment, tag);
-      EXPECT_NE(p, nullptr);
-      EXPECT_EQ(reinterpret_cast<uintptr_t>(p) % alignment, 0);
-      EXPECT_EQ(IsNormalMemory(p), tag == MemoryTag::kNormal);
-      EXPECT_EQ(GetMemoryTag(p), tag);
-      EXPECT_EQ(GetMemoryTag(static_cast<char*>(p) + size - 1), tag);
-      if (tcmalloc::NamedVMAsSupported()) {
-        EXPECT_THAT(MappingName(p, size),
-                    HasSubstr(absl::StrFormat("tcmalloc_region_%s",
-                                              MemoryTagToLabel(tag))));
-      }
-      EXPECT_EQ(munmap(p, size), 0);
-    }
-  }
+  void MmapAndCheck(size_t size, size_t alignment) { __builtin_trap() /* STUB: not implemented */; }
 
 
   static constexpr size_t kNumaPartitions = 2;

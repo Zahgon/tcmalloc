@@ -18,7 +18,7 @@ namespace tcmalloc {
 namespace tcmalloc_internal {
 
 // This - if linked into a binary - allows dynamic slabs to be disabled.
-ABSL_ATTRIBUTE_UNUSED int default_want_disable_dynamic_slabs() { return 1; }
+ABSL_ATTRIBUTE_UNUSED int default_want_disable_dynamic_slabs() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace tcmalloc_internal
 }  // namespace tcmalloc

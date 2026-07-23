@@ -31,10 +31,7 @@ namespace {
 
 ABSL_CONST_INIT std::atomic<int> alarms{0};
 
-void sa_alrm(int sig) {
-  alarms.fetch_add(1, std::memory_order_relaxed);
-  TC_CHECK(IsFast());
-}
+void sa_alrm(int sig) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(PerCpu, SignalHandling) {
   if (!IsFast()) {

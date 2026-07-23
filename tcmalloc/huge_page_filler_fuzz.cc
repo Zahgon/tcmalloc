@@ -71,83 +71,45 @@ std::optional<bool> is_hugepage_backed = true;
 Bitmap<kMaxResidencyBits> unbacked_bitmap;
 Bitmap<kMaxResidencyBits> swapped_bitmap;
 
-int64_t mock_clock() { return fake_clock; }
+int64_t mock_clock() { __builtin_trap() /* STUB: not implemented */; }
 
-double freq() { return 1 << 10; }
+double freq() { __builtin_trap() /* STUB: not implemented */; }
 
-absl::flat_hash_set<PageId>& ReleasedPages() {
-  static auto* set = new absl::flat_hash_set<PageId>();
-  return *set;
-}
+absl::flat_hash_set<PageId>& ReleasedPages() { __builtin_trap() /* STUB: not implemented */; }
 
-Bitmap<kMaxResidencyBits> GetBitmap(int value) {
-  int v = value % kMaxResidencyBits;
-  Bitmap<kMaxResidencyBits> bitmap;
-  if (v > 0) {
-    bitmap.SetRange(/*index=*/0, v);
-  }
-  return bitmap;
-}
+Bitmap<kMaxResidencyBits> GetBitmap(int value) { __builtin_trap() /* STUB: not implemented */; }
 
 class MockUnback final : public MemoryModifyFunction {
  public:
-  [[nodiscard]] MemoryModifyStatus operator()(Range r) override {
-    if (release_callback_) {
-      release_callback_();
-    }
-    if (!unback_success) {
-      return {.success = false, .error_number = 0};
-    }
-
-    absl::flat_hash_set<PageId>& released_set = ReleasedPages();
-
-    PageId end = r.p + r.n;
-    for (; r.p != end; ++r.p) {
-      released_set.insert(r.p);
-    }
-
-    return {.success = true, .error_number = error_number};
-  }
+  [[nodiscard]] MemoryModifyStatus operator()(Range r) override { __builtin_trap() /* STUB: not implemented */; }
 
   std::function<void()> release_callback_;
 };
 
 class MockSetAnonVmaName final : public MemoryTagFunction {
  public:
-  void operator()(Range r, std::optional<absl::string_view> name) override {}
+  void operator()(Range r, std::optional<absl::string_view> name) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class FakePageFlags : public PageFlagsBase {
  public:
   FakePageFlags() = default;
-  std::optional<PageStats> Get(const void* addr, size_t size) override {
-    return PageStats{};
-  }
+  std::optional<PageStats> Get(const void* addr, size_t size) override { __builtin_trap() /* STUB: not implemented */; }
 
-  PageFlagsBitmaps GetSinglePageBitmaps(const void* addr) override {
-    return {.status = absl::StatusCode::kUnimplemented};
-  }
+  PageFlagsBitmaps GetSinglePageBitmaps(const void* addr) override { __builtin_trap() /* STUB: not implemented */; }
 
-  std::optional<bool> IsHugepageBacked(const void* addr) override {
-    return is_hugepage_backed;
-  }
+  std::optional<bool> IsHugepageBacked(const void* addr) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class FakeResidency : public Residency {
  public:
   FakeResidency() = default;
-  std::optional<Info> Get(const void* addr, size_t size) override {
-    return std::nullopt;
-  };
+  std::optional<Info> Get(const void* addr, size_t size) override { __builtin_trap() /* STUB: not implemented */; };
 
-  SinglePageBitmaps GetUnbackedAndSwappedBitmaps(const void* addr) override {
-    return {unbacked_bitmap, swapped_bitmap, absl::StatusCode::kOk};
-  };
+  SinglePageBitmaps GetUnbackedAndSwappedBitmaps(const void* addr) override { __builtin_trap() /* STUB: not implemented */; };
 
   const size_t kHardwarePagesInHugePage = kHugePageSize / kPageSize;
-  size_t GetHardwarePagesInHugePage() const override {
-    return kHardwarePagesInHugePage;
-  };
+  size_t GetHardwarePagesInHugePage() const override { __builtin_trap() /* STUB: not implemented */; };
 
  private:
   absl::flat_hash_map<const void*, SinglePageBitmaps> residency_bitmaps_;
@@ -155,13 +117,7 @@ class FakeResidency : public Residency {
 
 class MockCollapse final : public MemoryModifyFunction {
  public:
-  [[nodiscard]] MemoryModifyStatus operator()(Range r) override {
-    if (release_callback_) {
-      release_callback_();
-    }
-    fake_clock += collapse_latency;
-    return {collapse_success, error_number};
-  }
+  [[nodiscard]] MemoryModifyStatus operator()(Range r) override { __builtin_trap() /* STUB: not implemented */; }
 
   std::function<void()> release_callback_;
 };
@@ -172,11 +128,7 @@ struct Allocate {
   bool density_dense;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const Allocate& a) {
-    absl::Format(&sink,
-                 "Allocate{.length=%d, .num_objects=%d, .density_dense=%v}",
-                 a.length, a.num_objects, a.density_dense);
-  }
+  friend void AbslStringify(Sink& sink, const Allocate& a) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct Deallocate {
@@ -184,10 +136,7 @@ struct Deallocate {
   uint32_t alloc_index;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const Deallocate& d) {
-    absl::Format(&sink, "Deallocate{.tracker_index=%d, .alloc_index=%d}",
-                 d.tracker_index, d.alloc_index);
-  }
+  friend void AbslStringify(Sink& sink, const Deallocate& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct Release {
@@ -200,75 +149,48 @@ struct Release {
   bool release_partial_allocs;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const Release& r) {
-    absl::Format(&sink,
-                 "Release{.hit_limit=%v, .use_peak_interval=%v, "
-                 ".peak_interval=absl::Nanoseconds(%v), "
-                 ".short_interval=absl::Nanoseconds(%v), "
-                 ".long_interval=absl::Nanoseconds(%v), .desired_pages=%d, "
-                 ".release_partial_allocs=%v}",
-                 r.hit_limit, r.use_peak_interval,
-                 absl::ToInt64Nanoseconds(r.peak_interval),
-                 absl::ToInt64Nanoseconds(r.short_interval),
-                 absl::ToInt64Nanoseconds(r.long_interval), r.desired_pages,
-                 r.release_partial_allocs);
-  }
+  friend void AbslStringify(Sink& sink, const Release& r) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct AdvanceClock {
   absl::Duration amount;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const AdvanceClock& a) {
-    absl::Format(&sink, "AdvanceClock{.amount=absl::Nanoseconds(%v)}",
-                 absl::ToInt64Nanoseconds(a.amount));
-  }
+  friend void AbslStringify(Sink& sink, const AdvanceClock& a) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct ToggleUnback {
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const ToggleUnback&) {
-    sink.Append("ToggleUnback{}");
-  }
+  friend void AbslStringify(Sink& sink, const ToggleUnback&) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct GatherStats {
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const GatherStats&) {
-    sink.Append("GatherStats{}");
-  }
+  friend void AbslStringify(Sink& sink, const GatherStats&) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct ModelTail {
   uint16_t length;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const ModelTail& m) {
-    absl::Format(&sink, "ModelTail{.length=%d}", m.length);
-  }
+  friend void AbslStringify(Sink& sink, const ModelTail& m) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct MemoryLimitHitRelease {
   uint16_t desired;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const MemoryLimitHitRelease& m) {
-    absl::Format(&sink, "MemoryLimitHitRelease{.desired=%d}", m.desired);
-  }
+  friend void AbslStringify(Sink& sink, const MemoryLimitHitRelease& m) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct GatherStatsPbtxt {
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const GatherStatsPbtxt&) {
-    sink.Append("GatherStatsPbtxt{}");
-  }
+  friend void AbslStringify(Sink& sink, const GatherStatsPbtxt&) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct GatherSpanStats {
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const GatherSpanStats&) {
-    sink.Append("GatherSpanStats{}");
-  }
+  friend void AbslStringify(Sink& sink, const GatherSpanStats&) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct TreatTrackers {
@@ -277,14 +199,7 @@ struct TreatTrackers {
   bool enable_unfiltered_collapse;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const TreatTrackers& t) {
-    absl::Format(&sink,
-                 "TreatTrackers{.enable_collapse=%v, "
-                 ".use_userspace_collapse_heuristics=%v, "
-                 ".enable_unfiltered_collapse=%v}",
-                 t.enable_collapse, t.use_userspace_collapse_heuristics,
-                 t.enable_unfiltered_collapse);
-  }
+  friend void AbslStringify(Sink& sink, const TreatTrackers& t) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct UpdateBitmaps {
@@ -294,21 +209,12 @@ struct UpdateBitmaps {
   uint16_t swapped_bitmap_val;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const UpdateBitmaps& u) {
-    absl::Format(&sink,
-                 "UpdateBitmaps{.hugepage_backed_set=%v, "
-                 ".hugepage_backed_val=%v, .unbacked_bitmap_val=%d, "
-                 ".swapped_bitmap_val=%d}",
-                 u.hugepage_backed_set, u.hugepage_backed_val,
-                 u.unbacked_bitmap_val, u.swapped_bitmap_val);
-  }
+  friend void AbslStringify(Sink& sink, const UpdateBitmaps& u) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct ToggleCollapseSuccess {
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const ToggleCollapseSuccess&) {
-    sink.Append("ToggleCollapseSuccess{}");
-  }
+  friend void AbslStringify(Sink& sink, const ToggleCollapseSuccess&) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetErrorNumber {
@@ -316,19 +222,14 @@ struct SetErrorNumber {
   uint32_t raw_value;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const SetErrorNumber& s) {
-    absl::Format(&sink, "SetErrorNumber{.error_type=%d}", s.error_type);
-  }
+  friend void AbslStringify(Sink& sink, const SetErrorNumber& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetCollapseLatency {
   absl::Duration latency;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const SetCollapseLatency& s) {
-    absl::Format(&sink, "SetCollapseLatency{.latency=absl::Nanoseconds(%v)}",
-                 absl::ToInt64Nanoseconds(s.latency));
-  }
+  friend void AbslStringify(Sink& sink, const SetCollapseLatency& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct Instruction;
@@ -351,488 +252,26 @@ struct Instruction {
                             !std::is_same_v<std::decay_t<T>, Instruction> &&
                             std::is_constructible_v<InstructionVariant, T>>>
   // NOLINTNEXTLINE(google-explicit-constructor)
-  Instruction(T&& t) : instr(std::forward<T>(t)) {}
+  Instruction(T&& t) : instr(std::forward<T>(t)) { __builtin_trap() /* STUB: not implemented */; }
 
   Instruction() = default;
 };
 
 template <typename Sink>
-void AbslStringify(Sink& sink, const InstructionVariant& v) {
-  std::visit([&](auto&& arg) { absl::Format(&sink, "%v", arg); }, v);
-}
+void AbslStringify(Sink& sink, const InstructionVariant& v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Sink>
-void AbslStringify(Sink& sink, const Instruction& i) {
-  AbslStringify(sink, i.instr);
-}
+void AbslStringify(Sink& sink, const Instruction& i) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Sink>
-void AbslStringify(Sink& sink, const ReentrantSubprogram& r) {
-  absl::Format(&sink, "ReentrantSubprogram{.subprogram={%s}}",
-               absl::StrJoin(r.subprogram, ", ",
-                             [](std::string* out, const Instruction& i) {
-                               absl::StrAppend(out, i);
-                             }));
-}
+void AbslStringify(Sink& sink, const ReentrantSubprogram& r) { __builtin_trap() /* STUB: not implemented */; }
 
 void FuzzFiller(const std::vector<Instruction>& instructions,
-                SubreleaseUnbackedMode subrelease_unbacked_mode) {
-  // Reset global state.
-  MockUnback unback;
-  MockCollapse collapse;
-  MockSetAnonVmaName set_anon_vma_name;
-  fake_clock = 0;
-  unback_success = true;
-  absl::flat_hash_set<PageId>& released_set = ReleasedPages();
-  released_set.clear();
-  // To avoid reentrancy during unback, reserve space in released_set.  We have
-  // at most instructions.size() allocations, for at most kPagesPerHugePage
-  // pages each, that we can track the released status of.
-  //
-  // TODO(b/73749855): Releasing the pageheap_lock during ReleaseFree will
-  // eliminate the need for this.
-  released_set.reserve(kPagesPerHugePage.raw_num() * instructions.size());
+                SubreleaseUnbackedMode subrelease_unbacked_mode) { __builtin_trap() /* STUB: not implemented */; }
 
-  HugePageFiller<PageTracker> filler(
-      Clock{.now = mock_clock, .freq = freq}, MemoryTag::kNormal, unback,
-      unback, collapse, set_anon_vma_name, subrelease_unbacked_mode);
+auto NonNegativeDurationDomain() { __builtin_trap() /* STUB: not implemented */; }
 
-  std::vector<PageTracker*> trackers;
-  absl::flat_hash_map<PageTracker*,
-                      std::vector<std::pair<Range, SpanAllocInfo>>>
-      allocs;
-
-  size_t next_hugepage = 1;
-
-  std::vector<std::vector<Instruction>> reentrant_stack;
-  int depth = 0;
-  bool treating_trackers = false;
-
-  auto run_instructions = [&](const std::vector<Instruction>& instrs) {
-    for (const auto& instruction_wrapper : instrs) {
-      std::visit(
-          [&](auto&& arg) {
-            using T = std::decay_t<decltype(arg)>;
-
-            if constexpr (std::is_same_v<T, ReentrantSubprogram>) {
-              if (depth == 0) {
-                reentrant_stack.push_back(arg.subprogram);
-              }
-            } else if constexpr (std::is_same_v<T, Allocate>) {
-              // Allocate.
-              // length: We choose a Length to allocate.
-              // num_objects: We select num_to_objects.
-              Length n(std::clamp<size_t>(arg.length, 1,
-                                          kPagesPerHugePage.raw_num() - 1));
-              size_t num_objects = std::max<size_t>(arg.num_objects, 1);
-              AccessDensityPrediction density =
-                  arg.density_dense ? AccessDensityPrediction::kDense
-                                    : AccessDensityPrediction::kSparse;
-              // Truncate to single object for larger allocations. This ensures
-              // that we always allocate few-object spans from donations.
-              if (n > kPagesPerHugePage / 2) {
-                num_objects = 1;
-                density = AccessDensityPrediction::kSparse;
-              }
-              if (density == AccessDensityPrediction::kDense) {
-                n = Length(1);
-              }
-              SpanAllocInfo alloc_info = {.objects_per_span = num_objects,
-                                          .density = density};
-              absl::flat_hash_set<PageId>& released_set = ReleasedPages();
-
-              if (depth == 0) {
-                TC_CHECK_EQ(filler.size().raw_num(), trackers.size());
-                TC_CHECK_EQ(filler.unmapped_pages().raw_num(),
-                            released_set.size());
-              }
-
-              HugePageFiller<PageTracker>::TryGetResult result;
-              {
-                PageHeapSpinLockHolder l;
-                result = filler.TryGet(n, alloc_info);
-              }
-
-              if (result.pt == nullptr) {
-                // Since small objects are likely to be found, we model those
-                // tail donations separately.
-                const bool donated = n > kPagesPerHugePage / 2;
-                result.pt = new PageTracker(HugePage{.pn = next_hugepage},
-                                            donated, fake_clock);
-                next_hugepage++;
-                {
-                  PageHeapSpinLockHolder l;
-                  result.page = result.pt->Get(n, alloc_info).page;
-                  filler.Contribute(result.pt, donated, alloc_info);
-                }
-                trackers.push_back(result.pt);
-              }
-
-              for (PageId p = result.page, end = p + n; p != end; ++p) {
-                released_set.erase(p);
-              }
-
-              allocs[result.pt].push_back({{result.page, n}, alloc_info});
-
-              if (depth == 0) {
-                TC_CHECK_EQ(filler.size().raw_num(), trackers.size());
-                TC_CHECK_EQ(filler.unmapped_pages().raw_num(),
-                            released_set.size());
-              }
-            } else if constexpr (std::is_same_v<T, Deallocate>) {
-              // Deallocate.
-              // tracker_index: Index of the huge page (from trackers) to select
-              // alloc_index: Index of the allocation (on pt) to select
-              if (trackers.empty()) return;
-              const size_t lo = arg.tracker_index % trackers.size();
-              PageTracker* pt = trackers[lo];
-              TC_CHECK(!allocs[pt].empty());
-              const size_t hi = arg.alloc_index % allocs[pt].size();
-              auto [alloc, alloc_info] = allocs[pt][hi];
-
-              std::swap(allocs[pt][hi], allocs[pt].back());
-              allocs[pt].resize(allocs[pt].size() - 1);
-              bool last_alloc = allocs[pt].empty();
-              if (last_alloc) {
-                allocs.erase(pt);
-                std::swap(trackers[lo], trackers.back());
-                trackers.resize(trackers.size() - 1);
-              }
-
-              PageTracker* ret;
-              {
-                PageHeapSpinLockHolder l;
-                ret = filler.Put(pt, alloc, alloc_info);
-              }
-              if (depth == 0) {
-                TC_CHECK_EQ(ret != nullptr, last_alloc);
-              }
-              absl::flat_hash_set<PageId>& released_set = ReleasedPages();
-              if (ret) {
-                HugePage hp = ret->location();
-                for (PageId p = hp.first_page(),
-                            end = hp.first_page() + kPagesPerHugePage;
-                     p != end; ++p) {
-                  released_set.erase(p);
-                }
-                delete ret;
-              }
-
-              if (depth == 0) {
-                TC_CHECK_EQ(filler.size().raw_num(), trackers.size());
-                TC_CHECK_EQ(filler.unmapped_pages().raw_num(),
-                            released_set.size());
-              }
-            } else if constexpr (std::is_same_v<T, Release>) {
-              // Release
-              // hit_limit: Whether are trying to apply TCMalloc's memory limits
-              // use_peak_interval: Whether using peak interval for skip
-              // subrelease peak_interval: Peak interval for skip subrelease (if
-              // using peak interval) short_interval: Short interval for skip
-              // subrelease (if not using peak interval) long_interval: Long
-              // interval for skip subrelease (if not using peak interval)
-              // desired_pages: Number of pages to try to release
-              // release_partial_allocs: Whether we release all free pages from
-              // partial allocs.
-              bool hit_limit = arg.hit_limit;
-              bool use_peak_interval = arg.use_peak_interval;
-              SkipSubreleaseIntervals skip_subrelease_intervals;
-              if (use_peak_interval) {
-                skip_subrelease_intervals.peak_interval = arg.peak_interval;
-              } else {
-                skip_subrelease_intervals.short_interval = arg.short_interval;
-                skip_subrelease_intervals.long_interval = arg.long_interval;
-                if (skip_subrelease_intervals.short_interval >
-                    skip_subrelease_intervals.long_interval) {
-                  std::swap(skip_subrelease_intervals.short_interval,
-                            skip_subrelease_intervals.long_interval);
-                }
-              }
-              Length desired(arg.desired_pages);
-              const bool release_partial_allocs = arg.release_partial_allocs;
-              size_t to_release_from_partial_allocs;
-
-              Length released;
-              {
-                PageHeapSpinLockHolder l;
-                to_release_from_partial_allocs =
-                    HugePageFiller<PageTracker>::kPartialAllocPagesRelease *
-                    filler.FreePagesInPartialAllocs().raw_num();
-                released =
-                    filler.ReleasePages(desired, skip_subrelease_intervals,
-                                        release_partial_allocs, hit_limit);
-              }
-
-              if (release_partial_allocs && !hit_limit &&
-                  !skip_subrelease_intervals.SkipSubreleaseEnabled() &&
-                  unback_success) {
-                if (depth == 0) {
-                  TC_CHECK_GE(released.raw_num(),
-                              to_release_from_partial_allocs);
-                }
-              }
-            } else if constexpr (std::is_same_v<T, AdvanceClock>) {
-              // Advance clock
-              // amount: Advances clock by this amount in arbitrary units.
-              fake_clock += absl::ToInt64Nanoseconds(
-                  std::clamp(arg.amount, absl::ZeroDuration(), absl::Hours(1)));
-            } else if constexpr (std::is_same_v<T, ToggleUnback>) {
-              // Toggle unback, simulating madvise potentially failing or
-              // succeeding.
-              unback_success = !unback_success;
-
-            } else if constexpr (std::is_same_v<T, GatherStats>) {
-              // Gather stats
-              std::string output;
-              output.resize(1 << 20);
-              Printer p(&output[0], output.size());
-              FakePageFlags pageflags;
-              PageHeapSpinLockHolder l;
-              filler.Print(p, true, pageflags);
-            } else if constexpr (std::is_same_v<T, ModelTail>) {
-              // Model a tail from a larger allocation.  The tail can have any
-              // size [1,kPagesPerHugePage).
-              //
-              // length: We choose a Length to allocate.
-              const Length n(std::clamp<size_t>(
-                  arg.length, 1, kPagesPerHugePage.raw_num() - 1));
-              absl::flat_hash_set<PageId>& released_set = ReleasedPages();
-
-              auto* pt = new PageTracker(HugePage{.pn = next_hugepage},
-                                         /*was_donated=*/true, fake_clock);
-              next_hugepage++;
-              PageId start;
-              {
-                PageHeapSpinLockHolder l;
-                start = pt->Get(n, {1, AccessDensityPrediction::kSparse}).page;
-                filler.Contribute(pt, /*donated=*/true,
-                                  {1, AccessDensityPrediction::kSparse});
-              }
-
-              trackers.push_back(pt);
-
-              for (PageId p = start, end = p + n; p != end; ++p) {
-                released_set.erase(p);
-              }
-
-              allocs[pt].push_back(
-                  {{start, n}, {1, AccessDensityPrediction::kSparse}});
-
-              if (depth == 0) {
-                TC_CHECK_EQ(filler.size().raw_num(), trackers.size());
-                TC_CHECK_EQ(filler.unmapped_pages().raw_num(),
-                            released_set.size());
-              }
-            } else if constexpr (std::is_same_v<T, MemoryLimitHitRelease>) {
-              // Memory limit hit. Release.
-              // desired: Number of pages to try to release
-              Length desired(arg.desired);
-              Length released;
-              const Length free = filler.free_pages();
-              {
-                PageHeapSpinLockHolder l;
-                released = filler.ReleasePages(
-                    desired, SkipSubreleaseIntervals{},
-                    /*release_partial_alloc_pages=*/false, /*hit_limit=*/true);
-              }
-              const Length expected =
-                  unback_success ? std::min(free, desired) : Length(0);
-              if (depth == 0) {
-                TC_CHECK_GE(released.raw_num(), expected.raw_num());
-              }
-            } else if constexpr (std::is_same_v<T, GatherStatsPbtxt>) {
-              // Gather stats in pbtxt format.
-              std::string output;
-              output.resize(1 << 20);
-              Printer p(&output[0], output.size());
-              FakePageFlags pageflags;
-              {
-                PbtxtRegion region(p, kTop);
-                PageHeapSpinLockHolder l;
-                filler.PrintInPbtxt(region, pageflags);
-              }
-              TC_CHECK_LE(p.SpaceRequired(), output.size());
-            } else if constexpr (std::is_same_v<T, GatherSpanStats>) {
-              // Gather span stats.
-              SmallSpanStats small;
-              LargeSpanStats large;
-              filler.AddSpanStats(&small, &large);
-            } else if constexpr (std::is_same_v<T, TreatTrackers>) {
-              if (treating_trackers) return;
-              treating_trackers = true;
-              FakePageFlags pageflags;
-              FakeResidency residency;
-              PageHeapSpinLockHolder l;
-              filler.TreatHugepageTrackers(
-                  arg.enable_collapse ? EnableCollapse::kEnabled
-                                      : EnableCollapse::kDisabled,
-                  arg.enable_unfiltered_collapse
-                      ? EnableUnfilteredCollapse::kEnabled
-                      : EnableUnfilteredCollapse::kDisabled,
-                  &pageflags, &residency);
-              treating_trackers = false;
-              absl::flat_hash_set<PageId>& released_set = ReleasedPages();
-              while (PageTracker* pt = filler.FetchFullyFreedTracker()) {
-                HugePage hp = pt->location();
-                for (PageId p = hp.first_page(),
-                            end = hp.first_page() + kPagesPerHugePage;
-                     p != end; ++p) {
-                  released_set.erase(p);
-                }
-                delete pt;
-              }
-              for (PageTracker* pt : trackers) {
-                HugePage hp = pt->location();
-                Bitmap<kPagesPerHugePage.raw_num()> rel =
-                    pt->released_by_page();
-                for (size_t i = 0; i < kPagesPerHugePage.raw_num(); ++i) {
-                  PageId p = hp.first_page() + Length(i);
-                  if (rel.GetBit(i)) {
-                    released_set.insert(p);
-                  } else {
-                    released_set.erase(p);
-                  }
-                }
-              }
-            } else if constexpr (std::is_same_v<T, UpdateBitmaps>) {
-              if (arg.hugepage_backed_set) {
-                is_hugepage_backed = arg.hugepage_backed_val;
-              } else {
-                is_hugepage_backed = std::nullopt;
-              }
-              if (is_hugepage_backed.value_or(false)) {
-                unbacked_bitmap.Clear();
-                swapped_bitmap.Clear();
-              } else {
-                unbacked_bitmap = GetBitmap(arg.unbacked_bitmap_val);
-                swapped_bitmap = GetBitmap(arg.swapped_bitmap_val);
-              }
-            } else if constexpr (std::is_same_v<T, ToggleCollapseSuccess>) {
-              collapse_success = !collapse_success;
-            } else if constexpr (std::is_same_v<T, SetErrorNumber>) {
-              switch (arg.error_type % 4) {
-                case 0:
-                  error_number = ENOMEM;
-                  break;
-                case 1:
-                  error_number = EAGAIN;
-                  break;
-                case 2:
-                  error_number = EBUSY;
-                  break;
-                case 3:
-                  error_number = EINVAL;
-                  break;
-              }
-            } else if constexpr (std::is_same_v<T, SetCollapseLatency>) {
-              collapse_latency = absl::ToInt64Nanoseconds(std::clamp(
-                  arg.latency, absl::ZeroDuration(), absl::Seconds(1)));
-            }
-          },
-          instruction_wrapper.instr);
-    }
-  };
-
-  auto release_callback = [&]() {
-    if (tcmalloc::tcmalloc_internal::pageheap_lock.IsHeld()) {
-      return;
-    }
-    if (reentrant_stack.empty()) {
-      return;
-    }
-    if (depth >= 5) {
-      return;
-    }
-
-    auto ops = std::move(reentrant_stack.back());
-    reentrant_stack.pop_back();
-
-    depth++;
-    ScopedAllocationAllow allow;
-    run_instructions(ops);
-    depth--;
-  };
-
-  unback.release_callback_ = release_callback;
-  collapse.release_callback_ = release_callback;
-
-  run_instructions(instructions);
-
-  // Shut down, confirm filler is empty.
-  CHECK_EQ(ReleasedPages().size(), filler.unmapped_pages().raw_num());
-  for (auto& [pt, v] : allocs) {
-    for (size_t i = 0, n = v.size(); i < n; ++i) {
-      auto [alloc, alloc_info] = v[i];
-      PageTracker* ret;
-      {
-        PageHeapSpinLockHolder l;
-        ret = filler.Put(pt, alloc, alloc_info);
-      }
-      CHECK_EQ(ret != nullptr, i + 1 == n);
-    }
-    delete pt;
-  }
-  CHECK(filler.size() == NHugePages(0));
-}
-
-auto NonNegativeDurationDomain() {
-  return fuzztest::Map([](int64_t ns) { return absl::Nanoseconds(ns); },
-                       fuzztest::NonNegative<int64_t>());
-}
-
-fuzztest::Domain<Instruction> GetInstructionDomain(int depth) {
-  auto base_domain = fuzztest::OneOf(
-      fuzztest::Map([](Allocate a) { return Instruction{a}; },
-                    fuzztest::Arbitrary<Allocate>()),
-      fuzztest::Map([](Deallocate d) { return Instruction{d}; },
-                    fuzztest::Arbitrary<Deallocate>()),
-      fuzztest::Map(
-          [](bool hl, bool upi, absl::Duration pi, absl::Duration si,
-             absl::Duration li, uint16_t dp, bool rpa) {
-            return Instruction{Release{hl, upi, pi, si, li, dp, rpa}};
-          },
-          fuzztest::Arbitrary<bool>(), fuzztest::Arbitrary<bool>(),
-          NonNegativeDurationDomain(), NonNegativeDurationDomain(),
-          NonNegativeDurationDomain(), fuzztest::Arbitrary<uint16_t>(),
-          fuzztest::Arbitrary<bool>()),
-      fuzztest::Map(
-          [](absl::Duration d) { return Instruction{AdvanceClock{d}}; },
-          NonNegativeDurationDomain()),
-      fuzztest::Map([](ToggleUnback t) { return Instruction{t}; },
-                    fuzztest::Arbitrary<ToggleUnback>()),
-      fuzztest::Map([](GatherStats g) { return Instruction{g}; },
-                    fuzztest::Arbitrary<GatherStats>()),
-      fuzztest::Map([](ModelTail m) { return Instruction{m}; },
-                    fuzztest::Arbitrary<ModelTail>()),
-      fuzztest::Map([](MemoryLimitHitRelease m) { return Instruction{m}; },
-                    fuzztest::Arbitrary<MemoryLimitHitRelease>()),
-      fuzztest::Map([](GatherStatsPbtxt g) { return Instruction{g}; },
-                    fuzztest::Arbitrary<GatherStatsPbtxt>()),
-      fuzztest::Map([](GatherSpanStats g) { return Instruction{g}; },
-                    fuzztest::Arbitrary<GatherSpanStats>()),
-      fuzztest::Map([](TreatTrackers t) { return Instruction{t}; },
-                    fuzztest::Arbitrary<TreatTrackers>()),
-      fuzztest::Map([](UpdateBitmaps u) { return Instruction{u}; },
-                    fuzztest::Arbitrary<UpdateBitmaps>()),
-      fuzztest::Map([](ToggleCollapseSuccess t) { return Instruction{t}; },
-                    fuzztest::Arbitrary<ToggleCollapseSuccess>()),
-      fuzztest::Map([](SetErrorNumber s) { return Instruction{s}; },
-                    fuzztest::Arbitrary<SetErrorNumber>()),
-      fuzztest::Map(
-          [](absl::Duration d) { return Instruction{SetCollapseLatency{d}}; },
-          NonNegativeDurationDomain()));
-
-  if (depth <= 0) {
-    return base_domain;
-  } else {
-    return fuzztest::OneOf(
-        base_domain, fuzztest::Map(
-                         [](std::vector<Instruction> v) {
-                           return Instruction{ReentrantSubprogram{v}};
-                         },
-                         fuzztest::VectorOf(GetInstructionDomain(depth - 1))));
-  }
-}
+fuzztest::Domain<Instruction> GetInstructionDomain(int depth) { __builtin_trap() /* STUB: not implemented */; }
 
 FUZZ_TEST(HugePageFillerTest, FuzzFiller)
     .WithDomains(fuzztest::VectorOf(GetInstructionDomain(5)).WithMaxSize(20000),

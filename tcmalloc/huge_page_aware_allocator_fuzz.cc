@@ -58,46 +58,18 @@ struct FuzzHugePageAwareAllocatorOptions {
   MemoryTag tag;
   HugeRegionUsageOption use_huge_region_more_often;
 
-  explicit operator HugePageAwareAllocatorOptions() const {
-    HugePageAwareAllocatorOptions options;
-    // Roundtrip the tag through kTagMask.  Under some sanitizers, we restrict
-    // the width of the tag.
-    options.tag = static_cast<MemoryTag>(
-        ((static_cast<uintptr_t>(tag) << kTagShift) & kTagMask) >> kTagShift);
-    options.use_huge_region_more_often = use_huge_region_more_often;
-    return options;
-  }
+  explicit operator HugePageAwareAllocatorOptions() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Sink>
   friend void AbslStringify(Sink& sink,
-                            const FuzzHugePageAwareAllocatorOptions& options) {
-    absl::Format(
-        &sink,
-        "FuzzHugePageAwareAllocatorOptions{"
-        ".tag = static_cast<tcmalloc::tcmalloc_internal::MemoryTag>(%v), "
-        ".use_huge_region_more_often = "
-        "static_cast<tcmalloc::tcmalloc_internal::"
-        "HugeRegionUsageOption>(%v)}",
-        static_cast<int>(options.tag),
-        static_cast<int>(options.use_huge_region_more_often));
-  }
+                            const FuzzHugePageAwareAllocatorOptions& options) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class FakeStaticForwarderWithUnback : public FakeStaticForwarder {
  public:
-  MemoryModifyStatus ReleasePages(Range r) {
-    pending_release_ += r.n;
-    release_callback_();
-    pending_release_ -= r.n;
+  MemoryModifyStatus ReleasePages(Range r) { __builtin_trap() /* STUB: not implemented */; }
 
-    return FakeStaticForwarder::ReleasePages(r);
-  }
-
-  void Back(Range r) {
-    ASSERT_TRUE(BackAllocations());
-    TC_CHECK_LE(r.in_bytes(), BackSizeThresholdBytes());
-    return FakeStaticForwarder::Back(r);
-  }
+  void Back(Range r) { __builtin_trap() /* STUB: not implemented */; }
 
   Length pending_release_;
   std::function<void()> release_callback_;
@@ -111,21 +83,14 @@ struct Alloc {
   bool dense;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const Alloc& a) {
-    absl::Format(&sink,
-                 "Alloc{.length=%v, .num_objects=%v, .alignment=%v, "
-                 ".use_aligned=%v, .dense=%v}",
-                 a.length, a.num_objects, a.alignment, a.use_aligned, a.dense);
-  }
+  friend void AbslStringify(Sink& sink, const Alloc& a) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct Dealloc {
   size_t index;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const Dealloc& d) {
-    absl::Format(&sink, "Dealloc{.index=%v}", d.index);
-  }
+  friend void AbslStringify(Sink& sink, const Dealloc& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct ReleasePages {
@@ -133,11 +98,7 @@ struct ReleasePages {
   bool release_memory_to_system;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const ReleasePages& r) {
-    absl::Format(&sink,
-                 "ReleasePages{.desired=%v, .release_memory_to_system=%v}",
-                 r.desired, r.release_memory_to_system);
-  }
+  friend void AbslStringify(Sink& sink, const ReleasePages& r) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct ReleasePagesBreakingHugepages {
@@ -146,35 +107,24 @@ struct ReleasePagesBreakingHugepages {
 
   template <typename Sink>
   friend void AbslStringify(Sink& sink,
-                            const ReleasePagesBreakingHugepages& r) {
-    absl::Format(&sink,
-                 "ReleasePagesBreakingHugepages{.desired=%v, "
-                 ".soft_limit_exceeded=%v}",
-                 r.desired, r.soft_limit_exceeded);
-  }
+                            const ReleasePagesBreakingHugepages& r) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct GatherStatsPbtxt {
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const GatherStatsPbtxt& g) {
-    absl::Format(&sink, "GatherStatsPbtxt{}");
-  }
+  friend void AbslStringify(Sink& sink, const GatherStatsPbtxt& g) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct PrintStats {
   bool everything;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const PrintStats& p) {
-    absl::Format(&sink, "PrintStats{.everything=%v}", p.everything);
-  }
+  friend void AbslStringify(Sink& sink, const PrintStats& p) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct GatherAndCheckStats {
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const GatherAndCheckStats& g) {
-    absl::Format(&sink, "GatherAndCheckStats{}");
-  }
+  friend void AbslStringify(Sink& sink, const GatherAndCheckStats& g) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetFillerSkipSubreleaseShortInterval {
@@ -182,11 +132,7 @@ struct SetFillerSkipSubreleaseShortInterval {
 
   template <typename Sink>
   friend void AbslStringify(Sink& sink,
-                            const SetFillerSkipSubreleaseShortInterval& s) {
-    absl::Format(&sink,
-                 "SetFillerSkipSubreleaseShortInterval{.duration_ns = %v}",
-                 s.duration_ns);
-  }
+                            const SetFillerSkipSubreleaseShortInterval& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetFillerSkipSubreleaseLongInterval {
@@ -194,38 +140,28 @@ struct SetFillerSkipSubreleaseLongInterval {
 
   template <typename Sink>
   friend void AbslStringify(Sink& sink,
-                            const SetFillerSkipSubreleaseLongInterval& s) {
-    absl::Format(&sink,
-                 "SetFillerSkipSubreleaseLongInterval{.duration_ns = %v}",
-                 s.duration_ns);
-  }
+                            const SetFillerSkipSubreleaseLongInterval& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetReleasePartialAllocPages {
   bool value;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const SetReleasePartialAllocPages& s) {
-    absl::Format(&sink, "SetReleasePartialAllocPages{.value=%v}", s.value);
-  }
+  friend void AbslStringify(Sink& sink, const SetReleasePartialAllocPages& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetHpaaSubrelease {
   bool value;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const SetHpaaSubrelease& s) {
-    absl::Format(&sink, "SetHpaaSubrelease{.value=%v}", s.value);
-  }
+  friend void AbslStringify(Sink& sink, const SetHpaaSubrelease& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetReleaseSucceeds {
   bool value;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const SetReleaseSucceeds& s) {
-    absl::Format(&sink, "SetReleaseSucceeds{.value=%v}", s.value);
-  }
+  friend void AbslStringify(Sink& sink, const SetReleaseSucceeds& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetHugeRegionDemandBasedRelease {
@@ -233,61 +169,47 @@ struct SetHugeRegionDemandBasedRelease {
 
   template <typename Sink>
   friend void AbslStringify(Sink& sink,
-                            const SetHugeRegionDemandBasedRelease& s) {
-    absl::Format(&sink, "SetHugeRegionDemandBasedRelease{.value=%v}", s.value);
-  }
+                            const SetHugeRegionDemandBasedRelease& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetHugeRegionAdaptiveRelease {
   bool value;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const SetHugeRegionAdaptiveRelease& s) {
-    absl::Format(&sink, "SetHugeRegionAdaptiveRelease{.value=%v}", s.value);
-  }
+  friend void AbslStringify(Sink& sink, const SetHugeRegionAdaptiveRelease& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetBackAllocations {
   bool value;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const SetBackAllocations& s) {
-    absl::Format(&sink, "SetBackAllocations{.value=%v}", s.value);
-  }
+  friend void AbslStringify(Sink& sink, const SetBackAllocations& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetBackSizeThresholdBytes {
   int32_t value;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const SetBackSizeThresholdBytes& s) {
-    absl::Format(&sink, "SetBackSizeThresholdBytes{.value=%v}", s.value);
-  }
+  friend void AbslStringify(Sink& sink, const SetBackSizeThresholdBytes& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct ResetSubreleaseIntervals {
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const ResetSubreleaseIntervals& r) {
-    absl::Format(&sink, "ResetSubreleaseIntervals{}");
-  }
+  friend void AbslStringify(Sink& sink, const ResetSubreleaseIntervals& r) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetEnableUnfilteredCollapse {
   bool value;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const SetEnableUnfilteredCollapse& s) {
-    absl::Format(&sink, "SetEnableUnfilteredCollapse{.value=%v}", s.value);
-  }
+  friend void AbslStringify(Sink& sink, const SetEnableUnfilteredCollapse& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SetReleaseMaxColdPages {
   bool value;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const SetReleaseMaxColdPages& s) {
-    absl::Format(&sink, "SetReleaseMaxColdPages{.value=%v}", s.value);
-  }
+  friend void AbslStringify(Sink& sink, const SetReleaseMaxColdPages& s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct Instruction;
@@ -307,17 +229,13 @@ using ParamOp = std::variant<
     ReentrantSubprogram, SetEnableUnfilteredCollapse, SetReleaseMaxColdPages>;
 
 template <typename Sink>
-void AbslStringify(Sink& sink, const ParamOp& p) {
-  std::visit([&](auto&& arg) { AbslStringify(sink, arg); }, p);
-}
+void AbslStringify(Sink& sink, const ParamOp& p) { __builtin_trap() /* STUB: not implemented */; }
 
 struct ChangeParam {
   ParamOp op;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const ChangeParam& c) {
-    absl::Format(&sink, "ChangeParam{.op=%v}", c.op);
-  }
+  friend void AbslStringify(Sink& sink, const ChangeParam& c) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 using InstructionVariant =
@@ -326,487 +244,32 @@ using InstructionVariant =
                  ChangeParam>;
 
 template <typename Sink>
-void AbslStringify(Sink& sink, const InstructionVariant& v) {
-  std::visit([&](auto&& arg) { AbslStringify(sink, arg); }, v);
-}
+void AbslStringify(Sink& sink, const InstructionVariant& v) { __builtin_trap() /* STUB: not implemented */; }
 
 struct Instruction {
   InstructionVariant instr;
 
   template <typename Sink>
-  friend void AbslStringify(Sink& sink, const Instruction& i) {
-    absl::Format(&sink, "Instruction{.instr=%v}", i.instr);
-  }
+  friend void AbslStringify(Sink& sink, const Instruction& i) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Sink>
-void AbslStringify(Sink& sink, const ReentrantSubprogram& r) {
-  absl::Format(&sink, "ReentrantSubprogram{.subprogram={%s}}",
-               absl::StrJoin(r.subprogram, ", ",
-                             [](std::string* out, const Instruction& i) {
-                               absl::StrAppend(out, i);
-                             }));
-}
+void AbslStringify(Sink& sink, const ReentrantSubprogram& r) { __builtin_trap() /* STUB: not implemented */; }
 
 void FuzzHPAA(FuzzHugePageAwareAllocatorOptions fuzz_options,
-              const std::vector<Instruction>& instructions) {
-  HugePageAwareAllocatorOptions options =
-      static_cast<HugePageAwareAllocatorOptions>(fuzz_options);
-  // Use kNormalP1 memory tag only if we have more than one partitions.
-  if (kNormalPartitions == 1 && options.tag == MemoryTag::kNormalP1) {
-    options.tag = MemoryTag::kNormalP0;
-  }
+              const std::vector<Instruction>& instructions) { __builtin_trap() /* STUB: not implemented */; }
 
-  HugePageAwareAllocator<FakeStaticForwarderWithUnback> allocator(options);
-  auto& forwarder = allocator.forwarder();
+auto AnyDuration() { __builtin_trap() /* STUB: not implemented */; }
 
-  struct SpanInfo {
-    Span* span;
-    size_t objects_per_span;
-  };
-  std::vector<SpanInfo> allocs;
-  allocs.reserve(100000);
-  Length allocated;
-  PageReleaseStats expected_stats;
+auto AnyPositiveDuration() { __builtin_trap() /* STUB: not implemented */; }
 
-  std::vector<std::vector<Instruction>> reentrant_stack;
-  reentrant_stack.reserve(1000);
-  int depth = 0;
-
-  std::string output;
-  output.resize(1 << 20);
-
-  auto run_instructions = [&](const std::vector<Instruction>& instrs) {
-    for (const auto& instruction_wrapper : instrs) {
-      std::visit(
-          [&](auto&& arg) {
-            using T = std::decay_t<decltype(arg)>;
-            if constexpr (std::is_same_v<T, Alloc>) {
-              Length length(std::clamp<size_t>(
-                  arg.length, 1, kPagesPerHugePage.raw_num() - 1));
-              size_t num_objects = std::max<size_t>(arg.num_objects, 1);
-              size_t object_size = length.in_bytes() / num_objects;
-              const bool use_aligned = arg.use_aligned;
-              const Length align(
-                  use_aligned
-                      ? std::clamp<size_t>(arg.alignment, 1,
-                                           kPagesPerHugePage.raw_num() - 1)
-                      : 1);
-              AccessDensityPrediction density =
-                  arg.dense ? AccessDensityPrediction::kDense
-                            : AccessDensityPrediction::kSparse;
-
-              if (object_size > kMaxSize || align > Length(1)) {
-                // Truncate to a single object.
-                num_objects = 1;
-                // TODO(b/283843066): Revisit this once we have fluid
-                // partitioning.
-                density = AccessDensityPrediction::kSparse;
-              } else if (!SizeMap::IsValidSizeClass(object_size, length,
-                                                    kMinObjectsToMove)) {
-                // This is an invalid size class, so skip it.
-                return;
-              } else if (density == AccessDensityPrediction::kDense) {
-                length = Length(1);
-              }
-
-              // Allocation is too big for filler if we try to allocate >
-              // kPagesPerHugePage / 2 run of pages. The allocations may go to
-              // HugeRegion and that might lead to donations with kSparse
-              // density.
-              if (length > kPagesPerHugePage / 2) {
-                density = AccessDensityPrediction::kSparse;
-              }
-
-              Span* s;
-              SpanAllocInfo alloc_info = {.objects_per_span = num_objects,
-                                          .density = density};
-              TC_CHECK(density == AccessDensityPrediction::kSparse ||
-                       length == Length(1));
-              if (use_aligned) {
-                s = allocator.NewAligned(length, align, alloc_info);
-              } else {
-                s = allocator.New(length, alloc_info);
-              }
-              TC_CHECK_NE(s, nullptr);
-              TC_CHECK_GE(s->num_pages().raw_num(), length.raw_num());
-
-              allocs.push_back(SpanInfo{s, num_objects});
-              allocated += s->num_pages();
-            } else if constexpr (std::is_same_v<T, Dealloc>) {
-              if (allocs.empty()) return;
-
-              const size_t pos = arg.index % allocs.size();
-              std::swap(allocs[pos], allocs[allocs.size() - 1]);
-
-              SpanInfo span_info = allocs[allocs.size() - 1];
-              allocs.resize(allocs.size() - 1);
-              allocated -= span_info.span->num_pages();
-
-#ifdef TCMALLOC_INTERNAL_LEGACY_LOCKING
-              PageHeapSpinLockHolder l;
-              allocator.Delete(span_info.span,
-                               {.objects_per_span = span_info.objects_per_span,
-                                .density = AccessDensityPrediction::kSparse});
-#else
-              PageAllocatorInterface::AllocationState a{
-                  Range(span_info.span->first_page(),
-                        span_info.span->num_pages()),
-                  span_info.span->donated(),
-              };
-              allocator.forwarder().DeleteSpan(span_info.span);
-              PageHeapSpinLockHolder l;
-              allocator.Delete(a,
-                               {.objects_per_span = span_info.objects_per_span,
-                                .density = AccessDensityPrediction::kSparse});
-#endif  // TCMALLOC_INTERNAL_LEGACY_LOCKING
-            } else if constexpr (std::is_same_v<T, ReleasePages>) {
-              Length desired(arg.desired);
-              const PageReleaseReason reason =
-                  arg.release_memory_to_system
-                      ? PageReleaseReason::kReleaseMemoryToSystem
-                      : PageReleaseReason::kProcessBackgroundActions;
-              Length released;
-              PageReleaseStats actual_stats;
-              {
-                PageHeapSpinLockHolder l;
-                released = allocator.ReleaseAtLeastNPages(desired, reason);
-                actual_stats = allocator.GetReleaseStats();
-              }
-
-              expected_stats.total += released;
-              if (reason == PageReleaseReason::kReleaseMemoryToSystem) {
-                expected_stats.release_memory_to_system += released;
-              } else {
-                expected_stats.process_background_actions += released;
-              }
-
-              TC_CHECK_EQ(actual_stats, expected_stats);
-            } else if constexpr (std::is_same_v<
-                                     T, ReleasePagesBreakingHugepages>) {
-              Length desired(arg.desired);
-              const PageReleaseReason reason =
-                  arg.soft_limit_exceeded
-                      ? PageReleaseReason::kSoftLimitExceeded
-                      : PageReleaseReason::kHardLimitExceeded;
-              Length released;
-              size_t releasable_bytes;
-              PageReleaseStats actual_stats;
-              // If we might run other operations when we simulate the lock
-              // being released, we might not get the results we expected.
-              const bool reentrant_was_pending = !reentrant_stack.empty();
-              {
-                PageHeapSpinLockHolder l;
-                releasable_bytes = allocator.FillerStats().free_bytes +
-                                   allocator.RegionsFreeBacked().in_bytes() +
-                                   allocator.CacheStats().free_bytes;
-                released = allocator.ReleaseAtLeastNPagesBreakingHugepages(
-                    desired, reason);
-                actual_stats = allocator.GetReleaseStats();
-              }
-
-              if (forwarder.release_succeeds() && !reentrant_was_pending) {
-                const size_t min_released =
-                    std::min(desired.in_bytes(), releasable_bytes);
-                EXPECT_GE(released.in_bytes(), min_released);
-              } else {
-                // TODO(b/271282540):  This is not strict equality due to
-                // HugePageFiller's unmapping_unaccounted_ state.  Narrow this
-                // bound.
-                TC_CHECK_GE(released.in_bytes(), 0);
-              }
-
-              expected_stats.total += released;
-              if (reason == PageReleaseReason::kSoftLimitExceeded) {
-                expected_stats.soft_limit_exceeded += released;
-              } else {
-                expected_stats.hard_limit_exceeded += released;
-              }
-
-              TC_CHECK_EQ(actual_stats, expected_stats);
-            } else if constexpr (std::is_same_v<T, GatherStatsPbtxt>) {
-              Printer p(&output[0], output.size());
-              PageFlags pageflags;
-              {
-                PbtxtRegion region(p, kTop);
-                allocator.PrintInPbtxt(region, pageflags);
-              }
-              CHECK_LE(p.SpaceRequired(), output.size());
-            } else if constexpr (std::is_same_v<T, PrintStats>) {
-              PageFlags pageflags;
-              Printer p(&output[0], output.size());
-              allocator.Print(p, arg.everything, pageflags);
-            } else if constexpr (std::is_same_v<T, GatherAndCheckStats>) {
-              BackingStats stats;
-              {
-                PageHeapSpinLockHolder l;
-                stats = allocator.stats();
-              }
-              uint64_t used_bytes =
-                  stats.system_bytes - stats.free_bytes - stats.unmapped_bytes;
-              TC_CHECK_EQ(
-                  used_bytes,
-                  allocated.in_bytes() + forwarder.pending_release_.in_bytes());
-            } else if constexpr (std::is_same_v<T, ChangeParam>) {
-              std::visit(
-                  [&](auto&& param_arg) {
-                    using P = std::decay_t<decltype(param_arg)>;
-                    if constexpr (std::is_same_v<P, ResetSubreleaseIntervals>) {
-                      forwarder.set_filler_skip_subrelease_short_interval(
-                          absl::ZeroDuration());
-                      forwarder.set_filler_skip_subrelease_long_interval(
-                          absl::ZeroDuration());
-                    } else if constexpr (
-                        std::is_same_v<P,
-                                       SetFillerSkipSubreleaseShortInterval>) {
-                      forwarder.set_filler_skip_subrelease_short_interval(
-                          absl::Nanoseconds(param_arg.duration_ns));
-                    } else if constexpr (
-                        std::is_same_v<P,
-                                       SetFillerSkipSubreleaseLongInterval>) {
-                      forwarder.set_filler_skip_subrelease_long_interval(
-                          absl::Nanoseconds(param_arg.duration_ns));
-                    } else if constexpr (std::is_same_v<
-                                             P, SetReleasePartialAllocPages>) {
-                      forwarder.set_release_partial_alloc_pages(
-                          param_arg.value);
-                    } else if constexpr (std::is_same_v<P, SetHpaaSubrelease>) {
-                      forwarder.set_hpaa_subrelease(param_arg.value);
-                    } else if constexpr (std::is_same_v<P,
-                                                        SetReleaseSucceeds>) {
-                      forwarder.set_release_succeeds(param_arg.value);
-                    } else if constexpr (std::is_same_v<
-                                             P,
-                                             SetHugeRegionDemandBasedRelease>) {
-                      forwarder.set_huge_region_demand_based_release(
-                          param_arg.value);
-                    } else if constexpr (std::is_same_v<
-                                             P, SetHugeRegionAdaptiveRelease>) {
-                      forwarder.set_huge_region_adaptive_release(
-                          param_arg.value);
-
-                    } else if constexpr (std::is_same_v<P,
-                                                        SetBackAllocations>) {
-                      forwarder.SetBackAllocations(param_arg.value);
-                    } else if constexpr (std::is_same_v<
-                                             P, SetBackSizeThresholdBytes>) {
-                      forwarder.SetBackSizeThresholdBytes(param_arg.value);
-                    } else if constexpr (std::is_same_v<P,
-                                                        ReentrantSubprogram>) {
-                      reentrant_stack.push_back(param_arg.subprogram);
-                    } else if constexpr (std::is_same_v<
-                                             P, SetEnableUnfilteredCollapse>) {
-                      forwarder.set_enable_unfiltered_collapse(param_arg.value);
-                    } else if constexpr (std::is_same_v<
-                                             P, SetReleaseMaxColdPages>) {
-                      forwarder.set_release_max_cold_pages(param_arg.value);
-                    }
-                  },
-                  arg.op);
-            }
-          },
-          instruction_wrapper.instr);
-    }
-  };
-
-  forwarder.release_callback_ = [&]() {
-    if (tcmalloc::tcmalloc_internal::pageheap_lock.IsHeld()) {
-      // This permits a slight degree of nondeterminism when linked against
-      // TCMalloc for the real memory allocator, as a background thread could
-      // also be holding the lock.  Nevertheless, HPAA doesn't make it clear
-      // when we are releasing with/without the pageheap_lock.
-      //
-      // TODO(b/73749855): When all release paths unconditionally release the
-      // lock, remove this check and take the lock for an instant to ensure it
-      // can be taken.
-      return;
-    }
-
-    if (reentrant_stack.empty()) {
-      return;
-    }
-
-    if (depth >= 5) {
-      return;
-    }
-
-    // std::move avoids a new allocation, but we will still delete the memory
-    // afterwards.  AllocationGuard currently only looks for calls to new and
-    // not delete, though.
-    auto ops = std::move(reentrant_stack.back());
-    reentrant_stack.pop_back();
-
-    depth++;
-    run_instructions(ops);
-    depth--;
-  };
-
-  run_instructions(instructions);
-
-  // Stop recursing, since allocator.Delete below might cause us to "release"
-  // more pages to the system.
-  reentrant_stack.clear();
-
-  // Clean up.
-  const PageReleaseStats final_stats = [&] {
-    for (auto span_info : allocs) {
-      Span* span = span_info.span;
-      allocated -= span->num_pages();
-#ifdef TCMALLOC_INTERNAL_LEGACY_LOCKING
-      PageHeapSpinLockHolder l;
-      allocator.Delete(span_info.span,
-                       {.objects_per_span = span_info.objects_per_span,
-                        .density = AccessDensityPrediction::kSparse});
-#else
-      PageAllocatorInterface::AllocationState a{
-          Range(span_info.span->first_page(), span_info.span->num_pages()),
-          span_info.span->donated(),
-      };
-      allocator.forwarder().DeleteSpan(span_info.span);
-      PageHeapSpinLockHolder l;
-      allocator.Delete(a, {.objects_per_span = span_info.objects_per_span,
-                           .density = AccessDensityPrediction::kSparse});
-#endif  // TCMALLOC_INTERNAL_LEGACY_LOCKING
-    }
-
-    PageHeapSpinLockHolder l;
-    return allocator.GetReleaseStats();
-  }();
-
-  TC_CHECK_EQ(allocated.in_bytes(), 0);
-  TC_CHECK_EQ(final_stats, expected_stats);
-}
-
-auto AnyDuration() { return fuzztest::NonNegative<int64_t>(); }
-
-auto AnyPositiveDuration() { return fuzztest::Positive<int64_t>(); }
-
-auto GetHPAADomain() {
-  return fuzztest::Map(
-      [](MemoryTag tag, HugeRegionUsageOption usage) {
-        return FuzzHugePageAwareAllocatorOptions{tag, usage};
-      },
-      fuzztest::ElementOf({MemoryTag::kSampled, MemoryTag::kSampledP1,
-                           MemoryTag::kNormalP0, MemoryTag::kNormalP1,
-                           MemoryTag::kNormal, MemoryTag::kCold}),
-      fuzztest::ElementOf({HugeRegionUsageOption::kDefault,
-                           HugeRegionUsageOption::kUseForAllLargeAllocs}));
-}
+auto GetHPAADomain() { __builtin_trap() /* STUB: not implemented */; }
 
 fuzztest::Domain<Instruction> GetInstructionDomain(int depth);
 
-fuzztest::Domain<ChangeParam> GetChangeParamDomain(int depth) {
-  if (depth <= 0) {
-    return fuzztest::OneOf(
-        fuzztest::Map([](ResetSubreleaseIntervals r) { return ChangeParam{r}; },
-                      fuzztest::Arbitrary<ResetSubreleaseIntervals>()),
-        fuzztest::Map(
-            [](int64_t d) {
-              return ChangeParam{SetFillerSkipSubreleaseShortInterval{d}};
-            },
-            AnyDuration()),
-        fuzztest::Map(
-            [](int64_t d) {
-              return ChangeParam{SetFillerSkipSubreleaseLongInterval{d}};
-            },
-            AnyDuration()),
-        fuzztest::Map(
-            [](SetReleasePartialAllocPages s) { return ChangeParam{s}; },
-            fuzztest::Arbitrary<SetReleasePartialAllocPages>()),
-        fuzztest::Map([](SetHpaaSubrelease s) { return ChangeParam{s}; },
-                      fuzztest::Arbitrary<SetHpaaSubrelease>()),
-        fuzztest::Map([](SetReleaseSucceeds s) { return ChangeParam{s}; },
-                      fuzztest::Arbitrary<SetReleaseSucceeds>()),
-        fuzztest::Map(
-            [](SetHugeRegionDemandBasedRelease s) { return ChangeParam{s}; },
-            fuzztest::Arbitrary<SetHugeRegionDemandBasedRelease>()),
-        fuzztest::Map(
-            [](SetHugeRegionAdaptiveRelease s) { return ChangeParam{s}; },
-            fuzztest::Arbitrary<SetHugeRegionAdaptiveRelease>()),
+fuzztest::Domain<ChangeParam> GetChangeParamDomain(int depth) { __builtin_trap() /* STUB: not implemented */; }
 
-        fuzztest::Map([](SetBackAllocations s) { return ChangeParam{s}; },
-                      fuzztest::Arbitrary<SetBackAllocations>()),
-        fuzztest::Map(
-            [](SetBackSizeThresholdBytes s) { return ChangeParam{s}; },
-            fuzztest::Arbitrary<SetBackSizeThresholdBytes>()),
-        fuzztest::Map(
-            [](std::vector<Instruction> v) {
-              return ChangeParam{ReentrantSubprogram{v}};
-            },
-            fuzztest::VectorOf(
-                fuzztest::Just(Instruction{Alloc{1, 1, 1, false, false}}))
-                .WithSize(0)),
-        fuzztest::Map(
-            [](SetEnableUnfilteredCollapse s) { return ChangeParam{s}; },
-            fuzztest::Arbitrary<SetEnableUnfilteredCollapse>()),
-        fuzztest::Map([](SetReleaseMaxColdPages s) { return ChangeParam{s}; },
-                      fuzztest::Arbitrary<SetReleaseMaxColdPages>()));
-  } else {
-    return fuzztest::OneOf(
-        fuzztest::Map([](ResetSubreleaseIntervals r) { return ChangeParam{r}; },
-                      fuzztest::Arbitrary<ResetSubreleaseIntervals>()),
-        fuzztest::Map(
-            [](int64_t d) {
-              return ChangeParam{SetFillerSkipSubreleaseShortInterval{d}};
-            },
-            AnyDuration()),
-        fuzztest::Map(
-            [](int64_t d) {
-              return ChangeParam{SetFillerSkipSubreleaseLongInterval{d}};
-            },
-            AnyDuration()),
-        fuzztest::Map(
-            [](SetReleasePartialAllocPages s) { return ChangeParam{s}; },
-            fuzztest::Arbitrary<SetReleasePartialAllocPages>()),
-        fuzztest::Map([](SetHpaaSubrelease s) { return ChangeParam{s}; },
-                      fuzztest::Arbitrary<SetHpaaSubrelease>()),
-        fuzztest::Map([](SetReleaseSucceeds s) { return ChangeParam{s}; },
-                      fuzztest::Arbitrary<SetReleaseSucceeds>()),
-        fuzztest::Map(
-            [](SetHugeRegionDemandBasedRelease s) { return ChangeParam{s}; },
-            fuzztest::Arbitrary<SetHugeRegionDemandBasedRelease>()),
-        fuzztest::Map(
-            [](SetHugeRegionAdaptiveRelease s) { return ChangeParam{s}; },
-            fuzztest::Arbitrary<SetHugeRegionAdaptiveRelease>()),
-
-        fuzztest::Map([](SetBackAllocations s) { return ChangeParam{s}; },
-                      fuzztest::Arbitrary<SetBackAllocations>()),
-        fuzztest::Map(
-            [](SetBackSizeThresholdBytes s) { return ChangeParam{s}; },
-            fuzztest::Arbitrary<SetBackSizeThresholdBytes>()),
-        fuzztest::Map(
-            [](std::vector<Instruction> v) {
-              return ChangeParam{ReentrantSubprogram{v}};
-            },
-            fuzztest::VectorOf(GetInstructionDomain(depth - 1))),
-        fuzztest::Map(
-            [](SetEnableUnfilteredCollapse s) { return ChangeParam{s}; },
-            fuzztest::Arbitrary<SetEnableUnfilteredCollapse>()),
-        fuzztest::Map([](SetReleaseMaxColdPages s) { return ChangeParam{s}; },
-                      fuzztest::Arbitrary<SetReleaseMaxColdPages>()));
-  }
-}
-
-fuzztest::Domain<Instruction> GetInstructionDomain(int depth) {
-  return fuzztest::OneOf(
-      fuzztest::Map([](Alloc a) { return Instruction{a}; },
-                    fuzztest::Arbitrary<Alloc>()),
-      fuzztest::Map([](Dealloc d) { return Instruction{d}; },
-                    fuzztest::Arbitrary<Dealloc>()),
-      fuzztest::Map([](ReleasePages r) { return Instruction{r}; },
-                    fuzztest::Arbitrary<ReleasePages>()),
-      fuzztest::Map(
-          [](ReleasePagesBreakingHugepages r) { return Instruction{r}; },
-          fuzztest::Arbitrary<ReleasePagesBreakingHugepages>()),
-      fuzztest::Map([](GatherStatsPbtxt g) { return Instruction{g}; },
-                    fuzztest::Arbitrary<GatherStatsPbtxt>()),
-      fuzztest::Map([](PrintStats p) { return Instruction{p}; },
-                    fuzztest::Arbitrary<PrintStats>()),
-      fuzztest::Map([](GatherAndCheckStats g) { return Instruction{g}; },
-                    fuzztest::Arbitrary<GatherAndCheckStats>()),
-      fuzztest::Map([](ChangeParam c) { return Instruction{c}; },
-                    GetChangeParamDomain(depth)));
-}
+fuzztest::Domain<Instruction> GetInstructionDomain(int depth) { __builtin_trap() /* STUB: not implemented */; }
 
 FUZZ_TEST(HugePageAwareAllocatorTest, FuzzHPAA)
     .WithDomains(GetHPAADomain(),

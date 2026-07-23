@@ -30,58 +30,5 @@
 #include "tcmalloc/static_vars.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc {
-namespace tcmalloc_internal {
-
-void* Arena::Alloc(size_t bytes, std::align_val_t alignment) {
-  size_t align = static_cast<size_t>(alignment);
-  TC_ASSERT_GT(align, 0);
-
-  AllocationGuardSpinLockHolder l(arena_lock_);
-
-  {  // First we need to move up to the correct alignment.
-    const int misalignment = reinterpret_cast<uintptr_t>(free_area_) % align;
-    const int alignment_bytes = misalignment != 0 ? align - misalignment : 0;
-    free_area_ += alignment_bytes;
-    free_avail_ -= alignment_bytes;
-    bytes_allocated_ += alignment_bytes;
-  }
-  char* result;
-  auto& system_allocator = tc_globals.system_allocator();
-  if (free_avail_ < bytes) {
-    size_t ask = bytes > kAllocIncrement ? bytes : kAllocIncrement;
-    auto [ptr, actual_size] = system_allocator.Allocate(
-        ask, std::max(kPageSize, align), MemoryTag::kMetadata);
-    free_area_ = reinterpret_cast<char*>(ptr);
-    if (ABSL_PREDICT_FALSE(free_area_ == nullptr)) {
-      TC_BUG(
-          "FATAL ERROR: Out of memory trying to allocate internal tcmalloc "
-          "data (bytes=%v, object-size=%v); is something preventing mmap from "
-          "succeeding (sandbox, VSS limitations)?",
-          kAllocIncrement, bytes);
-    }
-
-    if (Parameters::back_small_allocations() &&
-        actual_size <= Parameters::back_size_threshold_bytes()) {
-      system_allocator.Back(free_area_, actual_size);
-    }
-
-    // We've discarded the previous free_area_, so any bytes that were
-    // unallocated are effectively inaccessible to future allocations.
-    bytes_unavailable_ += free_avail_;
-    blocks_++;
-
-    free_avail_ = actual_size;
-  }
-
-  TC_ASSERT_EQ(reinterpret_cast<uintptr_t>(free_area_) % align, 0);
-  result = free_area_;
-  free_area_ += bytes;
-  free_avail_ -= bytes;
-  bytes_allocated_ += bytes;
-  return reinterpret_cast<void*>(result);
-}
-
-}  // namespace tcmalloc_internal
-}  // namespace tcmalloc
+namespace tcmalloc { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc
 GOOGLE_MALLOC_SECTION_END

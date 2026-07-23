@@ -35,46 +35,7 @@ using ::testing::ElementsAreArray;
 using ::testing::Pair;
 
 static void VerifyColdSizeClassRelations(const SizeMap& size_map,
-                                         size_t request_size) {
-  const HeapPartitioningMode mode = Parameters::heap_partitioning_mode();
-
-  {
-    auto policy = CppPolicy().InPartition(0).WithSecurityToken<TokenId{0}>();
-    size_t cold = size_map.SizeClass(policy.AccessAsCold(), request_size);
-    size_t hot = size_map.SizeClass(policy.AccessAsHot(), request_size);
-    if (mode == HeapPartitioningMode::kLight) {
-      // In kLight mode, all C++ allocations are routed to Hot P1 or Cold P0.
-      EXPECT_EQ(cold, hot - kNumBaseClasses + kExpandedClassesStart)
-          << request_size;
-    } else {
-      EXPECT_EQ(cold, hot + kExpandedClassesStart) << request_size;
-    }
-  }
-
-  {
-    auto policy =
-        CppPolicy().InPartition(0).WithSecurityToken<TokenId::kAllocToken1>();
-    size_t cold = size_map.SizeClass(policy.AccessAsCold(), request_size);
-    size_t hot = size_map.SizeClass(policy.AccessAsHot(), request_size);
-    if (mode == HeapPartitioningMode::kLight) {
-      EXPECT_EQ(cold, hot - kNumBaseClasses + kExpandedClassesStart)
-          << request_size;
-    } else if (mode == HeapPartitioningMode::kFull) {
-      // In kFull mode, alloc-token 1 Cold allocations map to Hot P1.
-      EXPECT_EQ(cold, hot) << request_size;
-    } else {
-      EXPECT_EQ(cold, hot + kExpandedClassesStart) << request_size;
-    }
-  }
-
-  if (kNumaPartitions > 1) {
-    auto policy = CppPolicy().InPartition(1).WithSecurityToken<TokenId{0}>();
-    size_t cold = size_map.SizeClass(policy.AccessAsCold(), request_size);
-    size_t hot = size_map.SizeClass(policy.AccessAsHot(), request_size);
-    EXPECT_EQ(cold, hot - kNumBaseClasses + kExpandedClassesStart)
-        << request_size;
-  }
-}
+                                         size_t request_size) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(ColdSizeClassTest, ColdFeatureActivation) {
   if (kPageShift > 12) {

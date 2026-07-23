@@ -52,54 +52,17 @@ class PageAllocatorTest : public testing::Test {
  protected:
   // Not in constructor so subclasses can mess about with environment
   // variables.
-  void SetUp() override {
-    // If this test is not linked against TCMalloc, the global arena used for
-    // metadata will not be initialized.
-    tc_globals.InitIfNecessary();
-
-    before_ = MallocExtension::GetRegionFactory();
-    if (before_ != nullptr) {
-      extra_.emplace(before_);
-      MallocExtension::SetRegionFactory(&*extra_);
-    }
-  }
-  void TearDown() override {
-    if (before_ != nullptr) {
-      MallocExtension::SetRegionFactory(before_);
-    }
-    extra_.reset();
-  }
+  void SetUp() override { __builtin_trap() /* STUB: not implemented */; }
+  void TearDown() override { __builtin_trap() /* STUB: not implemented */; }
 
   Span* New(Length n, SpanAllocInfo span_alloc_info,
-            MemoryTag tag = MemoryTag::kNormal) {
-    return allocator_.New(n, span_alloc_info, tag);
-  }
+            MemoryTag tag = MemoryTag::kNormal) { __builtin_trap() /* STUB: not implemented */; }
   Span* NewAligned(Length n, Length align, SpanAllocInfo span_alloc_info,
-                   MemoryTag tag = MemoryTag::kNormal) {
-    return allocator_.NewAligned(n, align, span_alloc_info, tag);
-  }
+                   MemoryTag tag = MemoryTag::kNormal) { __builtin_trap() /* STUB: not implemented */; }
   void Delete(Span* s, SpanAllocInfo span_alloc_info,
-              MemoryTag tag = MemoryTag::kNormal) {
-#ifdef TCMALLOC_INTERNAL_LEGACY_LOCKING
-    PageHeapSpinLockHolder l;
-    allocator_.Delete(s, tag, span_alloc_info);
-#else
-    PageAllocatorInterface::AllocationState a{
-        Range(s->first_page(), s->num_pages()),
-        s->donated(),
-    };
-    Span::Delete(s);
-    PageHeapSpinLockHolder l;
-    allocator_.Delete(a, tag, span_alloc_info);
-#endif  // TCMALLOC_INTERNAL_LEGACY_LOCKING
-  }
+              MemoryTag tag = MemoryTag::kNormal) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string Print() {
-    return PrintToString(1024 * 1024, [&](Printer& out) {
-      PageFlags pageflags;
-      allocator_.Print(out, MemoryTag::kNormal, pageflags);
-    });
-  }
+  std::string Print() { __builtin_trap() /* STUB: not implemented */; }
 
   PageAllocator allocator_;
   std::optional<ExtraRegionFactory> extra_;

@@ -430,12 +430,7 @@ TEST(TCMallocTest, EnormousAllocations) {
   MallocExtension::ReleaseMemoryToSystem(std::numeric_limits<size_t>::max());
 }
 
-static size_t GetUnmappedBytes() {
-  std::optional<size_t> bytes =
-      MallocExtension::GetNumericProperty("tcmalloc.pageheap_unmapped_bytes");
-  TC_CHECK(bytes.has_value());
-  return *bytes;
-}
+static size_t GetUnmappedBytes() { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(TCMallocTest, ReleaseMemoryToSystem) {
   // Similarly, the hugepage-aware allocator doesn't agree with PH about
@@ -728,22 +723,7 @@ TEST(TCMallocTest, NothrowAlignedNewArray) {
   }
 }
 
-void CheckSizedDelete() {
-  absl::BitGen rand;
-
-  std::vector<std::pair<void*, size_t>> allocated;
-  for (int i = 1; i < 100; ++i) {
-    size_t alloc_size = absl::LogUniform<int32_t>(rand, 0, (1 << 20) - 1);
-    void* p1 = ::operator new(alloc_size);
-    ASSERT_NE(p1, nullptr);
-    allocated.push_back(std::make_pair(p1, alloc_size));
-  }
-  for (std::vector<std::pair<void*, size_t>>::const_iterator i =
-           allocated.begin();
-       i != allocated.end(); ++i) {
-    ::operator delete(i->first, i->second);
-  }
-}
+void CheckSizedDelete() { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(TCMallocTest, SizedDelete) { CheckSizedDelete(); }
 
@@ -764,13 +744,13 @@ TEST(TCMallocTest, SampleAllocatedSize) {
 
 // Ensure that nallocx works before main.
 struct GlobalNallocx {
-  GlobalNallocx() { TC_CHECK_GE(nallocx(99, 0), 99); }
+  GlobalNallocx() { __builtin_trap() /* STUB: not implemented */; }
 } global_nallocx;
 
 #ifdef __GNUC__
 // 101 is the max user priority.
 static void check_global_nallocx() __attribute__((constructor(101)));
-static void check_global_nallocx() { TC_CHECK_GE(nallocx(99, 0), 99); }
+static void check_global_nallocx() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 TEST(TCMallocTest, nallocx) {

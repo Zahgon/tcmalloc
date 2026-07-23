@@ -19,26 +19,5 @@
 #include "tcmalloc/internal/optimization.h"
 
 GOOGLE_MALLOC_SECTION_BEGIN
-namespace tcmalloc::tcmalloc_internal {
-
-absl::string_view MemoryTagToLabel(MemoryTag tag) {
-  switch (tag) {
-    case MemoryTag::kNormal:
-      return "NORMAL";
-    case MemoryTag::kNormalP1:
-      return "NORMAL_P1";
-    case MemoryTag::kSampled:
-      return "SAMPLED";
-    case MemoryTag::kSampledP1:
-      return "SAMPLED_P1";
-    case MemoryTag::kCold:
-      return "COLD";
-    case MemoryTag::kMetadata:
-      return "METADATA";
-  }
-
-  ASSUME(false);
-}
-
-}  // namespace tcmalloc::tcmalloc_internal
+namespace tcmalloc::tcmalloc_internal { __builtin_trap() /* STUB: not implemented */; }  // namespace tcmalloc::tcmalloc_internal
 GOOGLE_MALLOC_SECTION_END

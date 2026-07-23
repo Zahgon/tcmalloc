@@ -25,35 +25,16 @@ namespace {
 
 struct Foo {
   int x;
-  Foo() : x(42) {}
+  Foo() : x(42) { __builtin_trap() /* STUB: not implemented */; }
 };
 
-static void* fn(void*) {
-  while (true) {
-    std::vector<Foo*> v;
-    v.reserve(1000);
-    for (int i = 0; i < 1000; ++i) {
-      v.push_back(new Foo);
-    }
-    for (int i = 0; i < 1000; ++i) {
-      assert(v[i]->x == 42);
-      delete v[i];
-    }
-  }
-  return nullptr;
-}
+static void* fn(void*) { __builtin_trap() /* STUB: not implemented */; }
 
 #ifndef NTHR
 #define NTHR 10
 #endif
 
-static pthread_t Init() {
-  pthread_t tid[NTHR];
-  for (uintptr_t i = 0; i < NTHR; ++i) {
-    pthread_create(&tid[i], nullptr, fn, (void*)i);
-  }
-  return tid[0];
-}
+static pthread_t Init() { __builtin_trap() /* STUB: not implemented */; }
 
 pthread_t ignored_init_result = Init();
 
@@ -61,4 +42,4 @@ pthread_t ignored_init_result = Init();
 
 // This is used to pull in this object from archive
 // (when built with --dynamic_mode=off).
-pthread_t* Func() { return &ignored_init_result; }
+pthread_t* Func() { __builtin_trap() /* STUB: not implemented */; }

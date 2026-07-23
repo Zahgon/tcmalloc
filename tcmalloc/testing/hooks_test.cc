@@ -62,39 +62,16 @@ class TCMallocHookTest : public testing::Test {
 
   MallocHookRecorder::CallEntry NewCall(
       const void* ptr, size_t requested_size, size_t allocated_size,
-      HookMemoryMutable is_mutable = kDefaultMutability) {
-    return {MallocHookRecorder::kNew,
-            ptr,
-            requested_size,
-            allocated_size,
-            is_mutable,
-            tcmalloc_internal::kSanitizerPresent
-                ? MallocHookRecorder::kOther
-                : MallocHookRecorder::kTCMalloc};
-  }
+      HookMemoryMutable is_mutable = kDefaultMutability) { __builtin_trap() /* STUB: not implemented */; }
   MallocHookRecorder::CallEntry DeleteCall(
       const void* ptr, std::optional<size_t> deallocated_size,
       size_t allocated_size,
-      HookMemoryMutable is_mutable = kDefaultMutability) {
-    return {MallocHookRecorder::kDelete,
-            ptr,
-            deallocated_size,
-            allocated_size,
-            is_mutable,
-            tcmalloc_internal::kSanitizerPresent ? MallocHookRecorder::kOther
-                                                 : MallocHookRecorder::kTCMalloc
+      HookMemoryMutable is_mutable = kDefaultMutability) { __builtin_trap() /* STUB: not implemented */; }
 
-    };
-  }
+  std::vector<MallocHookRecorder::CallEntry> Log(bool include_mmap) { __builtin_trap() /* STUB: not implemented */; }
+  void RestartLog() { __builtin_trap() /* STUB: not implemented */; }
 
-  std::vector<MallocHookRecorder::CallEntry> Log(bool include_mmap) {
-    return recorder_.ConsumeLog(include_mmap);
-  }
-  void RestartLog() { recorder_.Restart(); }
-
-  size_t GetAllocatedSize(const void* ptr) {
-    return MallocExtension::GetAllocatedSize(ptr).value();
-  }
+  size_t GetAllocatedSize(const void* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   MallocHookRecorder recorder_;

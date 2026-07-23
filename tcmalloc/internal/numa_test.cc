@@ -45,28 +45,14 @@ namespace tcmalloc {
 namespace tcmalloc_internal {
 namespace {
 
-int memfd_create(const char* name, unsigned int flags) {
-#ifdef __NR_memfd_create
-  return syscall(__NR_memfd_create, name, flags);
-#else
-  errno = ENOSYS;
-  return -1;
-#endif
-}
+int memfd_create(const char* name, unsigned int flags) { __builtin_trap() /* STUB: not implemented */; }
 
 // A synthetic cpulist that can be read from a file descriptor.
 class SyntheticCpuList {
  public:
-  explicit SyntheticCpuList(const absl::string_view content) {
-    fd_ = memfd_create("cpulist", MFD_CLOEXEC);
-    TC_CHECK_NE(fd_, -1);
+  explicit SyntheticCpuList(const absl::string_view content) { __builtin_trap() /* STUB: not implemented */; }
 
-    TC_CHECK_EQ(write(fd_, content.data(), content.size()), content.size());
-    TC_CHECK_EQ(write(fd_, "\n", 1), 1);
-    TC_CHECK_EQ(lseek(fd_, 0, SEEK_SET), 0);
-  }
-
-  ~SyntheticCpuList() { close(fd_); }
+  ~SyntheticCpuList() { __builtin_trap() /* STUB: not implemented */; }
 
   // Disallow copies, which would make require reference counting to know when
   // we should close fd_.
@@ -75,13 +61,10 @@ class SyntheticCpuList {
 
   // Moves are fine - only one instance at a time holds the fd.
   SyntheticCpuList(SyntheticCpuList&& other)
-      : fd_(std::exchange(other.fd_, -1)) {}
-  SyntheticCpuList& operator=(SyntheticCpuList&& other) {
-    new (this) SyntheticCpuList(std::move(other));
-    return *this;
-  }
+      : fd_(std::exchange(other.fd_, -1)) { __builtin_trap() /* STUB: not implemented */; }
+  SyntheticCpuList& operator=(SyntheticCpuList&& other) { __builtin_trap() /* STUB: not implemented */; }
 
-  int fd() const { return fd_; }
+  int fd() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // The underlying memfd.
@@ -90,36 +73,12 @@ class SyntheticCpuList {
 
 class NumaTopologyTest : public ::testing::Test {
  protected:
-  void SetUp() override {
-    // We use memfd to create synthetic cpulist files, and can't run without
-    // it. Skip all affected tests if memfd is not supported (i.e. Linux <
-    // 3.17).
-    const int fd = memfd_create("test", MFD_CLOEXEC);
-    if (fd == -1 && errno == ENOSYS) {
-      GTEST_SKIP() << "Test requires memfd support";
-    }
-    close(fd);
-
-    // If rseq is unavailable the NumaTopology never enables NUMA awareness.
-    if (!subtle::percpu::IsFast()) {
-      GTEST_SKIP() << "Test requires rseq support";
-    }
-  }
+  void SetUp() override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <size_t NumPartitions, size_t ScaleBy = 1>
 NumaTopology<NumPartitions, ScaleBy> CreateNumaTopology(
-    const absl::Span<const SyntheticCpuList> cpu_lists) {
-  NumaTopology<NumPartitions, ScaleBy> nt;
-  nt.InitForTest([&](const size_t node) {
-    if (node >= cpu_lists.size()) {
-      errno = ENOENT;
-      return -1;
-    }
-    return cpu_lists[node].fd();
-  });
-  return nt;
-}
+    const absl::Span<const SyntheticCpuList> cpu_lists) { __builtin_trap() /* STUB: not implemented */; }
 
 // Ensure that if we set NumPartitions=1 then NUMA awareness is disabled even
 // in the presence of a system with multiple NUMA nodes.

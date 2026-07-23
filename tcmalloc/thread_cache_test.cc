@@ -35,42 +35,11 @@
 namespace tcmalloc {
 namespace {
 
-int64_t MemoryUsageSlow(pid_t pid) {
-  int64_t ret = 0;
-
-  FILE* f =
-      fopen(absl::StrCat("/proc/", pid, "/task/", pid, "/smaps").c_str(), "r");
-  TC_CHECK_NE(f, nullptr);
-
-  char buf[BUFSIZ];
-  while (fgets(buf, sizeof(buf), f) != nullptr) {
-    size_t rss;
-    if (sscanf(buf, "Rss: %zu kB", &rss) == 1) ret += rss;
-  }
-  TC_CHECK(feof(f));
-  fclose(f);
-
-  // Rss is reported in KiB
-  ret *= 1024;
-
-  // A sanity check: our return value should be in the same ballpark as
-  // GetMemoryStats.
-  tcmalloc::tcmalloc_internal::MemoryStats stats;
-  TC_CHECK(tcmalloc::tcmalloc_internal::GetMemoryStats(&stats));
-  EXPECT_GE(ret, 0.9 * stats.rss);
-  EXPECT_LE(ret, 1.1 * stats.rss);
-
-  return ret;
-}
+int64_t MemoryUsageSlow(pid_t pid) { __builtin_trap() /* STUB: not implemented */; }
 
 class ThreadCacheTest : public ::testing::Test {
  public:
-  ThreadCacheTest() {
-    // Explicitly disable guarded allocations for this test.  For aggressive
-    // sample rates on PPC (with 64KB pages), RSS grows quickly due to
-    // page-sized allocations that we don't release.
-    MallocExtension::SetGuardedSamplingInterval(-1);
-  }
+  ThreadCacheTest() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Make sure that creating and destroying many mallocing threads

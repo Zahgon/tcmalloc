@@ -48,7 +48,7 @@ namespace tcmalloc {
 namespace tcmalloc_internal {
 namespace {
 
-void* BenchmarkMetaDataAlloc(size_t bytes) { return ::operator new(bytes); }
+void* BenchmarkMetaDataAlloc(size_t bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 #ifdef TCMALLOC_USE_PAGEMAP3
 using BenchmarkPageMap =
@@ -69,77 +69,24 @@ class BenchmarkStaticForwarder
         pages_per_span_(0),
         num_objects_to_move_(0),
         page_size_(kPageSize),
-        pagemap_(std::make_unique<BenchmarkPageMap>()) {}
+        pagemap_(std::make_unique<BenchmarkPageMap>()) { __builtin_trap() /* STUB: not implemented */; }
 
   void Init(size_t class_size, Bytes span_bytes, size_t num_objects_to_move,
-            size_t page_size) {
-    class_size_ = class_size;
-    pages_per_span_ = BytesToLengthCeil(span_bytes);
-    num_objects_to_move_ = num_objects_to_move;
-    page_size_ = page_size;
-  }
+            size_t page_size) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~BenchmarkStaticForwarder() {
-    absl::MutexLock l(mu_);
-    for (Span* span : allocated_spans_) {
-      void* mem = span->start_address();
-      ::operator delete(mem, std::align_val_t(page_size_));
-      delete span;
-    }
-  }
+  ~BenchmarkStaticForwarder() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t class_to_size(int size_class) const { return class_size_; }
-  Length class_to_pages(int size_class) const { return pages_per_span_; }
-  size_t num_objects_to_move(int size_class) const {
-    return num_objects_to_move_;
-  }
+  size_t class_to_size(int size_class) const { __builtin_trap() /* STUB: not implemented */; }
+  Length class_to_pages(int size_class) const { __builtin_trap() /* STUB: not implemented */; }
+  size_t num_objects_to_move(int size_class) const { __builtin_trap() /* STUB: not implemented */; }
 
   void MapObjectsToSpans(absl::Span<void*> batch, Span** spans,
-                         int expected_size_class) {
-    for (size_t i = 0; i < batch.size(); ++i) {
-      Span* span = pagemap_->get(PageIdContaining(batch[i]).index());
-      span->Prefetch();
-      spans[i] = span;
-    }
-  }
+                         int expected_size_class) { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] Span* AllocateSpan(int size_class, size_t objects_per_span,
-                                   Length pages_per_span) {
-    absl::MutexLock l(mu_);
-    if (!free_spans_.empty()) {
-      Span* span = free_spans_.back();
-      free_spans_.pop_back();
-      new (span) Span(Range(span->first_page(), pages_per_span));
-      RegisterSpanLocked(span);
-      return span;
-    }
+                                   Length pages_per_span) { __builtin_trap() /* STUB: not implemented */; }
 
-    // Allocate backing memory dynamically.
-    void* mem =
-        ::operator new(pages_per_span.in_bytes(), std::align_val_t(page_size_));
-    if (mem == nullptr) return nullptr;
-
-    PageId page = PageIdContaining(mem);
-
-    // Ensure the PageMap covers this range.
-    if (!pagemap_->Ensure(page.index(), pages_per_span.raw_num())) {
-      ::operator delete(mem, std::align_val_t(page_size_));
-      return nullptr;
-    }
-
-    Span* span = new Span(Range(page, pages_per_span));
-    allocated_spans_.push_back(span);
-    RegisterSpanLocked(span);
-    return span;
-  }
-
-  void DeallocateSpans(size_t objects_per_span, absl::Span<Span*> free_spans) {
-    absl::MutexLock l(mu_);
-    for (Span* span : free_spans) {
-      UnregisterSpanLocked(span);
-      free_spans_.push_back(span);
-    }
-  }
+  void DeallocateSpans(size_t objects_per_span, absl::Span<Span*> free_spans) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void RegisterSpanLocked(Span* span) ABSL_EXCLUSIVE_LOCKS_REQUIRED(mu_) {
@@ -178,14 +125,10 @@ class BenchmarkEnv {
   static constexpr int kSizeClass = 1;
 
   BenchmarkEnv(size_t class_size, Bytes span_bytes,
-               size_t num_objects_to_move) {
-    cache_.forwarder().Init(class_size, span_bytes, num_objects_to_move,
-                            kPageSize);
-    cache_.Init(kSizeClass);
-  }
+               size_t num_objects_to_move) { __builtin_trap() /* STUB: not implemented */; }
 
-  CentralFreeList& central_freelist() { return cache_; }
-  BenchmarkStaticForwarder& forwarder() { return cache_.forwarder(); }
+  CentralFreeList& central_freelist() { __builtin_trap() /* STUB: not implemented */; }
+  BenchmarkStaticForwarder& forwarder() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   CentralFreeList cache_;
@@ -419,66 +362,13 @@ static constexpr SameSpanHistogram kSameSpanHistograms[] = {
     {174720, {0.981791, 0.0182092}, 2},
     {262144, {1}, 1}};
 
-const SameSpanHistogram& GetSameSpanHistogram(size_t size) {
-  auto it = absl::c_lower_bound(kSameSpanHistograms, size,
-                                [](const SameSpanHistogram& entry, size_t val) {
-                                  return entry.size < val;
-                                });
-  if (it == std::end(kSameSpanHistograms)) {
-    return kSameSpanHistograms[std::size(kSameSpanHistograms) - 1];
-  }
-  return *it;
-}
+const SameSpanHistogram& GetSameSpanHistogram(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 void DrainHeldObjects(BenchmarkEnv& env, absl::Span<void*> held_objects,
-                      int batch_size) {
-  int index = 0;
-  int held_size = static_cast<int>(held_objects.size());
-  while (index < held_size) {
-    int count = std::min(batch_size, held_size - index);
-    env.central_freelist().InsertRange(
-        {&held_objects[index], static_cast<size_t>(count)});
-    index += count;
-  }
-}
+                      int batch_size) { __builtin_trap() /* STUB: not implemented */; }
 
 // Benchmark interacting with simulated page heap
-void BM_Populate(benchmark::State& state) {
-  size_t object_size = state.range(0);
-  const size_t size_class =
-      tc_globals.sizemap().SizeClass(CppPolicy(), object_size);
-  const Bytes span_bytes =
-      Bytes(tc_globals.sizemap().class_to_pages(size_class).in_bytes());
-  const int batch_size = tc_globals.sizemap().num_objects_to_move(size_class);
-  int num_objects = 64 * 1024 * 1024 / object_size;
-
-  BenchmarkEnv env(object_size, span_bytes, batch_size);
-
-  std::vector<void*> buffer(num_objects);
-  int64_t items_processed = 0;
-
-  while (state.KeepRunningBatch(num_objects)) {
-    int index = 0;
-    while (index < num_objects) {
-      int count = std::min(batch_size, num_objects - index);
-      int got = env.central_freelist().RemoveRange(
-          absl::MakeSpan(buffer).subspan(index, count));
-      index += got;
-    }
-
-    state.PauseTiming();
-    index = 0;
-    while (index < num_objects) {
-      int count = std::min(batch_size, num_objects - index);
-      env.central_freelist().InsertRange(
-          {&buffer[index], static_cast<size_t>(count)});
-      index += count;
-    }
-    items_processed += index;
-    state.ResumeTiming();
-  }
-  state.SetItemsProcessed(items_processed);
-}
+void BM_Populate(benchmark::State& state) { __builtin_trap() /* STUB: not implemented */; }
 
 BENCHMARK(BM_Populate)
     ->Arg(8)
@@ -504,158 +394,10 @@ struct ActiveObjectPool {
 ActiveObjectPool SetupFreelistOccupancy(BenchmarkEnv& env,
                                         size_t objects_per_span,
                                         int target_free, int batch_size,
-                                        size_t size_class, size_t object_size) {
-  int free_per_span = objects_per_span - 1;
-  // Use a much larger queue to guarantee good mixing and no ringbuffer
-  // collision
-  int num_spans =
-      std::max<int>(1024, (target_free + free_per_span - 1) / free_per_span);
-
-  ActiveObjectPool pool;
-  size_t total_objects = num_spans * objects_per_span;
-  std::vector<void*> temp_buffer(total_objects);
-  int allocated = 0;
-  int temp_buffer_size = static_cast<int>(temp_buffer.size());
-  while (allocated < temp_buffer_size) {
-    int to_get = std::min(batch_size, temp_buffer_size - allocated);
-    int got = env.central_freelist().RemoveRange(
-        absl::MakeSpan(temp_buffer).subspan(allocated, to_get));
-    TC_CHECK_NE(got, 0);
-    allocated += got;
-  }
-
-  std::vector<Span*> spans(temp_buffer.size());
-  env.forwarder().MapObjectsToSpans(absl::MakeSpan(temp_buffer), spans.data(),
-                                    size_class);
-
-  std::vector<std::vector<void*>> span_objects;
-  absl::flat_hash_map<Span*, int> span_to_idx;
-  for (int i = 0; i < temp_buffer_size; ++i) {
-    auto [it, inserted] = span_to_idx.try_emplace(
-        spans[i], static_cast<int>(span_objects.size()));
-    if (inserted) {
-      span_objects.push_back({});
-    }
-    span_objects[it->second].push_back(temp_buffer[i]);
-  }
-
-  for (auto& objects : span_objects) {
-    if (!objects.empty()) {
-      pool.held_objects.push_back(objects[0]);
-      objects.erase(objects.begin());
-    }
-  }
-
-  int total_free_objects = 0;
-  for (const auto& objects : span_objects) {
-    total_free_objects += static_cast<int>(objects.size());
-  }
-
-  const SameSpanHistogram& hist = GetSameSpanHistogram(object_size);
-  int num_batches = std::max<int>(1, total_free_objects / batch_size);
-  std::vector<int> run_lengths;
-
-  for (int k = 0; k < hist.num_counts; ++k) {
-    int num_k_batches =
-        static_cast<int>(std::round(hist.counts[k] * num_batches));
-    int actual_k = std::min(k, batch_size - 1);
-    int R = batch_size - actual_k;
-    for (int b = 0; b < num_k_batches; ++b) {
-      int base = actual_k / R;
-      int rem = actual_k % R;
-      for (int i = 0; i < R; ++i) {
-        run_lengths.push_back(1 + base + (i < rem ? 1 : 0));
-      }
-    }
-  }
-
-  int current_sum = 0;
-  for (int L : run_lengths) {
-    current_sum += L;
-  }
-  while (current_sum < total_free_objects) {
-    run_lengths.push_back(1);
-    current_sum++;
-  }
-
-  absl::BitGen rnd;
-  absl::c_shuffle(run_lengths, rnd);
-
-  int next_span_idx = 0;
-  int span_objects_size = static_cast<int>(span_objects.size());
-  for (int L : run_lengths) {
-    int s = next_span_idx;
-    next_span_idx = (next_span_idx + 1) % span_objects_size;
-    int attempts = 0;
-    while (span_objects[s].empty() && attempts < span_objects_size) {
-      s = (s + 1) % span_objects_size;
-      attempts++;
-    }
-    if (span_objects[s].empty()) {
-      break;
-    }
-    int count = std::min<int>(L, static_cast<int>(span_objects[s].size()));
-    for (int i = 0; i < count; ++i) {
-      pool.fifo_queue.push_back(span_objects[s].back());
-      span_objects[s].pop_back();
-    }
-  }
-
-  size_t active_count = pool.fifo_queue.size();
-  pool.queue_size = active_count + 16 * batch_size;
-  pool.fifo_queue.resize(pool.queue_size);
-  pool.head = 0;
-  pool.tail = active_count;
-
-  return pool;
-}
+                                        size_t size_class, size_t object_size) { __builtin_trap() /* STUB: not implemented */; }
 
 // Benchmark steady state (no page heap interaction).
-void BM_SteadyState(benchmark::State& state) {
-  const size_t object_size = state.range(0);
-  const size_t size_class =
-      tc_globals.sizemap().SizeClass(CppPolicy(), object_size);
-  const Bytes span_bytes =
-      Bytes(tc_globals.sizemap().class_to_pages(size_class).in_bytes());
-  const int batch_size = tc_globals.sizemap().num_objects_to_move(size_class);
-  const int objects_per_span = span_bytes.raw_num() / object_size;
-
-  if (objects_per_span <= 1) {
-    state.SkipWithError("Only for >1 objects per span");
-    return;
-  }
-
-  BenchmarkEnv env(object_size, span_bytes, batch_size);
-
-  ActiveObjectPool pool =
-      SetupFreelistOccupancy(env, objects_per_span, 2 * batch_size, batch_size,
-                             size_class, object_size);
-
-  std::vector<void*> to_insert(batch_size);
-  std::vector<void*> received(batch_size);
-  int64_t items_processed = 0;
-
-  while (state.KeepRunningBatch(batch_size)) {
-    for (int i = 0; i < batch_size; ++i) {
-      to_insert[i] = pool.fifo_queue[pool.head];
-      pool.head = (pool.head + 1) % pool.queue_size;
-    }
-
-    env.central_freelist().InsertRange(absl::MakeSpan(to_insert));
-    int got = env.central_freelist().RemoveRange(absl::MakeSpan(received));
-    TC_CHECK_NE(got, 0);
-
-    for (int i = 0; i < got; ++i) {
-      pool.fifo_queue[pool.tail] = received[i];
-      pool.tail = (pool.tail + 1) % pool.queue_size;
-    }
-
-    items_processed += got;
-  }
-  state.SetItemsProcessed(items_processed);
-
-  DrainHeldObjects(env, absl::MakeSpan(pool.held_objects), batch_size);
-}
+void BM_SteadyState(benchmark::State& state) { __builtin_trap() /* STUB: not implemented */; }
 
 BENCHMARK(BM_SteadyState)
     ->Arg(8)
@@ -674,91 +416,11 @@ struct MultithreadedState {
 
 static MultithreadedState* g_mt_state = nullptr;
 
-void BM_Multithreaded_Setup(const benchmark::State& state) {
-  const size_t object_size = state.range(0);
-  const size_t size_class =
-      tc_globals.sizemap().SizeClass(CppPolicy(), object_size);
-  const Bytes span_bytes =
-      Bytes(tc_globals.sizemap().class_to_pages(size_class).in_bytes());
-  const int batch_size = tc_globals.sizemap().num_objects_to_move(size_class);
-  const int objects_per_span = span_bytes.raw_num() / object_size;
+void BM_Multithreaded_Setup(const benchmark::State& state) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (objects_per_span <= 1) {
-    return;
-  }
+void BM_Multithreaded_Teardown(const benchmark::State& state) { __builtin_trap() /* STUB: not implemented */; }
 
-  g_mt_state = new MultithreadedState();
-  g_mt_state->env =
-      std::make_unique<BenchmarkEnv>(object_size, span_bytes, batch_size);
-  g_mt_state->thread_pools.resize(state.threads());
-  for (int t = 0; t < state.threads(); ++t) {
-    g_mt_state->thread_pools[t] = SetupFreelistOccupancy(
-        *g_mt_state->env, objects_per_span, 2 * batch_size, batch_size,
-        size_class, object_size);
-  }
-}
-
-void BM_Multithreaded_Teardown(const benchmark::State& state) {
-  if (g_mt_state == nullptr) {
-    return;
-  }
-  const size_t object_size = state.range(0);
-  const size_t size_class =
-      tc_globals.sizemap().SizeClass(CppPolicy(), object_size);
-  const int batch_size = tc_globals.sizemap().num_objects_to_move(size_class);
-
-  for (size_t t = 0; t < g_mt_state->thread_pools.size(); ++t) {
-    DrainHeldObjects(*g_mt_state->env,
-                     absl::MakeSpan(g_mt_state->thread_pools[t].held_objects),
-                     batch_size);
-  }
-
-  delete g_mt_state;
-  g_mt_state = nullptr;
-}
-
-void BM_Multithreaded(benchmark::State& state) {
-  const size_t object_size = state.range(0);
-  const size_t size_class =
-      tc_globals.sizemap().SizeClass(CppPolicy(), object_size);
-  const Bytes span_bytes =
-      Bytes(tc_globals.sizemap().class_to_pages(size_class).in_bytes());
-  const int batch_size = tc_globals.sizemap().num_objects_to_move(size_class);
-  const int objects_per_span = span_bytes.raw_num() / object_size;
-
-  if (objects_per_span <= 1) {
-    state.SkipWithError("Only for >1 objects per span");
-    return;
-  }
-
-  ActiveObjectPool& pool = g_mt_state->thread_pools[state.thread_index()];
-
-  std::vector<void*> to_insert(batch_size);
-  std::vector<void*> received(batch_size);
-  int64_t items_processed = 0;
-
-  // Note: We might end up losing some of the permutation chunking over time
-  // due to parallel inserts/removes across threads.
-  while (state.KeepRunningBatch(batch_size)) {
-    for (int i = 0; i < batch_size; ++i) {
-      to_insert[i] = pool.fifo_queue[pool.head];
-      pool.head = (pool.head + 1) % pool.queue_size;
-    }
-
-    g_mt_state->env->central_freelist().InsertRange(absl::MakeSpan(to_insert));
-    int got = g_mt_state->env->central_freelist().RemoveRange(
-        absl::MakeSpan(received));
-    TC_CHECK_NE(got, 0);
-
-    for (int i = 0; i < got; ++i) {
-      pool.fifo_queue[pool.tail] = received[i];
-      pool.tail = (pool.tail + 1) % pool.queue_size;
-    }
-
-    items_processed += got;
-  }
-  state.SetItemsProcessed(items_processed);
-}
+void BM_Multithreaded(benchmark::State& state) { __builtin_trap() /* STUB: not implemented */; }
 
 BENCHMARK(BM_Multithreaded)
     ->ThreadRange(1, 8)

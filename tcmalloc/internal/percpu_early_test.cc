@@ -30,7 +30,7 @@ TEST(PerCpu, IsRegistered) {
   EXPECT_EQ(success, IsFast());
 }
 
-void register_rseq() { success = IsFast(); }
+void register_rseq() { __builtin_trap() /* STUB: not implemented */; }
 
 __attribute__((section(".preinit_array"),
                used)) void (*__local_install_factory_preinit)() = register_rseq;

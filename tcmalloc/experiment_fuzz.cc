@@ -25,16 +25,7 @@ namespace {
 
 void FuzzSelectExperiments(absl::string_view test_target,
                            absl::string_view active, absl::string_view disabled,
-                           bool unset) {
-  if (unset && !test_target.empty() && (!active.empty() || !disabled.empty())) {
-    return;
-  }
-
-  bool buffer[tcmalloc::tcmalloc_internal::kNumExperiments];
-
-  SelectExperiments(buffer, test_target, active, disabled,
-                    unset);
-}
+                           bool unset) { __builtin_trap() /* STUB: not implemented */; }
 
 FUZZ_TEST(ExperimentTest, FuzzSelectExperiments);
 

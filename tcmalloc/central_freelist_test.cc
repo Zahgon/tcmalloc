@@ -77,31 +77,7 @@ class StaticForwarderTest : public testing::TestWithParam<size_t> {
   uint32_t size_reciprocal_;
 
  private:
-  void SetUp() override {
-    size_class_ = GetParam();
-    if (IsExpandedSizeClass(size_class_)) {
-#if ABSL_HAVE_THREAD_SANITIZER || ABSL_HAVE_HWADDRESS_SANITIZER
-      GTEST_SKIP() << "Skipping test under sanitizers that conflict with "
-                      "address placement";
-#endif
-
-      if (!ColdFeatureActive()) {
-        // If !ColdFeatureActive(), we will use the normal page heap, which will
-        // keep us from seeing memory get the expected tags.
-        GTEST_SKIP()
-            << "Skipping expanded size classes without cold experiment";
-      }
-    }
-    object_size_ = tc_globals.sizemap().class_to_size(size_class_);
-    if (object_size_ == 0) {
-      GTEST_SKIP() << "Skipping empty size class.";
-    }
-
-    pages_per_span_ = tc_globals.sizemap().class_to_pages(size_class_);
-    batch_size_ = tc_globals.sizemap().num_objects_to_move(size_class_);
-    objects_per_span_ = pages_per_span_.in_bytes() / object_size_;
-    size_reciprocal_ = Span::CalcReciprocal(object_size_);
-  }
+  void SetUp() override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 TEST_P(StaticForwarderTest, Simple) {
@@ -149,139 +125,21 @@ class StaticForwarderEnvironment {
         object_size_(object_size),
         objects_per_span_(objects_per_span),
         pages_per_span_(pages_per_span),
-        batch_size_(batch_size) {}
+        batch_size_(batch_size) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~StaticForwarderEnvironment() { Drain(); }
+  ~StaticForwarderEnvironment() { __builtin_trap() /* STUB: not implemented */; }
 
-  void RandomlyPoke() {
-    absl::BitGen rng;
-    double coin = absl::Uniform(rng, 0.0, 1.0);
+  void RandomlyPoke() { __builtin_trap() /* STUB: not implemented */; }
 
-    if (coin < 0.5) {
-      Grow();
-    } else if (coin < 0.9) {
-      // Deallocate Spans.  We may deallocate more than 1 span, so we bias
-      // towards allocating Spans more often than we deallocate.
-      Shrink();
-    } else {
-      Shuffle(rng);
-    }
-  }
+  void Drain() { __builtin_trap() /* STUB: not implemented */; }
 
-  void Drain() {
-    std::vector<std::unique_ptr<SpanData>> spans;
+  void Grow() { __builtin_trap() /* STUB: not implemented */; }
 
-    {
-      absl::MutexLock l(mu_);
-      if (data_.empty()) {
-        return;
-      }
+  void Shrink() { __builtin_trap() /* STUB: not implemented */; }
 
-      spans = std::move(data_);
-      data_.clear();
-    }
+  void Shuffle(absl::BitGen& rng) { __builtin_trap() /* STUB: not implemented */; }
 
-    // Check mappings.
-    std::vector<Span*> free_spans;
-    for (const auto& data : spans) {
-      EXPECT_EQ(size_class_,
-                tc_globals.pagemap().sizeclass(data->span->first_page()));
-      EXPECT_EQ(size_class_,
-                tc_globals.pagemap().sizeclass(data->span->last_page()));
-      // Confirm we can map at least one object back.
-      Span* got;
-      StaticForwarder::MapObjectsToSpans({&data->batch[0], 1}, &got,
-                                         size_class_);
-      EXPECT_EQ(data->span, got);
-
-      free_spans.push_back(data->span);
-    }
-
-    auto span_span = absl::MakeSpan(free_spans);
-    for (int i = 0; i < spans.size(); i += kMaxObjectsToMove) {
-      StaticForwarder::DeallocateSpans(objects_per_span_,
-                                       span_span.subspan(i, kMaxObjectsToMove));
-    }
-  }
-
-  void Grow() {
-    // Allocate a Span
-    Span* span = StaticForwarder::AllocateSpan(size_class_, objects_per_span_,
-                                               pages_per_span_);
-    ASSERT_NE(span, nullptr);
-
-    auto d = std::make_unique<SpanData>();
-    d->span = span;
-
-    size_t allocated = span->BuildFreelist(
-        object_size_, objects_per_span_, absl::MakeSpan(d->batch, batch_size_),
-        StaticForwarder::clock_now());
-    EXPECT_LE(allocated, objects_per_span_);
-
-    EXPECT_EQ(size_class_, tc_globals.pagemap().sizeclass(span->first_page()));
-    EXPECT_EQ(size_class_, tc_globals.pagemap().sizeclass(span->last_page()));
-    // Confirm we can map at least one object back.
-    Span* got;
-    StaticForwarder::MapObjectsToSpans({&d->batch[0], 1}, &got, size_class_);
-    EXPECT_EQ(span, got);
-
-    absl::MutexLock l(mu_);
-    spans_allocated_++;
-    data_.push_back(std::move(d));
-  }
-
-  void Shrink() {
-    absl::BitGen rng;
-    std::vector<std::unique_ptr<SpanData>> spans;
-
-    {
-      absl::MutexLock l(mu_);
-      if (data_.empty()) {
-        return;
-      }
-
-      size_t count = absl::LogUniform<size_t>(rng, 1, data_.size());
-      spans.reserve(count);
-
-      for (int i = 0; i < count; i++) {
-        spans.push_back(std::move(data_.back()));
-        data_.pop_back();
-      }
-    }
-
-    // Check mappings.
-    std::vector<Span*> free_spans;
-    for (auto& data : spans) {
-      EXPECT_EQ(size_class_,
-                tc_globals.pagemap().sizeclass(data->span->first_page()));
-      EXPECT_EQ(size_class_,
-                tc_globals.pagemap().sizeclass(data->span->last_page()));
-      // Confirm we can map at least one object back.
-      Span* got;
-      StaticForwarder::MapObjectsToSpans({&data->batch[0], 1}, &got,
-                                         size_class_);
-      EXPECT_EQ(data->span, got);
-
-      free_spans.push_back(data->span);
-    }
-
-    auto span_span = absl::MakeSpan(free_spans);
-    for (int i = 0; i < spans.size(); i += kMaxObjectsToMove) {
-      StaticForwarder::DeallocateSpans(objects_per_span_,
-                                       span_span.subspan(i, kMaxObjectsToMove));
-    }
-  }
-
-  void Shuffle(absl::BitGen& rng) {
-    // Shuffle the shared vector.
-    absl::MutexLock l(mu_);
-    absl::c_shuffle(data_, rng);
-  }
-
-  int64_t BytesAllocated() {
-    absl::MutexLock l(mu_);
-    return pages_per_span_.in_bytes() * spans_allocated_;
-  }
+  int64_t BytesAllocated() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   int size_class_;
@@ -295,10 +153,7 @@ class StaticForwarderEnvironment {
   std::vector<std::unique_ptr<SpanData>> data_ ABSL_GUARDED_BY(mu_);
 };
 
-static BackingStats PageHeapStats() {
-  PageHeapSpinLockHolder l;
-  return tc_globals.page_allocator().stats();
-}
+static BackingStats PageHeapStats() { __builtin_trap() /* STUB: not implemented */; }
 
 TEST_P(StaticForwarderTest, Fuzz) {
 #if ABSL_HAVE_THREAD_SANITIZER || ABSL_HAVE_HWADDRESS_SANITIZER
@@ -584,53 +439,7 @@ TEST_P(CentralFreeListTest, SinglePopulate) {
 // carried out.  The test first allocates objects and deallocates them.  After
 // each operation, the actual index is matched against the expected one.
 template <typename IndexingFunc>
-void TestIndexing(TypeParam& e, IndexingFunc f) {
-  TC_ASSERT_GT(kNumLists, 0);
-  const int num_objects_to_fetch = e.objects_per_span();
-  std::vector<void*> objects(num_objects_to_fetch);
-  size_t fetched = 0;
-  int expected_idx = kNumLists - 1 + kNumLists;
-
-  // Fetch one object at a time from a span and confirm that the span is moved
-  // through the nonempty_ lists as we allocate more objects from it.
-  while (fetched < num_objects_to_fetch) {
-    // Try to fetch one object from the span.
-    int got =
-        e.central_freelist().RemoveRange(absl::MakeSpan(&objects[fetched], 1));
-    fetched += got;
-    TC_ASSERT(fetched);
-    if (fetched % num_objects_to_fetch == 0) {
-      // Span should have been removed from nonempty_ lists because we have
-      // allocated all the objects from it.
-      EXPECT_EQ(e.central_freelist().NumSpansInList(expected_idx), 0);
-    } else {
-      expected_idx = f(fetched);
-      TC_ASSERT_GE(expected_idx, 0);
-      TC_ASSERT_LT(expected_idx, kNumLists * 2);
-      // Check that the span exists in the corresponding nonempty_ list.
-      EXPECT_EQ(e.central_freelist().NumSpansInList(expected_idx), 1);
-    }
-  }
-
-  // Similar to our previous test, we now make sure that the span is moved
-  // through the nonempty_ lists when we deallocate objects back to it.
-  size_t remaining = fetched;
-  while (--remaining > 0) {
-    // Return objects back to the span one at a time.
-    e.central_freelist().InsertRange({&objects[remaining], 1});
-    TC_ASSERT(remaining);
-    // When allocated objects are more than the threshold, the span is indexed
-    // to nonempty_ list 0.
-    expected_idx = f(remaining);
-    EXPECT_LT(expected_idx, kNumLists * 2);
-    EXPECT_EQ(e.central_freelist().NumSpansInList(expected_idx), 1);
-  }
-
-  // When the last object is returned, we release the span to the page heap. So,
-  // nonempty_[0] should also be empty.
-  e.central_freelist().InsertRange({&objects[remaining], 1});
-  EXPECT_EQ(e.central_freelist().NumSpansInList(0 + kNumLists), 0);
-}
+void TestIndexing(TypeParam& e, IndexingFunc f) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST_P(CentralFreeListTest, BitwidthIndexedNonEmptyLists) {
 #if ABSL_HAVE_HWADDRESS_SANITIZER
@@ -789,78 +598,10 @@ TEST_P(CentralFreeListTest, SpanPriority) {
 struct SpanLifetimes {
   absl::flat_hash_map<size_t, size_t> live;
   absl::flat_hash_map<size_t, size_t> completed;
-  void InitializeDefault() {
-    live[0] = 0;
-    completed[0] = 0;
-    for (int i = 1; i <= 1000000; i *= 10) {
-      live[i] = 0;
-      completed[i] = 0;
-    }
-  }
+  void InitializeDefault() { __builtin_trap() /* STUB: not implemented */; }
 };
 
-void CheckLifetimeStats(TypeParam& e, SpanLifetimes span_lifetimes) {
-  SpanLifetimes expected_lifetimes;
-  expected_lifetimes.InitializeDefault();
-
-  auto& live = expected_lifetimes.live;
-  for (const auto& [key, value] : span_lifetimes.live) {
-    live[key] = value;
-  }
-
-  auto& completed = expected_lifetimes.completed;
-  for (const auto& [key, value] : span_lifetimes.completed) {
-    completed[key] = value;
-  }
-
-  // Check txt stats
-  std::string live_spans_txt = absl::StrFormat(
-      R"(live spans:   0 ms <      %d,  1 ms <      %d, 10 ms <      %d,100 ms <      %d,1000 ms <      %d,10000 ms <      %d,100000 ms <      %d,1000000 ms <      %d)",
-      live[0], live[1], live[10], live[100], live[1000], live[10000],
-      live[100000], live[1000000]);
-
-  std::string completed_spans_txt = absl::StrFormat(
-      R"(completed spans:   0 ms <      %d,  1 ms <      %d, 10 ms <      %d,100 ms <      %d,1000 ms <      %d,10000 ms <      %d,100000 ms <      %d,1000000 ms <      %d)",
-      completed[0], completed[1], completed[10], completed[100],
-      completed[1000], completed[10000], completed[100000], completed[1000000]);
-
-  // Move long-lived spans to the long-lived list. This should not impact
-  // lifetime stats.
-  e.central_freelist().HandleLongLivedSpans();
-
-  std::string buffer = PrintToString(1024 * 1024, [&](Printer& printer) {
-    e.central_freelist().PrintSpanLifetimeStats(printer);
-  });
-
-  EXPECT_THAT(buffer, testing::AllOf(testing::HasSubstr(completed_spans_txt),
-                                     testing::HasSubstr(live_spans_txt)));
-
-  // Check pbtxt stats
-  std::vector<std::pair<size_t, size_t>> bounds = {
-      {0, 1},        {1, 10},         {10, 100},         {100, 1000},
-      {1000, 10000}, {10000, 100000}, {100000, 1000000}, {1000000, 1000000}};
-  std::vector<std::string> live_spans_pbtxt;
-  std::vector<std::string> completed_spans_pbtxt;
-  for (auto [lower_bound, upper_bound] : bounds) {
-    live_spans_pbtxt.push_back(absl::StrFormat(
-        "span_lifetime_histogram { lower_bound: %d upper_bound: %d value: %d}",
-        lower_bound, upper_bound, live[lower_bound]));
-    completed_spans_pbtxt.push_back(
-        absl::StrFormat("span_completed_lifetime_histogram { lower_bound: %d "
-                        "upper_bound: %d value: %d}",
-                        lower_bound, upper_bound, completed[lower_bound]));
-  }
-
-  std::string buffer_pbtxt =
-      PrintToString(1024 * 1024, [&](PbtxtRegion& region) {
-        e.central_freelist().PrintSpanLifetimeStatsInPbtxt(region);
-      });
-  EXPECT_THAT(
-      buffer_pbtxt,
-      testing::AllOf(
-          testing::HasSubstr(absl::StrJoin(live_spans_pbtxt, " ")),
-          testing::HasSubstr(absl::StrJoin(completed_spans_pbtxt, " "))));
-}
+void CheckLifetimeStats(TypeParam& e, SpanLifetimes span_lifetimes) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST_P(CentralFreeListTest, HookTracing) {
 #if ABSL_HAVE_HWADDRESS_SANITIZER

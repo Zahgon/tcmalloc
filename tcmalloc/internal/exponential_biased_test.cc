@@ -28,33 +28,7 @@ namespace {
 // Testing that NextRandom generates uniform
 // random numbers.
 // Applies the Anderson-Darling test for uniformity
-void TestNextRandom(int n) {
-  uint64_t x = 1;
-  // This assumes that the prng returns 48 bit numbers
-  uint64_t max_prng_value = static_cast<uint64_t>(1) << 48;
-  // Initialize
-  for (int i = 1; i <= 20; i++) {  // 20 mimics sampler.Init()
-    x = ExponentialBiased::NextRandom(x);
-  }
-  std::vector<uint64_t> int_random_sample(n);
-  // Collect samples
-  for (int i = 0; i < n; i++) {
-    int_random_sample[i] = x;
-    x = ExponentialBiased::NextRandom(x);
-  }
-  // First sort them...
-  std::sort(int_random_sample.begin(), int_random_sample.end());
-  std::vector<double> random_sample(n);
-  // Convert them to uniform randoms (in the range [0,1])
-  for (int i = 0; i < n; i++) {
-    random_sample[i] =
-        static_cast<double>(int_random_sample[i]) / max_prng_value;
-  }
-  // Now compute the Anderson-Darling statistic
-  double ad_pvalue = AndersonDarlingTest(random_sample);
-  EXPECT_GT(std::min(ad_pvalue, 1 - ad_pvalue), 0.0001)
-      << "prng is not uniform: n = " << n << " p = " << ad_pvalue;
-}
+void TestNextRandom(int n) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(ExponentialBiased, TestNextRandom_MultipleValues) {
   TestNextRandom(10);  // Check short-range correlation

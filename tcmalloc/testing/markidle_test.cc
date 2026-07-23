@@ -26,18 +26,7 @@ namespace tcmalloc {
 namespace {
 
 // Helper routine to do lots of allocations
-static void TestAllocation() {
-  static const int kNum = 1000;
-  void* ptr[kNum];
-  for (int size = 8; size <= 65536; size *= 2) {
-    for (int i = 0; i < kNum; i++) {
-      ptr[i] = malloc(size);
-    }
-    for (int i = 0; i < kNum; i++) {
-      free(ptr[i]);
-    }
-  }
-}
+static void TestAllocation() { __builtin_trap() /* STUB: not implemented */; }
 
 // Routine that does a bunch of MarkThreadIdle() calls in sequence
 // without any intervening allocations
@@ -65,12 +54,7 @@ TEST(MarkIdleTest, MultipleIdleNonIdlePhases) {
 }
 
 // Get current thread cache usage
-static size_t GetTotalThreadCacheSize() {
-  std::optional<size_t> result = MallocExtension::GetNumericProperty(
-      "tcmalloc.current_total_thread_cache_bytes");
-  EXPECT_TRUE(result.has_value());
-  return *result;
-}
+static size_t GetTotalThreadCacheSize() { __builtin_trap() /* STUB: not implemented */; }
 
 // Check that MarkThreadIdle() actually reduces the amount
 // of per-thread memory.

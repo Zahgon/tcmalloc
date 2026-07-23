@@ -36,55 +36,18 @@ namespace tcmalloc_internal {
 namespace {
 
 // Alloc a size that should always fail.
-void TryAllocExpectFail(size_t size) {
-  void* p1 = malloc(size);
-  ASSERT_EQ(p1, nullptr);
-
-  void* p2 = malloc(1);
-  ASSERT_NE(p2, nullptr);
-
-  void* volatile stashed_p2 = p2;
-  void* p3 = realloc(p2, size);
-  ASSERT_EQ(p3, nullptr);
-
-  free(stashed_p2);
-}
+void TryAllocExpectFail(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 // Alloc a size that might work and might fail.
 // If it does work, touch some pages.
 
-void TryAllocMightFail(size_t size) {
-  unsigned char* p = static_cast<unsigned char*>(malloc(size));
-  if (p != nullptr) {
-    unsigned char volatile* vp = p;  // prevent optimizations
-    static const size_t kPoints = 1024;
-
-    for (size_t i = 0; i < kPoints; ++i) {
-      // vp[i * (size / kPoints)] = static_cast<unsigned char>(i);
-    }
-
-    for (size_t i = 0; i < kPoints; ++i) {
-      // ASSERT_EQ(vp[i * (size / kPoints)], static_cast<unsigned char>(i));
-    }
-
-    vp[size - 1] = 'M';
-    ASSERT_EQ(vp[size - 1], 'M');
-  } else {
-    ASSERT_EQ(errno, ENOMEM);
-  }
-
-  free(p);
-}
+void TryAllocMightFail(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 class NoErrnoRegion final : public AddressRegion {
  public:
-  explicit NoErrnoRegion(AddressRegion* underlying) : underlying_(underlying) {}
+  explicit NoErrnoRegion(AddressRegion* underlying) : underlying_(underlying) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<void*, size_t> Alloc(size_t size, size_t alignment) override {
-    std::pair<void*, size_t> result = underlying_->Alloc(size, alignment);
-    errno = 0;
-    return result;
-  }
+  std::pair<void*, size_t> Alloc(size_t size, size_t alignment) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   AddressRegion* underlying_;
@@ -93,22 +56,14 @@ class NoErrnoRegion final : public AddressRegion {
 class NoErrnoRegionFactory final : public AddressRegionFactory {
  public:
   explicit NoErrnoRegionFactory(AddressRegionFactory* underlying)
-      : underlying_(underlying) {}
-  ~NoErrnoRegionFactory() override {}
+      : underlying_(underlying) { __builtin_trap() /* STUB: not implemented */; }
+  ~NoErrnoRegionFactory() override { __builtin_trap() /* STUB: not implemented */; }
 
-  AddressRegion* Create(void* start, size_t size, UsageHint hint) override {
-    AddressRegion* underlying_region = underlying_->Create(start, size, hint);
-    TC_CHECK_NE(underlying_region, nullptr);
-    void* region_space = MallocInternal(sizeof(NoErrnoRegion));
-    TC_CHECK_NE(region_space, nullptr);
-    return new (region_space) NoErrnoRegion(underlying_region);
-  }
+  AddressRegion* Create(void* start, size_t size, UsageHint hint) override { __builtin_trap() /* STUB: not implemented */; }
 
   // Get a human-readable description of the current state of the
   // allocator.
-  size_t GetStats(absl::Span<char> buffer) override {
-    return underlying_->GetStats(buffer);
-  }
+  size_t GetStats(absl::Span<char> buffer) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   AddressRegionFactory* const underlying_;
@@ -117,22 +72,9 @@ class NoErrnoRegionFactory final : public AddressRegionFactory {
 class LargeAllocationTest : public ::testing::Test {
  public:
 
-  LargeAllocationTest() {
-    old_ = MallocExtension::GetRegionFactory();
-    MallocExtension::SetRegionFactory(new NoErrnoRegionFactory(old_));
+  LargeAllocationTest() { __builtin_trap() /* STUB: not implemented */; }
 
-    // Grab some memory so that some later allocations are guaranteed to fail.
-    small_ = ::operator new(4 << 20);
-  }
-
-  ~LargeAllocationTest() override {
-    ::operator delete(small_);
-
-    auto* current = MallocExtension::GetRegionFactory();
-
-    MallocExtension::SetRegionFactory(old_);
-    delete current;
-  }
+  ~LargeAllocationTest() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   AddressRegionFactory* old_;

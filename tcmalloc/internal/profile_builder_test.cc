@@ -72,39 +72,16 @@ class StubPageFlags final : public PageFlagsBase {
  public:
   StubPageFlags() = default;
   ~StubPageFlags() override = default;
-  PageFlagsBitmaps GetSinglePageBitmaps(const void* addr) override {
-    return {.status = absl::StatusCode::kUnimplemented};
-  }
-  std::optional<PageStats> Get(const void* addr, size_t size) override {
-    PageStats ret;
-    uintptr_t uaddr = reinterpret_cast<uintptr_t>(addr);
-    if (stale_bytes_.find(uaddr) != stale_bytes_.end()) {
-      ret.bytes_stale = stale_bytes_[uaddr];
-    }
-    if (locked_bytes_.find(uaddr) != locked_bytes_.end()) {
-      ret.bytes_locked = locked_bytes_[uaddr];
-    }
-    ret.stale_scan_seconds = stale_scan_period_;
-    return ret;
-  }
+  PageFlagsBitmaps GetSinglePageBitmaps(const void* addr) override { __builtin_trap() /* STUB: not implemented */; }
+  std::optional<PageStats> Get(const void* addr, size_t size) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_bytes_stale(const void* addr, int stale) {
-    uintptr_t uaddr = reinterpret_cast<uintptr_t>(addr);
-    stale_bytes_[uaddr] = stale;
-  }
+  void set_bytes_stale(const void* addr, int stale) { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_bytes_locked(const void* addr, int locked) {
-    uintptr_t uaddr = reinterpret_cast<uintptr_t>(addr);
-    locked_bytes_[uaddr] = locked;
-  }
+  void set_bytes_locked(const void* addr, int locked) { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_stale_scan_period(const void* addr, uint64_t seconds_stale) {
-    stale_scan_period_ = seconds_stale;
-  }
+  void set_stale_scan_period(const void* addr, uint64_t seconds_stale) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::optional<bool> IsHugepageBacked(const void* addr) override {
-    return true;
-  }
+  std::optional<bool> IsHugepageBacked(const void* addr) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   absl::flat_hash_map<uintptr_t, int> stale_bytes_;
@@ -113,13 +90,7 @@ class StubPageFlags final : public PageFlagsBase {
 };
 
 // Returns the fully resolved path of this program.
-std::string RealPath() {
-  char path[PATH_MAX];
-  if (realpath("/proc/self/exe", path)) {
-    return path;
-  }
-  return "";
-}
+std::string RealPath() { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(ProfileBuilderTest, Mappings) {
   ProfileBuilder builder;
@@ -254,261 +225,11 @@ using SampleLabels = std::vector<
     std::vector<std::pair<std::string, std::variant<int, std::string>>>>;
 
 void CheckAndExtractSampleLabels(const perftools::profiles::Profile& converted,
-                                 SampleLabels& extracted) {
-  // Strings
-  ASSERT_FALSE(converted.string_table().empty());
-
-  // Mappings: Build a lookup table from mapping ID to index in mapping array.
-  ASSERT_FALSE(converted.mapping().empty());
-  absl::flat_hash_map<uint64_t, int> mappings;
-  for (int i = 0, n = converted.mapping().size(); i < n; i++) {
-    mappings.emplace(converted.mapping(i).id(), i);
-  }
-
-  // Locations
-  ASSERT_FALSE(converted.location().empty());
-  absl::flat_hash_map<int, const void*> addresses;
-  absl::flat_hash_set<int> interned_addresses;
-  int location_with_mapping_found = 0;
-  for (const auto& location : converted.location()) {
-    uintptr_t address = location.address();
-    if (location.mapping_id() > 0) {
-      ASSERT_THAT(
-          mappings,
-          testing::Contains(testing::Key(testing::Eq(location.mapping_id()))));
-      const int mapping_index = mappings.at(location.mapping_id());
-      ASSERT_LT(mapping_index, converted.mapping_size());
-      const auto& mapping = converted.mapping(mapping_index);
-
-      location_with_mapping_found++;
-
-      // Confirm address actually falls within [mapping.memory_start(),
-      // mapping.memory_limit()).
-      EXPECT_LE(mapping.memory_start(), address);
-      EXPECT_LT(address, mapping.memory_limit());
-    }
-
-    EXPECT_TRUE(interned_addresses.insert(location.id()).second)
-        << "Duplicate interned location ID found";
-  }
-  // Expect that we find at least 2 locations with a mapping.
-  EXPECT_GE(location_with_mapping_found, 2);
-  // Expect that no location has ID "0."
-  EXPECT_THAT(interned_addresses, Not(testing::Contains(0)));
-
-  // Samples
-  for (const auto& s : converted.sample()) {
-    EXPECT_FALSE(s.location_id().empty());
-    // No duplicates
-    EXPECT_THAT(
-        absl::flat_hash_set<int>(s.location_id().begin(), s.location_id().end())
-            .size(),
-        s.location_id().size());
-    // Interned locations should appear in the location list.
-    EXPECT_THAT(s.location_id(), testing::IsSubsetOf(interned_addresses));
-
-    EXPECT_EQ(converted.sample_type().size(), s.value().size());
-
-    absl::flat_hash_set<int> keys;
-    keys.reserve(s.label().size());
-
-    extracted.emplace_back();
-    auto& labels = extracted.back();
-    for (const auto& l : s.label()) {
-      EXPECT_TRUE(keys.insert(l.key()).second)
-          << "Duplicate key: " << converted.string_table(l.key());
-      if (l.str() != 0) {
-        labels.emplace_back(converted.string_table(l.key()),
-                            converted.string_table(l.str()));
-      } else {
-        labels.emplace_back(converted.string_table(l.key()),
-                            static_cast<int>(l.num()));
-      }
-    }
-  }
-}
+                                 SampleLabels& extracted) { __builtin_trap() /* STUB: not implemented */; }
 
 perftools::profiles::Profile MakeTestProfile(
     std::optional<absl::Time> start_time, const absl::Duration duration,
-    const ProfileType profile_type) {
-  std::vector<Profile::Sample> samples;
-  StubPageFlags* p = nullptr;
-  Residency* r = nullptr;
-  std::optional<StubPageFlags> pageflags;
-  // TODO(b/242550501): Mock residency
-  std::optional<ResidencyPageMap> residency;
-  if (profile_type == ProfileType::kHeap) {
-    p = &pageflags.emplace();
-    r = &residency.emplace();
-  }
-
-  {  // We have three samples here that will be merged. The second sample has
-    // `span_start_address` as nullptr, so `resident_space` in the
-    // profile is contributed by the other two samples.
-    Profile::Sample sample;
-
-    sample.sum = 1234;
-    sample.count = 2;
-    sample.requested_size = 2;
-    sample.requested_alignment = std::align_val_t{4};
-    sample.requested_size_returning = true;
-    sample.allocated_size = 16;
-
-    std::vector<char> bytes(sample.allocated_size);
-    sample.span_start_address = bytes.data();
-
-    // This stack is mostly artificial, but we include a real symbol from the
-    // binary to confirm that at least one location was indexed into its
-    // mapping.
-    sample.depth = 5;
-    sample.stack[0] = absl::bit_cast<void*>(uintptr_t{0x12345});
-    sample.stack[1] = absl::bit_cast<void*>(uintptr_t{0x23451});
-    sample.stack[2] = absl::bit_cast<void*>(uintptr_t{0x34512});
-    sample.stack[3] = absl::bit_cast<void*>(uintptr_t{0x45123});
-    sample.stack[4] = reinterpret_cast<void*>(&ProfileAccessor::MakeProfile);
-    sample.access_hint = hot_cold_t{254};
-    sample.access_allocated = Profile::Sample::Access::Cold;
-    sample.token_id = TokenId{0};
-    sample.guarded_status = Profile::Sample::GuardedStatus::RateLimited;
-    sample.type = AllocationType::New;
-    samples.push_back(sample);
-
-    Profile::Sample sample2 = sample;
-    sample2.span_start_address = nullptr;
-    samples.push_back(sample2);
-
-    Profile::Sample sample3 = sample;
-    sample3.span_start_address = bytes.data();
-    samples.push_back(sample3);
-  }
-
-  {
-    // We have two samples here. For the second sample, we remove the mappings
-    // for the page starting at the pointer, so no resident info is available
-    // for the sample.
-    Profile::Sample sample;
-
-    size_t kSize = GetPageSize();
-    void* ptr1 = mmap(nullptr, kSize, PROT_WRITE | PROT_READ,
-                      MAP_ANONYMOUS | MAP_PRIVATE | MAP_LOCKED, -1, 0);
-    CHECK_NE(ptr1, MAP_FAILED) << errno;
-    void* ptr2 = mmap(nullptr, kSize, PROT_WRITE | PROT_READ,
-                      MAP_ANONYMOUS | MAP_PRIVATE | MAP_LOCKED, -1, 0);
-    CHECK_NE(ptr2, MAP_FAILED) << errno;
-    CHECK_EQ(munmap(ptr2, kSize), 0) << errno;
-
-    sample.sum = 2345;
-    sample.count = 5;
-    sample.requested_size = 4;
-    sample.requested_alignment = std::nullopt;
-    sample.requested_size_returning = false;
-    sample.allocated_size = 8;
-    sample.span_start_address = ptr1;
-
-    // This stack is mostly artificial, but we include a real symbol from the
-    // binary to confirm that at least one location was indexed into its
-    // mapping.
-    sample.depth = 4;
-    sample.stack[0] = absl::bit_cast<void*>(uintptr_t{0x12345});
-    sample.stack[1] = absl::bit_cast<void*>(uintptr_t{0x23451});
-    sample.stack[2] = absl::bit_cast<void*>(uintptr_t{0x45123});
-    sample.stack[3] = reinterpret_cast<void*>(&RealPath);
-    sample.access_hint = hot_cold_t{1};
-    sample.access_allocated = Profile::Sample::Access::Hot;
-    sample.token_id = TokenId{0};
-    sample.guarded_status = Profile::Sample::GuardedStatus::NoAvailableSlots;
-    sample.type = AllocationType::Malloc;
-
-    if (profile_type == ProfileType::kHeap) {
-      // Total stale bytes for this sample = 5 * 17 = 85.
-      // Total locked bytes for this sample = 5 * 11 = 55.
-      p->set_bytes_stale(sample.span_start_address, /*stale=*/17);
-      p->set_bytes_locked(sample.span_start_address, /*locked=*/11);
-      p->set_stale_scan_period(sample.span_start_address,
-                               /*seconds_stale=*/10);
-    }
-
-    samples.push_back(sample);
-
-    Profile::Sample sample2 = sample;
-    sample2.span_start_address = ptr2;
-    samples.push_back(sample2);
-  }
-
-  {
-    // This sample does not set `span_start_address`, so `resident_space`
-    // is 0.
-    auto& sample = samples.emplace_back();
-
-    sample.sum = 2345;
-    sample.count = 8;
-    sample.requested_size = 16;
-    sample.requested_alignment = std::nullopt;
-    sample.requested_size_returning = true;
-    sample.allocated_size = 16;
-    // This stack is mostly artificial, but we include a real symbol from the
-    // binary to confirm that at least one location was indexed into its
-    // mapping.
-    sample.depth = 3;
-    sample.stack[0] = absl::bit_cast<void*>(uintptr_t{0x12345});
-    sample.stack[1] = absl::bit_cast<void*>(uintptr_t{0x23451});
-    sample.stack[2] = reinterpret_cast<void*>(&RealPath);
-    sample.access_hint = hot_cold_t{0};
-    sample.access_allocated = Profile::Sample::Access::Hot;
-    sample.token_id = TokenId{0};
-    sample.guarded_status = Profile::Sample::GuardedStatus::RateLimited;
-    sample.type = AllocationType::AlignedMalloc;
-  }
-
-  {  // We have three samples here that will be merged (if guarded_status is not
-     // considered). The second and third samples have different
-     // guarded_status-es.
-    Profile::Sample sample;
-
-    sample.sum = 1235;
-    sample.count = 2;
-    sample.requested_size = 2;
-    sample.requested_alignment = std::align_val_t{4};
-    sample.requested_size_returning = true;
-    sample.allocated_size = 16;
-
-    std::vector<char> bytes(sample.allocated_size);
-    sample.span_start_address = bytes.data();
-
-    // This stack is mostly artificial, but we include a real symbol from the
-    // binary to confirm that at least one location was indexed into its
-    // mapping.
-    sample.depth = 5;
-    sample.stack[0] = absl::bit_cast<void*>(uintptr_t{0x12345});
-    sample.stack[1] = absl::bit_cast<void*>(uintptr_t{0x23451});
-    sample.stack[2] = absl::bit_cast<void*>(uintptr_t{0x34512});
-    sample.stack[3] = absl::bit_cast<void*>(uintptr_t{0x45123});
-    sample.stack[4] = reinterpret_cast<void*>(&ProfileAccessor::MakeProfile);
-    sample.access_hint = hot_cold_t{253};
-    sample.access_allocated = Profile::Sample::Access::Cold;
-    sample.token_id = TokenId{1};
-    sample.guarded_status = Profile::Sample::GuardedStatus::RateLimited;
-    sample.type = AllocationType::New;
-    samples.push_back(sample);
-
-    Profile::Sample sample2 = sample;
-    sample2.guarded_status = Profile::Sample::GuardedStatus::Filtered;
-    samples.push_back(sample2);
-
-    Profile::Sample sample3 = sample;
-    sample3.guarded_status = Profile::Sample::GuardedStatus::Guarded;
-    samples.push_back(sample3);
-  }
-  auto fake_profile = std::make_unique<FakeProfile>();
-  fake_profile->SetType(profile_type);
-  fake_profile->SetDuration(duration);
-  fake_profile->SetStartTime(start_time);
-  fake_profile->SetSamples(std::move(samples));
-  Profile profile = ProfileAccessor::MakeProfile(std::move(fake_profile));
-  auto converted_or = MakeProfileProto(profile, p, r);
-  CHECK_OK(converted_or.status());
-  return **converted_or;
-}
+    const ProfileType profile_type) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(ProfileConverterTest, NonHeapProfileDoesntHaveResidency) {
   const absl::Time start_time = absl::Now();
@@ -828,75 +549,7 @@ TEST(ProfileBuilderTest, PeakHeapProfile) {
 }
 
 perftools::profiles::Profile MakeTestLifetimeProfile(absl::Time start_time,
-                                                     absl::Duration duration) {
-  auto fake_profile = std::make_unique<FakeProfile>();
-  fake_profile->SetType(ProfileType::kLifetimes);
-  fake_profile->SetDuration(duration);
-  fake_profile->SetStartTime(start_time);
-
-  std::vector<Profile::Sample> samples;
-  {
-    // The allocation sample.
-    Profile::Sample alloc1{
-        .sum = 123,
-        .count = 2,
-        // Common information we retain in the lifetime profile.
-        .requested_size = 2,
-        .requested_alignment = std::align_val_t{4},
-        .allocated_size = 16,
-        .requested_size_returning = true,
-        // Lifetime specific information in each sample.
-        .profile_id = 33,
-        .avg_lifetime = absl::Nanoseconds(77),
-        .stddev_lifetime = absl::Nanoseconds(22),
-        .min_lifetime = absl::Nanoseconds(55),
-        .max_lifetime = absl::Nanoseconds(99),
-        .allocator_deallocator_physical_cpu_matched = true,
-        .allocator_deallocator_virtual_cpu_matched = true,
-        .allocator_deallocator_l3_matched = true,
-        .allocator_deallocator_numa_matched = true,
-        .allocator_deallocator_thread_matched = false,
-    };
-    // This stack is mostly artificial, but we include a couple of real symbols
-    // from the binary to confirm that the locations are indexed into the
-    // mappings.
-    alloc1.depth = 6;
-    alloc1.stack[0] = absl::bit_cast<void*>(uintptr_t{0x12345});
-    alloc1.stack[1] = absl::bit_cast<void*>(uintptr_t{0x23451});
-    alloc1.stack[2] = absl::bit_cast<void*>(uintptr_t{0x34512});
-    alloc1.stack[3] = absl::bit_cast<void*>(uintptr_t{0x45123});
-    alloc1.stack[4] = reinterpret_cast<void*>(&ProfileAccessor::MakeProfile);
-    alloc1.stack[5] = reinterpret_cast<void*>(&RealPath);
-
-    samples.push_back(alloc1);
-
-    // The deallocation sample contains the same information with a negative
-    // count to denote deallocaiton. The stack can be different, or empty if the
-    // deallocation has not been observed (once b/236755869 is implemented).
-    Profile::Sample dealloc1 = alloc1;
-    dealloc1.count = -dealloc1.count;
-    samples.push_back(dealloc1);
-
-    // Also add a censored sample with a different profile id.
-    Profile::Sample censored_alloc1 = alloc1;
-    censored_alloc1.is_censored = true;
-    // The *_matched fields are unset for censored allocations since we did not
-    // observe the deallocation.
-    censored_alloc1.allocator_deallocator_physical_cpu_matched = std::nullopt;
-    censored_alloc1.allocator_deallocator_virtual_cpu_matched = std::nullopt;
-    censored_alloc1.allocator_deallocator_l3_matched = std::nullopt;
-    censored_alloc1.allocator_deallocator_numa_matched = std::nullopt;
-    censored_alloc1.allocator_deallocator_thread_matched = std::nullopt;
-    censored_alloc1.profile_id++;
-    samples.push_back(censored_alloc1);
-  }
-
-  fake_profile->SetSamples(std::move(samples));
-  Profile profile = ProfileAccessor::MakeProfile(std::move(fake_profile));
-  auto converted_or = MakeProfileProto(profile);
-  CHECK_OK(converted_or.status());
-  return **converted_or;
-}
+                                                     absl::Duration duration) { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(ProfileBuilderTest, LifetimeProfile) {
   const absl::Time start_time = absl::Now();

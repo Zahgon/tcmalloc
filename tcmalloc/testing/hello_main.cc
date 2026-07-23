@@ -23,39 +23,4 @@
 #include "absl/strings/str_format.h"
 #include "tcmalloc/malloc_extension.h"
 
-int main(int argc, char** argv) {
-  std::string msg = absl::StrCat("hello ", argc < 2 ? "world" : argv[1], "!");
-
-  std::optional<size_t> heap_size =
-      tcmalloc::MallocExtension::GetNumericProperty(
-          "generic.current_allocated_bytes");
-  if (heap_size.has_value()) {
-    std::cout << "Current heap size = " << *heap_size << " bytes" << '\n';
-  }
-
-  std::cout << msg << '\n';
-
-  // Allocate memory, printing the pointer to deter an optimizing compiler from
-  // eliding the allocation.
-  constexpr size_t kSize = 1024 * 1024 * 1024;
-  std::unique_ptr<char[]> ptr(new char[kSize]);
-
-  std::cout << absl::StreamFormat("new'd %d bytes at %p\n", kSize, ptr.get());
-
-  heap_size = tcmalloc::MallocExtension::GetNumericProperty(
-      "generic.current_allocated_bytes");
-  if (heap_size.has_value()) {
-    std::cout << "Current heap size = " << *heap_size << " bytes" << '\n';
-  }
-
-  void* ptr2 = malloc(kSize);
-  std::cout << absl::StreamFormat("malloc'd %d bytes at %p\n", kSize, ptr2);
-
-  heap_size = tcmalloc::MallocExtension::GetNumericProperty(
-      "generic.current_allocated_bytes");
-  if (heap_size.has_value()) {
-    std::cout << "Current heap size = " << *heap_size << " bytes" << '\n';
-  }
-
-  free(ptr2);
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

@@ -25,22 +25,6 @@ namespace tcmalloc {
 // Marshal converts a Profile instance into a gzip-encoded, serialized
 // representation suitable for viewing with PProf
 // (https://github.com/google/pprof).
-absl::StatusOr<std::string> Marshal(const tcmalloc::Profile& profile) {
-  auto converted_or = tcmalloc_internal::MakeProfileProto(profile);
-  if (!converted_or.ok()) {
-    return converted_or.status();
-  }
-
-  std::string output;
-  google::protobuf::io::StringOutputStream stream(&output);
-  google::protobuf::io::GzipOutputStream gzip_stream(&stream);
-  if (!(*converted_or)->SerializeToZeroCopyStream(&gzip_stream)) {
-    return absl::InternalError("Failed to serialize to gzip stream");
-  }
-  if (!gzip_stream.Close()) {
-    return absl::InternalError("Failed to serialize to gzip stream");
-  }
-  return output;
-}
+absl::StatusOr<std::string> Marshal(const tcmalloc::Profile& profile) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace tcmalloc
